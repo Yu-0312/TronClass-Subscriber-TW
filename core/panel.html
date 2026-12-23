@@ -180,7 +180,7 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
 </defs></svg>
 <header class="wrap top">
 <div class="identity"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><span class="brand">課讀</span><span class="product">TronClass Subscriber TW</span></div>
-<div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
+<button id="kOpen">AI 筆記與推送</button><div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
 </header>
 <main class="wrap">
 <section class="hero welcome" id="hero">
@@ -265,11 +265,11 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
 <div class="saved"><button id="save" disabled><svg class="i"><use href="#check"/></svg><span id="saveLabel">儲存設定</span></button><p id="dirty" role="status">登入後即可儲存</p></div>
 </section>
 </div>
-<footer><span><svg class="i"><use href="#shield"/></svg>筆記保存在這台 Mac 上</span><span>課讀　·　TronClass Subscriber TW　v0.5.2</span></footer>
+<footer><span><svg class="i"><use href="#shield"/></svg>筆記預設保存在這台電腦</span><span>課讀　·　TronClass Subscriber TW　v0.6.0</span></footer>
 </main>
 <dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutDetails">
 <h2 id="logoutTitle">登出課讀？</h2>
-<p id="logoutDetails">登出會清除課讀專用的瀏覽器資料與設定，並停止課讀的自動同步。<strong>已儲存的筆記會保留。</strong></p>
+<p id="logoutDetails">登出會清除課讀專用瀏覽器資料並停止本機排程。進階設定和雲端排程仍保留，請在 AI 筆記與推送中另行管理。<strong>已儲存的筆記會保留。</strong></p>
 <div class="actions"><button id="stay" autofocus>取消</button><button id="leave">確認登出</button></div>
 </dialog>
 <script>

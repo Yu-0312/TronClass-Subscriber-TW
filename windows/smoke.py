@@ -8,9 +8,11 @@ import sys
 import urllib.request
 import wave
 import threading
+from unittest.mock import patch
 
 import desktop, service, media_tw, windows_tw, portal, handout_tw, engine
-import nacl.public, keyring, yt_dlp, olefile, imageio_ffmpeg, smart_tw
+import nacl.public, keyring, yt_dlp, olefile, imageio_ffmpeg, smart_tw, extras_tw, deploy_tw
+from keyring.backends.Windows import WinVaultKeyring
 from playwright.sync_api import sync_playwright
 
 
@@ -27,6 +29,20 @@ def smoke():
         with app.claim():
             assert app.busy()
         assert not app.busy()
+        # Exercise the packaged extension without school, SMTP, GitHub or credential access.
+        assert WinVaultKeyring.__name__=="WinVaultKeyring"
+        with patch.object(extras_tw,"_master",return_value=os.urandom(32)):
+            # Keep a stable, temporary key across the round trip. Never touch the OS vault.
+            sealed={"enabled":False,"smtp_password":"synthetic-only"}
+            test_settings=tmp/"vault-test"
+            extras_tw.save(test_settings,sealed)
+            assert extras_tw.load(test_settings)==sealed
+            assert b"synthetic-only" not in (test_settings/"private.enc").read_bytes()
+            assert "smtp_password" not in extras_tw.public(sealed)
+        templates=deploy_tw.code({"frequency":"weekly","weekdays":[3,7],"time":"09:30"})
+        assert "core/windows_tw.py" in templates and "core/extras_tw.py" not in templates
+        assert "30 1 * * 3,0" in templates[".github/workflows/sync.yml"]
+        print("Windows extension imports, encrypted settings and cloud templates passed")
         # Validate the task through Windows' own XML parser, without registering.
         xml=app.scheduler.payload(dict(time="09:30",frequency="weekly",weekdays=[3,7]))
         task=tmp/"weekly.xml"
@@ -47,6 +63,12 @@ def smoke():
                     page=browser.new_page()
                     page.goto(url)
                     page.locator("#login").first.wait_for(state="visible",timeout=15000)
+                    page.locator("#kOpen").click()
+                    page.locator("#kPrefs").wait_for(state="visible",timeout=10000)
+                    page.wait_for_function("document.querySelector('#x-mode option[value=apple]').disabled",timeout=10000)
+                    page.locator("#x-mode").select_option("remote")
+                    assert page.locator("#x-gemini_key").is_visible()
+                    page.locator("#kClose").click()
                     browser.close()
             finally:
                 server.shutdown()

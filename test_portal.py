@@ -19,7 +19,7 @@ WATCH = f"https://www.youtube.com/watch?v={VIDEO}&tracking=ignored"
 CONTENT = f"/course/{CID}/content"
 
 
-def card(aid, title="7-1 測試課程單元", kind="線上連結", attrs="", extra=""):
+def card(aid, title="7-1 生物多樣性", kind="線上連結", attrs="", extra=""):
     return f"""<div class="learning-activity" id="learning-activity-{aid}">
         <div class="clickable-area"><div class="activity-icon"><i title="{kind}">+</i></div>
         <div class="activity-summary"><div class="activity-header">
@@ -107,7 +107,7 @@ class PortalFixtures(unittest.TestCase):
     def baseline(self):
         self.cards = card("1", attrs=f"""onclick="window.open('{WATCH}') " """)
         rows = self.scan(True)
-        self.assertEqual(rows, [["1", SECTION, "線上連結", "7-1 測試課程單元"]])
+        self.assertEqual(rows, [["1", SECTION, "線上連結", "7-1 生物多樣性"]])
         self.assertNotIn(("www.youtube.com", "/watch"), self.calls)
         s.sync(self.root, CID, rows, full=True)
 

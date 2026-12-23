@@ -75,12 +75,14 @@ def validate(old,req):
         raise Problem("請提供至少一個 Gemini 或 DeepSeek API 金鑰。")
     if cfg["mode"]=="ollama" and not re.fullmatch("[A-Za-z0-9_./:-]{1,90}",cfg["ollama_model"]):
         raise Problem("請填入 Ollama 中已安裝的模型名稱。")
+    if old.get("smtp_password") and cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
+        cfg.pop("smtp_password",None)
     if cfg["email_enabled"]:
         if not cfg.get("smtp_password") or not re.fullmatch(r"(?:[a-zA-Z0-9-]+\.)+[A-Za-z]{2,63}",cfg["smtp_host"]):
             raise Problem("請確認 SMTP 伺服器及應用程式密碼。")
         if not all(cfg[k].isascii() and smart_tw._EMAIL.fullmatch(cfg[k]) for k in ("smtp_user","receiver")):
             raise Problem("請確認寄件與收件信箱。")
-        if cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
+        if old.get("smtp_password") and cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
             raise Problem("改變 SMTP 伺服器時請重新輸入應用程式密碼。")
     if (cfg["enabled"] or cfg["email_enabled"] or cfg["mode"]=="remote") and req.get("consent") is not True and not req.get("erase"):
         raise Problem("請先確認會處理哪些課程與資料。")

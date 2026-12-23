@@ -37,7 +37,7 @@ func unpack() throws {
     try Data(buildID.utf8).write(to:temp.appendingPathComponent(".installed"),options:.atomic)
     if !fm.fileExists(atPath:marker.path){try fm.moveItem(at:temp,to:installed)}
 }
-class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
     var window:NSWindow!
     var web:WKWebView!
     var spinner:NSProgressIndicator!
@@ -88,6 +88,7 @@ class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         conf.websiteDataStore=WKWebsiteDataStore.nonPersistent()
         web=WKWebView(frame:content.bounds,configuration:conf)
         web.navigationDelegate=self
+        web.uiDelegate=self
         web.autoresizingMask=[.width,.height]
         web.isHidden=true
         content.addSubview(web)
@@ -148,6 +149,15 @@ class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             a.runModal()
         }
         NSApp.terminate(nil)
+    }
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard frame.isMainFrame, webView.url == panel else { completionHandler(false); return }
+        let alert = NSAlert()
+        alert.messageText = "課讀"
+        alert.informativeText = message
+        alert.addButton(withTitle:"繼續")
+        alert.addButton(withTitle:"取消")
+        completionHandler(alert.runModal() == .alertFirstButtonReturn)
     }
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void) {
         decisionHandler(action.request.url==panel ? .allow : .cancel)

@@ -1,0 +1,111 @@
+<style>
+#kPrefs{width:min(700px,94vw);max-height:90vh;padding:0;color:#123a30;border-radius:21px;border:1px solid #dce7dd;background:#fffffc;box-shadow:0 20px 70px #062b2438}
+#kPrefs::backdrop{background:#06252277;backdrop-filter:blur(4px)}
+#kPrefs .head{display:flex;justify-content:space-between;align-items:center;padding:19px 24px 12px}
+#kPrefs .head small{color:#527265;font-weight:600;font-size:11px;letter-spacing:.13em}
+#kPrefs #kClose{font-size:23px;color:#527265;border-radius:50%;background:#edf3ec;width:34px;height:34px}
+#kPrefs nav{display:flex;gap:4px;border-bottom:1px solid #dce7dd;padding:0 18px}
+#kPrefs nav button{padding:12px;border-radius:0;color:#62776f;font-weight:550;font-size:14px}
+#kPrefs nav button[aria-selected=true]{color:#075640;box-shadow:inset 0 -3px #0c815b;font-weight:720}
+#kPrefs section{padding:20px 24px 4px;max-height:46vh;overflow:auto}
+#kPrefs label{display:block;color:#244b40;font-weight:600;font-size:14px;line-height:1.6;margin-bottom:12px}
+#kPrefs :is(select,input:not([type=checkbox]),textarea){background:#fafbf7;border:1px solid #cfdbd4;border-radius:10px;color:#153f35;display:block;padding:10px 12px;width:100%;margin-top:5px;font:inherit;font-weight:450;outline-color:#098561;min-width:0}
+#kPrefs textarea{resize:vertical;font-size:13px}
+#kPrefs p{font-size:13px;color:#4e6c61;margin:0 0 12px;line-height:1.65;overflow-wrap:anywhere}
+#kPrefs .tip{padding:11px 13px;border-radius:11px;background:#edf6ed;color:#2e5647}
+#kPrefs .kb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+#kPrefs .kb button{border-radius:9px;padding:9px 12px;background:#e6f1e9;color:#155b47;font-size:13px;font-weight:600}
+#kPrefs .kb button.main{background:#095d49;color:white}
+#kPrefs .kb button.danger{background:#faefe7;color:#883816}
+#kPrefs .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#kPrefs .bottom{border-top:1px solid #dae3db;padding:13px 24px 7px;background:#f7f9f4}
+#kPrefs .bottom label{font-size:13px;font-weight:450}
+#kPrefs input[type=checkbox]{accent-color:#087354;vertical-align:middle}
+#kPrefs #kResult{font-size:13px;min-height:21px;color:#075a3f}
+#kPrefs #kResult.bad{color:#a93a17}
+#kOpen{padding:8px 12px;border-radius:11px;background:#e2efe3;color:#075a43;font-weight:650;font-size:13px}
+@media(max-width:640px){#kPrefs .pair{display:block}#kPrefs nav button{padding:10px 7px}#kPrefs .head,#kPrefs .bottom,#kPrefs section{padding:13px}#kOpen{font-size:12px}}
+</style>
+<dialog id="kPrefs" aria-labelledby="kTitle">
+<div class="head"><div><small>KEDU　/　06</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
+<nav role="tablist"><button data-tab="notes" aria-selected="true" role="tab">AI 筆記</button><button data-tab="mail" role="tab">Email 推送</button><button data-tab="cloud" role="tab">GitHub 雲端</button></nav>
+<section data-view="notes">
+<label><input id="x-enabled" type="checkbox"> 每次本機同步後整理複習筆記</label>
+<label>筆記整理方式<select id="x-mode"><option value="extract">本機摘錄　·　不需要金鑰</option><option value="apple">Apple Intelligence　·　macOS 26</option><option value="ollama">本機 Ollama</option><option value="local">本機 llama.cpp</option><option value="remote">Gemini / DeepSeek　·　線上 AI</option></select></label>
+<div id="kCloudKeys" hidden><p class="tip">會把已選課程的逐字稿及講義文字送往指定供應商，可能產生 API 費用。至少填一個金鑰，兩者皆填時會在 Gemini 失敗後嘗試 DeepSeek。</p>
+<div class="pair"><label>Gemini 金鑰<input type="password" autocomplete="new-password" id="x-gemini_key"></label><label>DeepSeek 金鑰<input type="password" autocomplete="new-password" id="x-deepseek_key"></label></div></div>
+<label id="kOllama" hidden>本機 Ollama 模型名稱<input id="x-ollama_model" placeholder="例如 qwen3:4b"></label>
+<p id="kModeHint" class="tip"></p>
+<p>第一次整理會讀取目前所選課程的現有教材。啟用郵件時，第一次也會推送這批筆記。請先儲存設定，再執行。</p>
+<div class="kb"><button data-op="run">立即整理已同步教材</button><button data-op="smart">開啟筆記與列印 PDF</button></div>
+</section>
+<section data-view="mail" hidden>
+<label><input type="checkbox" id="x-email_enabled"> 整理完成後寄出新增或更新的摘要</label>
+<p class="tip">同步時自動推送需同時開啟「每次本機同步後整理」。請使用自己的信箱與專用應用程式密碼。Gmail 通常需要先開啟兩步驟驗證。</p>
+<div class="pair"><label>寄件信箱<input type="email" id="x-smtp_user" autocomplete="off"></label><label>收件信箱<input type="email" id="x-receiver" autocomplete="off"></label></div>
+<div class="pair"><label>SMTP 伺服器<input id="x-smtp_host" autocomplete="off"></label><label>加密連線<select id="x-smtp_port"><option value="465">SSL · 465</option><option value="587">STARTTLS · 587</option></select></label></div>
+<label>應用程式密碼<input id="x-smtp_password" type="password" autocomplete="new-password"></label>
+<div class="kb"><button data-op="preview">建立預覽，不寄信</button><button data-op="previewfile">打開預覽郵件</button></div>
+</section>
+<section data-view="cloud" hidden>
+<p class="tip">關機後由 GitHub Actions 檢查你指定的教材，無法沿用輔大登入。要讀取受保護的課程，請保留本機排程。兩個排程各自運作。</p>
+<label>允許在雲端處理的 HTTPS 檔案或清單<textarea rows="3" id="x-sources" placeholder="https://example.org/slides.pptx&#10;https://example.org/course.rss"></textarea></label>
+<p>每行一個無查詢參數、無轉址的直連網址。支援 PDF、PPT、字幕、影音和同網域 JSON、RSS、Atom 附件清單。請先儲存設定。</p>
+<label>GitHub 授權碼（本次操作使用）<input id="kToken" type="password" autocomplete="new-password" placeholder="若本機已登入 GitHub CLI 可留白"></label>
+<p>使用個人帳號。需要 repo 與 workflow 權限，建議短效、使用後撤銷。課讀不儲存此授權碼。</p>
+<div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button></div>
+<p id="kRepo"></p>
+<p>正式部署會建立或更新一個私人倉庫，將來源、已啟用的線上 AI 和寄信設定加密送入 Actions Secrets，依主畫面儲存的星期與時間（台灣時間）排程，並立即試跑。Actions 可能計費。筆記會加密存放在私人分支，請妥善保存本機設定。</p>
+<label><input type="checkbox" id="kConfirm"> 同意建立或更新上述私人倉庫並使用 Actions 額度</label>
+<div class="kb"><button data-op="demo" id="kDemo">單次示範，用測試字幕</button><button data-op="deploy" class="main">部署定時同步</button><button data-op="status">查詢狀態</button><button data-op="download">下載並解密</button><button data-op="cloudnotes">雲端筆記</button><button data-op="disable" class="danger">停用雲端</button></div>
+</section>
+<div class="bottom">
+<label><input type="checkbox" id="kAllow"> 我確認已獲授權處理所選課程，並同意上述 AI 和寄信設定。</label>
+<div class="kb"><button class="main" data-op="save">儲存進階設定</button><button data-op="erase" class="danger">移除本機 AI 與郵件密碼</button></div>
+<p id="kResult" aria-live="polite"></p>
+</div></dialog>
+<script>
+(()=>{
+const $=x=>document.getElementById(x), dlg=$('kPrefs'), status=$('kResult');
+const fields=['mode','enabled','ollama_model','gemini_key','deepseek_key','smtp_host','smtp_port','smtp_user','smtp_password','receiver','email_enabled','sources'];
+const keys=['smtp_password','gemini_key','deepseek_key'];
+let cfg={},dirty=false,loading=false;
+function hint(){
+ const m=$('x-mode').value;
+ $('kCloudKeys').hidden=m!=='remote';$('kOllama').hidden=m!=='ollama';
+ $('kModeHint').textContent=({extract:'從講義和逐字稿摘錄原文，保留時間碼與頁碼，不使用生成式 AI。',apple:'需要 macOS 26 且已啟用 Apple Intelligence。',ollama:'需先在這台電腦安裝 Ollama 並備妥指定模型。',local:'進階選項，需本機 llama.cpp 服務在 127.0.0.1 的 18081 連接埠。',remote:'模型輸出附有來源，請回到講義或原片確認考試與繳交日期。'})[m];
+}
+function populate(c){
+ cfg=c;dirty=false;
+ for(const k of fields){const f=$('x-'+k);if(f.type==='checkbox')f.checked=!!c[k];else f.value=c[k]??''; if(keys.includes(k))f.placeholder=c.stored.includes(k)?'已儲存，留白保留':''}
+ $('x-mode').querySelector('option[value=apple]').disabled=!c.apple;
+ $('kRepo').textContent=c.repo?'私人倉庫　'+c.repo:'尚未部署。你可先用自製示範字幕試跑一次。';
+ $('kDemo').hidden=!!c.repo;hint();
+}
+function tell(txt,error=false){status.className=error?'bad':'';status.textContent=txt}
+async function call(op){
+ if(loading)return;
+ const r={action:'extra.'+op};
+ if(dirty&&!['get','token','erase','save','smart','previewfile'].includes(op))return tell('請先儲存進階設定。',true);
+ if(op==='save'||op==='erase'){
+   if(op==='erase'){if(!confirm('移除本機 AI 與寄信密碼並關閉推送？雲端需另外停用。'))return;r.action='extra.save';r.erase=true}
+   else {for(const k of fields){const f=$('x-'+k);r[k]=f.type==='checkbox'?f.checked:f.value}r.smtp_port=Number(r.smtp_port);r.consent=$('kAllow').checked}
+ }
+ if(op==='run'&&cfg.email_enabled){if(!confirm('將寄送尚未推送的筆記到 '+cfg.receiver+'，確定嗎？'))return;r.confirm=true}
+ if(op==='disable'&&!confirm('停用 GitHub 雲端工作並移除該倉庫的設定密鑰？'))return;
+ if(['deploy','demo','download','status','disable'].includes(op)){r.token=$('kToken').value;$('kToken').value='';r.confirm=$('kConfirm').checked}
+ loading=true;dlg.querySelectorAll('[data-op]').forEach(b=>b.disabled=true);tell('正在處理，請保留這個視窗…');
+ try{
+  const res=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(r)});
+  const d=await res.json(); if(!d.ok)throw Error(d.error||'無法連線');
+  if(d.settings)populate(d.settings);tell(d.message||'');
+ }catch(e){tell(e.message||'請確認連線後重試。',true)}
+ finally{loading=false;dlg.querySelectorAll('[data-op]').forEach(b=>b.disabled=false)}
+}
+dlg.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{dlg.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==b.dataset.tab);dlg.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)))});
+dlg.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>call(b.dataset.op));
+for(const k of fields)$('x-'+k).oninput=()=>{dirty=true;hint();tell('有尚未儲存的變更。')};
+$('kOpen').onclick=()=>{dlg.showModal();if(!loading)call('get')};
+$('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false};
+})();
+</script>

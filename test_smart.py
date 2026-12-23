@@ -184,6 +184,19 @@ class DigestTests(unittest.TestCase):
         self.assertEqual(self.call()["created"],1)
         self.assertFalse(self.state()["101/7"]["partial"])
 
+    def test_local_schema_citations_and_same_lesson_boundaries(self):
+        obj=smart._local_schema(12)
+        for section in ("points","quiz"):
+            item=obj["properties"][section]["items"]
+            self.assertIn("refs",item["required"])
+            self.assertEqual(item["properties"]["refs"]["items"]["maximum"],12)
+        pages=[["p.1","2-1 光學"],["p.2","Refraction"],["p.3","2-2 重力"]]
+        self.assertEqual(smart._section_pages("2-1 光學原理",pages),pages[:2])
+        self.assertEqual(smart._section_pages("2-3 輻射",pages),[])
+        self.assertIsNone(smart._section_pages("第二章",pages))
+        rows=[["p.1","緒論"],["p.2","古典制約的實例"]]
+        self.assertEqual(smart._ground("古典制約的例子",[1],[smart.notes._terms(r[1]) for r in rows]),[2])
+
     def test_long_lecture_anchors_slides_near_corresponding_turn(self):
         rows = [["口述 00:15","記憶提取是指取回資訊。"]]
         rows.extend([["口述 01:00","神經生物學。"*100]]*25)

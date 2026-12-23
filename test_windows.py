@@ -52,3 +52,12 @@ class WindowsTests(TestCase):
         with patch.dict("os.environ",{"SMTP_PASSWORD":"mock","GITHUB_TOKEN":"mock","AI_KEY":"mock"}):
             for key in ("SMTP_PASSWORD","GITHUB_TOKEN","AI_KEY"):
                 self.assertNotIn(key,portable_env())
+
+    def test_drive_paths_do_not_admit_remote_or_alternate_streams(self):
+        from captions_tw import nonlocal_path
+        with patch("captions_tw.os.name","nt"):
+            for name in (r"D:\課讀\講義.srt","C:/Kedu/測試/", "7.vtt"):
+                self.assertFalse(nonlocal_path(name))
+            for name in ("https://example.org/t.vtt","//host/share/x",r"\\host\share\x",
+                         r"C:relative.srt",r"D:\test\7.srt:alt"):
+                self.assertTrue(nonlocal_path(name))
