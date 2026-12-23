@@ -70,7 +70,7 @@ def _post(url, payload, headers):
     client = request.build_opener(request.ProxyHandler({}), _NoRedirect())
     req = request.Request(url, data=_encode(payload).encode(),
                           headers={"Content-Type": "application/json", **headers}, method="POST")
-    with client.open(req, timeout=185 if url.startswith("http://127.") else 60) as response:
+    with client.open(req, timeout=540 if url.startswith("http://127.") else 60) as response:
         raw = response.read(1_000_001)
         if len(raw) > 1_000_000:
             raise ValueError("oversized response")
@@ -619,6 +619,12 @@ def _deliver(cards, cfg):
 
 def send_mail(cfg, compose):
     """Validate the address pair and use TLS for both alerts and study digests."""
+    if cfg.get("mail_mode")=="gmail":
+        import gmail_tw
+        account=cfg.get("google_account") or {}
+        if not account.get("email") or cfg.get("receiver")!=account["email"]:
+            raise ValueError("Gmail recipient unavailable")
+        return gmail_tw.send(account,account["email"],compose)
     host = cfg.get("smtp_host","")
     port = int(cfg.get("smtp_port",465))
     sender, receiver = cfg.get("smtp_user",""), cfg.get("receiver","")
@@ -667,7 +673,7 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
     items = state["items"]
     providers = _providers(config)
     disabled = set()
-    created = failed = sent = skipped = 0
+    created = failed = sent = skipped = uncertain = 0
     now = int(time.time())
     cards = []
     def save():
@@ -717,6 +723,7 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
                 created += 1
             else:
                 item["receipt"] = old.get("receipt","")
+                if old.get("unconfirmed"):item["unconfirmed"]=old["unconfirmed"]
             items[key]=item
             cards.append(item)
             save()
@@ -727,6 +734,10 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
         elif config.get("email_enabled") is True and not paused():
             receiver = config.get("receiver","")
             todo = [c for c in cards if c.get("receipt") != _hash([c["revision"],receiver])]
+            # An interrupted Gmail POST may already have delivered. Hold these revisions
+            # across restarts and even when other lessons join the next digest.
+            uncertain=sum(c.get("unconfirmed")==_hash([c["revision"],receiver]) for c in todo)
+            todo=[c for c in todo if c.get("unconfirmed")!=_hash([c["revision"],receiver])]
             if todo:
                 job_id = _hash([receiver,[c["revision"] for c in todo]])
                 prior = state.get("outbox",{})
@@ -735,15 +746,25 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
                 if prior.get("retry",0)>now and not config.get("retry_failed"):
                     skipped+=1
                 else:
+                    gmail=config.get("mail_mode")=="gmail"
+                    if gmail:
+                        for c in todo:c["unconfirmed"]=_hash([c["revision"],receiver])
+                        save()
                     try:
                         _deliver(todo,config)
-                    except Exception:
-                        failed+=1
-                        _defer(prior,now)
-                        state["outbox"]=prior
-                        report("寄送失敗，請確認信箱、應用程式密碼與加密連線設定。")
+                    except Exception as exc:
+                        if gmail and isinstance(exc,TimeoutError):
+                            uncertain+=len(todo)
+                        else:
+                            for c in todo:c.pop("unconfirmed",None)
+                            failed+=1
+                            _defer(prior,now)
+                            state["outbox"]=prior
+                            report("寄送失敗，請重新檢查 Google 授權。" if gmail else
+                                   "寄送失敗，請確認信箱、應用程式密碼與加密連線設定。")
                     else:
                         for c in todo:
+                            c.pop("unconfirmed",None)
                             c["receipt"]=_hash([c["revision"],receiver])
                         state.pop("outbox",None)
                         sent=1
@@ -755,7 +776,9 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
         msg += "，未啟用 AI 時採本機摘錄"
     if sent:
         msg += "，已寄出一封摘要"
+    if uncertain:
+        msg+="，部分 Gmail 寄送結果無法確認，請查看寄件備份，這些內容不會自動重寄"
     if failed or skipped:
         msg += f"，{failed+skipped} 項待重試"
-    return dict(created=created, sent=sent, failed=failed, message=msg+"。")
+    return dict(created=created, sent=sent, failed=failed+uncertain, message=msg+"。")
 

@@ -8,7 +8,7 @@ import smart_tw
 VAULT="tw.fju.kedu.private.v1"
 READER_URL="https://yu-0312.github.io/TronClass-Subscriber-TW/"
 MASK=("smtp_password","gemini_key","deepseek_key")
-DEFAULT=dict(mode="extract",ollama_model="",smtp_host="smtp.gmail.com",smtp_port=465,
+DEFAULT=dict(mail_mode="smtp",mode="extract",ollama_model="",smtp_host="smtp.gmail.com",smtp_port=465,
              smtp_user="",receiver="",email_enabled=False,login_alert_enabled=False,sources="",enabled=False)
 
 
@@ -57,8 +57,10 @@ def campus_course(prefs):
 
 
 def public(cfg,prefs=None):
-    import managed_ai_tw
+    import managed_ai_tw, model_install_tw, gmail_tw
     values={k:cfg.get(k,v) for k,v in DEFAULT.items()}
+    values.update(model=model_install_tw.status(),google_available=gmail_tw.available(),
+                  google_email=cfg.get("google_account",{}).get("email",""))
     values.update(repo=cfg.get("cloud",{}).get("repo",""),stored=[k for k in MASK if cfg.get(k)],
                   local_library=bool(cfg.get("local_reader_key")),
                   cloud_library=bool(cfg.get("cloud",{}).get("reader_key")),
@@ -98,7 +100,16 @@ def validate(old,req):
         raise Problem("請填入 Ollama 中已安裝的模型名稱。")
     if old.get("smtp_password") and cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
         cfg.pop("smtp_password",None)
-    if cfg["email_enabled"] or cfg["login_alert_enabled"]:
+    if cfg["mail_mode"] not in ("smtp","gmail"):
+        raise Problem("請選擇寄信方式。")
+    if cfg["mail_mode"]=="gmail":
+        email=cfg.get("google_account",{}).get("email","")
+        if not email:
+            raise Problem("請先連結 Google 帳號。")
+        if req.get("receiver") and cfg.get("receiver")!=email:
+            raise Problem("Google 寄信只會寄到已授權的本人信箱。")
+        cfg["receiver"]=email
+    elif cfg["email_enabled"] or cfg["login_alert_enabled"]:
         if not cfg.get("smtp_password") or not re.fullmatch(r"(?:[a-zA-Z0-9-]+\.)+[A-Za-z]{2,63}",cfg["smtp_host"]):
             raise Problem("請確認 SMTP 伺服器及應用程式密碼。")
         if not all(cfg[k].isascii() and smart_tw._EMAIL.fullmatch(cfg[k]) for k in ("smtp_user","receiver")):
@@ -118,6 +129,10 @@ def options(cfg,prefs):
     if mode!="remote":
         for k in MASK[1:]:d.pop(k,None)
     for k in ("cloud","campus","sources","local_reader_key","login_alert_enabled"):d.pop(k,None)
+    # Transmit neither local OAuth credentials nor unused SMTP credentials to workers.
+    d.pop("google_account",None)
+    if d.get("mail_mode")=="gmail":
+        for k in ("smtp_host","smtp_port","smtp_user","smtp_password"):d.pop(k,None)
     if not d.get("email_enabled"):
         for k in ("smtp_host","smtp_port","smtp_user","smtp_password","receiver"):d.pop(k,None)
     return d
@@ -129,6 +144,8 @@ def digest(root,prefs,ids,progress,manual=False,preview=False):
     if not ids:raise Problem("請在主畫面儲存選課。")
     opts=options(cfg,prefs)
     if preview:opts.update(email_enabled=False,email_preview=True)
+    if opts.get("email_enabled") and opts.get("mail_mode")=="gmail":
+        opts["google_account"]=cfg.get("google_account",{})
     if manual:opts["retry_failed"]=True
     if cfg.get("mode")=="managed":
         import managed_ai_tw
@@ -239,9 +256,63 @@ def campus_once(app,req,cfg,prefs):
     return {"settings":public(cfg,prefs),"message":msg}
 
 
+def setup(app,req):
+    import model_install_tw, gmail_tw, checkup_tw
+    action=req["action"]
+    if (action!="extra.check" or req.get("send_test") is True) and req.get("confirm") is not True:
+        raise Problem("請先確認這次操作。")
+    with app.mutex,app.claim():
+        cfg=load(app.root)
+        prefs=app.prefs()
+        def progress(msg):
+            app.update(phase="sync",message=msg)
+        app.cancel.clear()
+        saved_status=read(app.status)
+        try:
+            if action=="extra.check":
+                progress("正在檢查設定…")
+                return checkup_tw.run(app,prefs,cfg,progress,send_test=req.get("send_test") is True)
+            if action=="extra.install":
+                progress("正在準備本機 AI…")
+                try:model_install_tw.install(progress)
+                except Exception:raise Problem("無法完成安裝。請確認網路與可用空間，或稍後重試。原有檔案已保留。") from None
+                if not model_install_tw.status()["ready"]:
+                    raise Problem("安裝未通過確認，請重試。")
+                msg="本機 AI 已安裝。請選取本機 AI，確認整理選項並儲存。"
+            elif action=="extra.gmail":
+                if not gmail_tw.available():raise Problem("Google 授權目前尚未開放。")
+                progress("請在瀏覽器完成 Google 授權。")
+                try:account=gmail_tw.connect(progress)
+                except gmail_tw.GmailError as e:raise Problem(str(e)) from None
+                if not account.get("email") or not account.get("refresh_token"):
+                    raise Problem("未取得完整授權，請重新連結。")
+                # A connection alone never enables email or changes the destination of ongoing sends.
+                cfg.update(mail_mode="gmail",receiver=account["email"],google_account=account,
+                           email_enabled=False,login_alert_enabled=False)
+                save(app.root,cfg)
+                msg="已連結 Google。請勾選你要的通知並儲存，寄信功能才會啟用。"
+            else:
+                progress("正在解除 Google 授權…")
+                account=cfg.pop("google_account",None)
+                if cfg.get("mail_mode")=="gmail":
+                    cfg.update(mail_mode="smtp",receiver="",email_enabled=False,login_alert_enabled=False)
+                save(app.root,cfg)
+                msg="已移除本機 Google 授權。"
+                if account:
+                    try:gmail_tw.disconnect(account)
+                    except Exception:msg+=" 未能確認 Google 端撤銷，請在 Google 帳戶的第三方連結移除課讀。"
+            return {"settings":public(cfg,prefs),"message":msg}
+        finally:
+            store(app.status,saved_status)
+
+
 def execute(app,req):
     action=req.get("action")
     root=app.root
+    if action=="extra.dismiss":
+        if req.get("confirm") is not True:raise Problem("請確認關閉引導。")
+        store(root/"guide-complete",b"1")
+        return {"guide_dismissed":True}
     if action=="extra.alertpreview":
         import login_alert_tw
         return {"alert_preview":login_alert_tw.preview(),"message":"這是登入提醒預覽，沒有寄信。"}
@@ -266,6 +337,8 @@ def execute(app,req):
             raise Problem("尚未產生內容，請先整理或下載。")
         open_url(f)
         return {}
+    if action in ("extra.install","extra.gmail","extra.unlink","extra.check"):
+        return setup(app,req)
     with app.mutex,app.claim():
         cfg=load(root)
         if action=="extra.export":
@@ -294,7 +367,7 @@ def execute(app,req):
             return {"settings":public(cfg,prefs),"message":"進階設定已安全儲存。雲端需另按部署才會更新。"}
         if action in ("extra.run","extra.preview"):
             if not prefs["logged_in"] or not prefs["selected"]:raise Problem("請登入並儲存選課後再整理。")
-            if action=="extra.run" and cfg.get("email_enabled") and not req.get("confirm"):
+            if action=="extra.run" and cfg.get("email_enabled") and req.get("confirm") is not True:
                 raise Problem("請確認收件人後再寄出。")
             try:
                 app.update(phase="sync",message="正在整理複習筆記…")

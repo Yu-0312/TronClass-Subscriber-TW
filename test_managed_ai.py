@@ -13,6 +13,10 @@ import managed_ai_tw as ai
 
 
 class ManagedAI(unittest.TestCase):
+    def setUp(self):
+        base=Path(self.enterContext(tempfile.TemporaryDirectory()))/"AI"
+        self.enterContext(patch.object(ai.installer,"BASE",base))
+
     def test_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             model=Path(tmp)/"test.gguf"
@@ -32,10 +36,11 @@ class ManagedAI(unittest.TestCase):
                     self.assertFalse(ai.available())
                 start.assert_not_called()
 
+    @unittest.skipIf(os.name=="nt","POSIX anonymous pipe")
     def test_lifecycle(self):
         fake=Mock()
         fake.poll.return_value=None
-        with patch.object(ai,"_verify"),patch.object(ai,"_ready"), \
+        with patch.object(ai,"_verify",return_value=(ai.MODEL,ai.SERVER)),patch.object(ai,"_ready"), \
                 patch.object(ai.subprocess,"Popen",return_value=fake) as start, \
                 patch.dict(os.environ,{"SECRET_TEST":"private"}):
             keys=[]
@@ -82,3 +87,27 @@ class ManagedAI(unittest.TestCase):
         proc.poll.return_value=1
         ai._stop(proc)
         proc.terminate.assert_called_once()
+
+    @unittest.skipUnless(os.name=="nt","Windows named pipe")
+    def test_windows_private_pipe(self):
+        # The receiver reads the key from the pipe only, never argv or environment.
+        import secrets
+        key=secrets.token_urlsafe(32)
+        proof=hashlib.sha256(key.encode("ascii")).hexdigest()
+        checker=("import hashlib,sys,os;data=open(sys.argv[2],'rb').read().strip();"
+                 "assert hashlib.sha256(data).hexdigest()==sys.argv[1];"
+                 "assert data.decode() not in repr(sys.argv)+repr(dict(os.environ))")
+        with tempfile.TemporaryDirectory() as work:
+            child=ai._spawn_windows([sys.executable,"-I","-B","-c",checker,proof],key,work)
+            try:self.assertEqual(child.wait(timeout=20),0)
+            finally:ai._stop(child)
+
+    @unittest.skipUnless(os.name=="nt","Windows IP Helper")
+    def test_windows_owner(self):
+        import socket
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0))
+            sock.listen(1)
+            port=sock.getsockname()[1]
+            self.assertTrue(ai._owns(os.getpid(),port))
+            self.assertFalse(ai._owns(0,port))

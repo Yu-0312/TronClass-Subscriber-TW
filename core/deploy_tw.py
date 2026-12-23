@@ -65,7 +65,7 @@ class Client:
         if self.token:
             c=http.client.HTTPSConnection("api.github.com",timeout=60)
             try:
-                c.request(method,path,data,{"User-Agent":"Kedu/0.7","Accept":accept,
+                c.request(method,path,data,{"User-Agent":"Kedu/0.8","Accept":accept,
                     "Content-Type":"application/json","Authorization":"Bearer "+self.token})
                 resp=c.getresponse()
                 if not 200<=resp.status<300:
@@ -100,7 +100,7 @@ def code(cfg,scheduled=True,campus=False):
     files={x:(HERE.parent/x).read_text(encoding="utf-8") for x in
         ("cloud_run.py","requirements-cloud.txt",name)}
     for f in HERE.glob("*.py"):
-        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","campus_bridge_tw.py","cloud_run.py","login_alert_tw.py","managed_ai_tw.py"):
+        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","campus_bridge_tw.py","cloud_run.py","login_alert_tw.py","managed_ai_tw.py","model_install_tw.py","gmail_tw.py","checkup_tw.py"):
             continue
         files["core/"+f.name]=f.read_text(encoding="utf-8")
     files["core/scan_sources.js"]=(HERE/"scan_sources.js").read_text(encoding="utf-8")
@@ -130,6 +130,8 @@ def sync_config(cfg,private,urls,demo):
     if not demo:
         if cfg.get("ai_enabled") and (cfg.get("llama_cpp") or cfg.get("apple_ai") or cfg.get("ollama_model")):
             raise Problem("雲端不能存取電腦上的模型。請改用線上 AI 或本機摘錄模式後再部署。")
+        if cfg.get("mail_mode")=="gmail" and cfg.get("email_enabled"):
+            raise Problem("Google 寄信授權僅限本機使用，請先關閉摘要推送再部署。")
         for kind,fields in {"ai_enabled":("gemini_key","deepseek_key"),
             "email_enabled":("smtp_host","smtp_port","smtp_user","smtp_password","receiver")}.items():
             if cfg.get(kind):
@@ -139,6 +141,8 @@ def sync_config(cfg,private,urls,demo):
 
 
 def deploy(client,private,cfg,urls,save,demo=False,*,campus=None):
+    if not demo and cfg.get("mail_mode")=="gmail" and cfg.get("email_enabled"):
+        raise Problem("Google 寄信授權只供本機使用。請先關閉摘要推送或改用 SMTP。")
     if campus and (demo or cfg or urls):raise Problem("單次傳送不可混用其他資料來源。")
     from nacl.public import PublicKey,SealedBox
     owner=client.api("GET","/user")["login"]

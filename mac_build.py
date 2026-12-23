@@ -75,10 +75,16 @@ def pack(rt):
             continue
         assert p.name not in ("private.enc","preferences.json","observed_courses.json","profile","Cookies","Login Data","sync.json","user-data-dir","smart.json","smart.html"),p
         if p.is_file():assert str(Path.home()).encode() not in p.read_bytes(),p
+        assert not p.name.startswith("client_secret_") and p.name!="gmail-desktop.json" and p.suffix!=".gguf",p
+    for name,digest in (("weights.npz","2f57d5f3ef473054c638961f90716f4ee415e8108de81313eccb2c5fd62eff0b"),
+                        ("config.json","737220a6d958b3ad48e78f840fa991556266983c84ea2ca40e413389c62e4c2f")):
+        assert sha(rt/"core"/"models"/"whisper-base-mlx"/name)==digest
+    for name in ("python/bin/python3.12","bin/ffmpeg","bin/yt-dlp"):
+        assert os.access(rt/name,os.X_OK)
     print("Runtime privacy scan passed",flush=True)
     arc=dest/"runtime.tar.gz"
     call("/usr/bin/tar","--no-xattrs","--no-acls","--uid","0","--gid","0","--uname","root","--gname","wheel","-czf",arc,"-C",rt,"core","python","bin","cloud_run.py","requirements-cloud.txt",".github/workflows/sync.yml")
-    release="070-"+sha(arc)[:14]
+    release="080-"+sha(arc)[:14]
     directory=base/"dist"/release
     app=directory/"課讀.app"
     res=app/"Contents/Resources";res.mkdir(parents=True)
@@ -90,13 +96,13 @@ def pack(rt):
     info=dict(CFBundleName="課讀",CFBundleDisplayName="課讀",CFBundleExecutable="Kedu",
             CFBundleIconFile="AppIcon.icns",CFBundleIdentifier="tw.fju.kedu.desktop",
             CFBundlePackageType="APPL",CFBundleDevelopmentRegion="zh_TW",CFBundleInfoDictionaryVersion="6.0",
-            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.7.0",CFBundleVersion="70",
+            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.8.0",CFBundleVersion="80",
             KDRelease=release,NSHighResolutionCapable=True,NSAppTransportSecurity={"NSAllowsLocalNetworking":True},
             NSHumanReadableCopyright="TronClass Subscriber TW · 預覽版")
     (app/"Contents/Info.plist").write_bytes(plistlib.dumps(info))
     call("codesign","--sign","-","--force","--timestamp=none",app)
     call("codesign","--verify","--deep","--strict",app)
-    out=directory/"Kedu-v0.7-Mac.zip"
+    out=directory/"Kedu-v0.8-Mac.zip"
     # Write the UTF-8 flag for non-ASCII filenames, preserving the native executable mode.
     with zipfile.ZipFile(out,"w",zipfile.ZIP_STORED) as archive:
         for f in [app,*sorted(app.rglob("*"))]:

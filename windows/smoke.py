@@ -17,10 +17,13 @@ from playwright.sync_api import sync_playwright
 
 
 def smoke():
-    import login_alert_tw, managed_ai_tw
+    import login_alert_tw, managed_ai_tw, model_install_tw, gmail_tw, checkup_tw
     assert "TronClass" in login_alert_tw.preview()["subject"] and not managed_ai_tw.available()
     rt=Path(sys.executable).parent
     assert sys.flags.isolated and Path(service.__file__).is_relative_to(rt)
+    assert all(Path(mod.__file__).is_relative_to(rt) for mod in
+               (managed_ai_tw,model_install_tw,gmail_tw,checkup_tw))
+    assert model_install_tw.status()["supported"] and not model_install_tw.status()["ready"]
     assert (rt/".github/workflows/sync.yml").is_file()
     assert windows_tw.find_chrome(), "Chrome missing on runner"
     with TemporaryDirectory() as td:
@@ -35,15 +38,21 @@ def smoke():
         assert WinVaultKeyring.__name__=="WinVaultKeyring"
         with patch.object(extras_tw,"_master",return_value=os.urandom(32)):
             # Keep a stable, temporary key across the round trip. Never touch the OS vault.
-            sealed={"enabled":False,"smtp_password":"synthetic-only"}
+            sealed={"enabled":False,"smtp_password":"synthetic-only",
+                    "google_account":{"email":"test@example.invalid","refresh_token":"dummy-offline-token"}}
             test_settings=tmp/"vault-test"
             extras_tw.save(test_settings,sealed)
             assert extras_tw.load(test_settings)==sealed
             assert b"synthetic-only" not in (test_settings/"private.enc").read_bytes()
-            assert "smtp_password" not in extras_tw.public(sealed)
+            assert b"dummy-offline-token" not in (test_settings/"private.enc").read_bytes()
+            public=extras_tw.public(sealed)
+            assert "smtp_password" not in public and "google_account" not in public
+            assert "dummy-offline-token" not in repr(public)
         templates=deploy_tw.code({"frequency":"weekly","weekdays":[3,7],"time":"09:30"})
         assert "core/digest_layout_tw.py" in templates and "core/login_alert_tw.py" not in templates
         assert "core/windows_tw.py" in templates and "core/extras_tw.py" not in templates
+        for name in ("managed_ai_tw","model_install_tw","gmail_tw","checkup_tw"):
+            assert "core/"+name+".py" not in templates
         assert "30 1 * * 3,0" in templates[".github/workflows/sync.yml"]
         print("Windows extension imports, encrypted settings and cloud templates passed")
         # Validate the task through Windows' own XML parser, without registering.
@@ -66,11 +75,28 @@ def smoke():
                     page=browser.new_page()
                     page.goto(url)
                     page.locator("#login").first.wait_for(state="visible",timeout=15000)
+                    page.locator("#guideModel").click()
+                    page.locator("#kInstall:enabled").wait_for(state="visible",timeout=15000)
+                    assert "Qwen3" in page.locator("#kModelDetails").inner_text()
+                    page.locator("#kClose").click()
+                    page.locator("#guideMail").click()
+                    page.locator("#kGoogleLink").wait_for(state="visible")
+                    page.locator("#x-mode:enabled").wait_for(state="attached",timeout=15000)
+                    assert page.locator("#kGoogleLink").is_enabled()==gmail_tw.available()
+                    assert not page.locator("#kGoogleUnlink").is_visible()
+                    page.locator("#kClose").click()
+                    page.locator("#guideCheck").click()
+                    whisper=page.locator("#kCheckRows li").filter(has=page.get_by_text("Whisper",exact=True))
+                    whisper.wait_for(state="visible",timeout=180000)
+                    assert whisper.locator("span.pass").count()==1,whisper.inner_text()
+                    assert not page.locator("#kSendTest").is_checked()
+                    page.locator("#kClose").click()
+                    print("Windows first-use guide, model setup, mail UI and account-free checkup passed")
                     page.locator("#kOpen").click()
                     page.locator("#kPrefs").wait_for(state="visible",timeout=10000)
-                    page.wait_for_function("document.querySelector('#x-mode option[value=apple]').disabled",timeout=10000)
+                    page.locator("#x-mode:enabled option[value=apple]:disabled").wait_for(state="attached",timeout=15000)
                     page.locator("#x-mode").select_option("remote")
-                    assert page.locator("#x-gemini_key").is_visible()
+                    page.locator("#x-gemini_key").wait_for(state="visible",timeout=10000)
                     page.locator("#kClose").click()
                     browser.close()
             finally:

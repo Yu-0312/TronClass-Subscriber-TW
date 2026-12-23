@@ -6,15 +6,24 @@ on:
       - 'core/**'
       - 'windows/**'
       - 'test_windows.py'
+      - 'test_model_install.py'
+      - 'test_managed_ai.py'
+      - 'test_gmail.py'
+      - 'test_checkup.py'
       - 'requirements-windows.txt'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
+    inputs:
+      test_model:
+        description: Install Qwen3 into a temporary directory and verify Windows CPU inference
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       PYTHONUTF8: "1"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -27,11 +36,13 @@ jobs:
           python-version: "3.12"
           architecture: x64
       - name: Build and test Windows distribution
+        env:
+          KEDU_VERIFY_LOCAL_AI: ${{ (github.event_name == 'push' || inputs.test_model) && '1' || '0' }}
         run: python -B windows/build.py "$env:RUNNER_TEMP/kedu-release"
       - uses: actions/upload-artifact@v4
         with:
           name: kedu-windows
-          path: ${{ runner.temp }}/kedu-release/Kedu-v0.7-Windows.zip
+          path: ${{ runner.temp }}/kedu-release/Kedu-v0.8-Windows.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

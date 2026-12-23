@@ -74,19 +74,43 @@ def build(dst):
 
 def verify(folder):
     # Run tests outside the source tree, using the actual isolated interpreter.
+    files={p.relative_to(folder) for p in folder.rglob("*")}
     exe=folder/"runtime/python.exe"
     subprocess.run([str(folder/"Kedu.exe"),"--check"],cwd=folder,check=True,timeout=120)
-    subprocess.run([str(exe),"-X","utf8","-B",str(ROOT/"windows/smoke.py")],cwd=folder,check=True,timeout=300)
+    subprocess.run([str(exe),"-X","utf8","-B",str(ROOT/"windows/smoke.py")],cwd=folder,check=True,timeout=420)
+    tests=["test_windows","test_model_install","test_managed_ai","test_gmail","test_checkup",
+           "test_engine.EngineTests.test_isolation_receipts_pdf_and_preservation",
+           "test_deck_flow.DeckFlow.test_local_deck_and_html_safety"]
     subprocess.run([str(exe),"-X","utf8","-B","-c",
-                    "import sys, unittest; sys.path.append(sys.argv.pop()); unittest.main(module=None,argv=['qa','-v','test_windows','test_engine.EngineTests.test_isolation_receipts_pdf_and_preservation','test_deck_flow.DeckFlow.test_local_deck_and_html_safety'])",
-                    str(ROOT)],cwd=folder,check=True,timeout=120)
+                    "import sys, unittest; sys.path.append(sys.argv.pop(1)); unittest.main(module=None)",
+                    str(ROOT),"-v",*tests],cwd=folder,check=True,timeout=180)
+    if os.environ.get("KEDU_VERIFY_LOCAL_AI")=="1":
+        # The real installer, model and synthetic prompt run in an unrelated
+        # temporary directory. Never stage downloaded model files for upload.
+        print("Verifying first-run Qwen3 install and real Windows CPU inference",flush=True)
+        subprocess.run([str(exe),"-X","utf8","-B","-u","-c",
+                        "import sys, pathlib, model_install_tw as m, managed_ai_tw as a, smart_tw as s; "
+                        "rt=pathlib.Path(sys.executable).parent; "
+                        "assert all(pathlib.Path(mod.__file__).is_relative_to(rt) for mod in (m,a,s)); "
+                        "sys.path.append(sys.argv[1]); import test_model_install; test_model_install.live()",
+                        str(ROOT)],cwd=folder,check=True,timeout=1200)
+    if files!={p.relative_to(folder) for p in folder.rglob("*")}:
+        raise RuntimeError("Verification changed distribution contents")
 
 
 def package(folder):
-    dest=folder.parent/"Kedu-v0.7-Windows.zip"
+    # Bundled Whisper weights are intentional. Generated notes, OAuth settings,
+    # local GGUF weights and the temporary llama.cpp runtime never belong here.
+    private_names={"preferences.json","sync.json","cookies","login data","observed_courses.json",
+                   "profile","__pycache__","user-data-dir","gmail-desktop.json","credentials.json",
+                   "client_secret.json","token.json","tokens.json","private.enc","smart.json",
+                   "smart.html","library.kedu","llama-server.exe","oauth.json"}
+    dest=folder.parent/"Kedu-v0.8-Windows.zip"
     with zipfile.ZipFile(dest,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=2) as archive:
         for path in folder.rglob("*"):
-            if path.is_symlink() or path.name in {"preferences.json","sync.json","Cookies","Login Data","observed_courses.json","profile","__pycache__"}:
+            if (path.is_symlink() or path.is_junction() or path.name.lower() in private_names
+                    or path.suffix.lower() in {".gguf",".kedu",".eml",".pfx",".p12",".key"}
+                    or path.name.lower().startswith(("client_secret_","qwen3-4b-"))):
                 raise RuntimeError("Unexpected file: "+path.name)
             if path.is_file():
                 archive.write(path,path.relative_to(folder.parent).as_posix())

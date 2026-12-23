@@ -262,6 +262,7 @@ class Service:
         data["busy"]=self.busy()
         if not data["busy"] and data["phase"]!="idle":
             data.update(phase="idle",message="",error="上一次工作已中斷，請重試。")
+        data["guide_dismissed"]=(self.root/"guide-complete").is_file()
         data["has_notes"]=(self.root/OUTPUTS["notes"]).is_file()
         data["has_review"]=(self.root/OUTPUTS["review"]).is_file()
         return {**cfg,**data}

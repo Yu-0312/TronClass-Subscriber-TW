@@ -132,15 +132,23 @@ input[type=time]{border:0;background:transparent;color:var(--ink);font:600 17px/
 #save:disabled{opacity:1;background:#e3eee7;color:#597769}
 #dirty{font-size:13px;text-align:center;color:var(--muted);margin-top:8px;overflow-wrap:anywhere;min-height:19px}
 #dirty.changed{color:#8c5316}
-.intro{padding:27px}
-.steps{list-style:none;padding:0;margin:24px 0 16px}
-.steps li{position:relative;display:flex;gap:16px;align-items:flex-start;padding:0 0 26px}
-.steps li:last-child{padding-bottom:0}
-.steps li:not(:last-child):before{content:"";position:absolute;z-index:0;left:20px;top:42px;bottom:0;border-left:1px dashed #bbd2c5}
-.steps .tile{background:#e3f5e9;color:var(--jade);border-radius:13px;display:grid;place-items:center;width:42px;height:42px;flex:none}
-.tile .i{width:22px;height:22px}
-.steps p{font-size:14px;line-height:1.66;color:var(--muted);margin-top:4px}
-.steps b{font-size:16px;font-weight:610}
+.quick{display:flex;align-items:center;gap:8px;margin-left:auto}
+#guideOpen{font-size:13px}
+.intro{padding:20px 24px;margin-top:18px}
+.intro h2{font-size:18px}
+.intro .hint{margin-top:15px}
+#guideDismiss{font-size:13px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0 0;padding:0;gap:12px}
+.steps button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:9px;row-gap:7px;align-items:center;width:100%;height:100%;padding:15px;text-align:left;white-space:normal;border:1px solid #dae8dc;background:#f6faf4;border-radius:13px}
+.steps span{display:grid;place-items:center;font-size:12px;color:#07694e;background:#dff2e3;font-variant-numeric:tabular-nums;line-height:1;min-width:26px;height:26px;border-radius:50%}
+.steps b{font-size:15px;font-weight:650}
+.steps small{grid-column:1/-1;align-self:start;color:#506a60;font-size:13px;font-weight:450;line-height:1.65;overflow-wrap:anywhere}
+.steps button:hover:not(:disabled),.steps button:focus-visible{background:#eaf6ee;border-color:#6aad8c}
+.steps button.complete span{color:#fff;background:#087859}
+.steps button.complete{border-color:#b4d9c1}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button{padding:12px 14px}.quick{gap:3px}}
+@media(max-width:630px){.top{height:auto!important;min-height:65px;flex-wrap:wrap;padding:12px 0}.account{font-size:12px}.account .sign{font-size:12px}.quick{gap:4px}.steps{grid-template-columns:1fr;gap:8px}.steps button{row-gap:2px}.steps small{grid-column:2}.steps b{font-size:14px}.intro{margin-top:14px}#guideOpen{font-size:12px}}
+@media(max-width:490px){.account{margin-left:auto}.quick{order:3;width:100%;justify-content:flex-end}.quick #kOpen{margin-left:auto}.intro h2{font-size:16px}}
 footer{font-size:12px;display:flex;align-items:center;justify-content:space-between;color:#63766e;gap:12px;padding:19px 2px 0}
 footer span{display:flex;align-items:center;gap:6px}
 footer .i{width:15px!important;height:15px!important}
@@ -151,8 +159,9 @@ footer .i{width:15px!important;height:15px!important}
 .wrap{max-width:680px;width:92%}.top{height:71px}.hero{display:block;padding:24px}.hero .copy,.welcome .copy{max-width:100%}.hero .scene{left:auto;right:-12%;width:72%;opacity:.45}.results{margin-top:18px;width:100%;min-width:0;padding:14px 16px}.grid{grid-template-columns:1fr;gap:16px;margin-top:16px}#courses{max-height:330px}.stat b{font-size:24px}.statRow{margin-top:10px}.product{display:none}.brand{font-size:21px}.logo{width:35px;height:35px}.account{font-size:13px;gap:8px}.sign{padding:7px}.scene{height:100%}.card,.hero{border-radius:17px}
 }
 @media(max-width:530px){
-.top,.identity,.account{gap:7px}.top{height:65px}.card{padding:17px}.logo{width:32px;height:32px}.hero{padding:20px 17px}.hero h1{font-size:23px}.hero p{font-size:13px}.actions{gap:7px;margin-top:16px}.actions button{font-size:13px;padding:9px 11px;gap:6px}.actions .i{width:15px;height:15px}.number{display:none}.filter{flex-wrap:wrap;gap:4px;margin:13px 0 5px}.search{flex-basis:100%}.tools{width:100%;justify-content:flex-end}.titleRow{gap:4px}h2{font-size:18px;gap:6px}.badge{font-size:12px;padding:3px 8px}.subtle{font-size:13px;padding:5px 4px}.card .i{width:18px;height:18px}.account .sign .i{display:none}.timebox{padding:7px}.formtitle{gap:5px}.timebox .i{display:none}.steps li{gap:11px}.steps p{font-size:13px}.results{padding:12px}.results .stat span{font-size:12px}.course .name{font-size:14px}footer{flex-wrap:wrap;justify-content:center}.course{padding:10px 7px}.heading{font-size:15px}.foot{font-size:12px}.hint{font-size:13px}
+.top,.identity,.account{gap:7px}.top{height:65px}.card{padding:17px}.logo{width:32px;height:32px}.hero{padding:20px 17px}.hero h1{font-size:23px}.hero p{font-size:13px}.actions{gap:7px;margin-top:16px}.actions button{font-size:13px;padding:9px 11px;gap:6px}.actions .i{width:15px;height:15px}.number{display:none}.filter{flex-wrap:wrap;gap:4px;margin:13px 0 5px}.search{flex-basis:100%}.filter .tools{width:100%;justify-content:flex-end}.titleRow{gap:4px}h2{font-size:18px;gap:6px}.badge{font-size:12px;padding:3px 8px}.subtle{font-size:13px;padding:5px 4px}.card .i{width:18px;height:18px}.account .sign .i{display:none}.timebox{padding:7px}.formtitle{gap:5px}.timebox .i{display:none}.results{padding:12px}.results .stat span{font-size:12px}.course .name{font-size:14px}footer{flex-wrap:wrap;justify-content:center}.course{padding:10px 7px}.heading{font-size:15px}.foot{font-size:12px}.hint{font-size:13px}
 }
+@media(max-width:370px){.titleRow{flex-wrap:wrap}.titleRow h2{font-size:16px;gap:5px}.badge{white-space:nowrap;font-size:11px;padding-inline:5px}#refresh .i{display:none}#refresh{font-size:12px}.actions button{font-size:12px;padding-inline:8px}.hero h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 dialog{color:var(--ink);background:var(--white);border:1px solid var(--line);padding:25px;width:min(420px,90%);border-radius:20px;box-shadow:0 15px 70px #04291f35}
 dialog::backdrop{background:#0c2f27a1;backdrop-filter:blur(3px)}
@@ -180,7 +189,7 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
 </defs></svg>
 <header class="wrap top">
 <div class="identity"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><span class="brand">課讀</span><span class="product">TronClass Subscriber TW</span></div>
-<button id="kOpen">AI 筆記與推送</button><div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
+<div class="quick"><button id="guideOpen" class="subtle" aria-controls="intro" hidden>新手引導</button><button id="kOpen">AI 筆記與推送</button></div><div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
 </header>
 <main class="wrap">
 <section class="hero welcome" id="hero">
@@ -229,15 +238,20 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
 <div id="progress" hidden></div>
 </section>
 <div class="notice" id="notice" role="alert" hidden><svg class="i"><use href="#warn"/></svg><span id="error"></span><button id="retry" hidden>重新連線</button></div>
-<div class="grid">
-<section class="card intro" id="intro">
-<h2>三步開始訂閱</h2>
+<section class="card intro" id="intro" aria-labelledby="guideTitle" hidden>
+<div class="titleRow">
+<h2 id="guideTitle"><svg class="i"><use href="#book"/></svg>開始使用課讀</h2>
+<button id="guideDismiss" class="subtle" aria-label="收起新手引導">收起引導<svg class="i"><use href="#cross"/></svg></button>
+</div>
 <ol class="steps">
-<li><span class="tile"><svg class="i"><use href="#browser"/></svg></span><div><b>1　登入學校帳號</b><p>課讀會開啟專用的 Google Chrome 視窗。完成輔大登入後，課程清單會自動載入。</p></div></li>
-<li><span class="tile"><svg class="i"><use href="#layers"/></svg></span><div><b>2　勾選想追蹤的課程</b><p>可用課名或課程編號搜尋，一次勾選多門課。</p></div></li>
-<li><span class="tile"><svg class="i"><use href="#clock"/></svg></span><div><b>3　設定同步頻率</b><p>開啟「自動同步」，選擇每天或每週指定日，設定時間並儲存。只想手動更新時，關閉自動同步即可。</p></div></li>
+<li><button id="guideCourse" aria-labelledby="guideCourseLabel" aria-describedby="guideCourseText"><span>01</span><b id="guideCourseLabel">登入與選課</b><small id="guideCourseText">在專用的 Google Chrome 視窗登入，勾選課程，可設定每天或每週指定日更新。</small></button></li>
+<li><button id="guideModel" aria-labelledby="guideModelLabel" aria-describedby="guideModelText"><span>02</span><b id="guideModelLabel">設定本機 AI</b><small id="guideModelText">安裝模型後就能自動整理重點與練習題，無需申請 API 金鑰。</small></button></li>
+<li><button id="guideMail" aria-labelledby="guideMailLabel" aria-describedby="guideMailText"><span>03</span><b id="guideMailLabel">選擇寄信方式</b><small id="guideMailText">可選擇接收複習摘要與登入提醒，也可以只在電腦看筆記。</small></button></li>
+<li><button id="guideCheck" aria-labelledby="guideCheckLabel" aria-describedby="guideCheckText"><span>04</span><b id="guideCheckLabel">一鍵測試</b><small id="guideCheckText">檢查已儲存的設定與課程連線。這裡不會寄信。</small></button></li>
 </ol>
+<p class="hint" id="guideTip">設定完成後，按「立即同步」取得第一份筆記。本機排程要在電腦開機、已登入且連網時才能執行。</p>
 </section>
+<div class="grid" id="dashboard" hidden>
 <section class="card" id="library" hidden>
 <div class="titleRow"><h2><svg class="i"><use href="#layers"/></svg>訂閱課程 <span class="badge" id="count"></span></h2><button id="refresh" class="subtle"><svg class="i"><use href="#syncIcon"/></svg>更新清單</button></div>
 <div class="filter"><label class="search"><svg class="i"><use href="#searchIcon"/></svg><input type="search" id="search" placeholder="搜尋課名或課程編號" aria-label="搜尋課名或課程編號" autocomplete="off"></label>
@@ -265,7 +279,7 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
 <div class="saved"><button id="save" disabled><svg class="i"><use href="#check"/></svg><span id="saveLabel">儲存設定</span></button><p id="dirty" role="status">登入後即可儲存</p></div>
 </section>
 </div>
-<footer><span><svg class="i"><use href="#shield"/></svg>筆記預設保存在這台電腦</span><span>課讀　·　TronClass Subscriber TW　v0.7.0</span></footer>
+<footer><span><svg class="i"><use href="#shield"/></svg>筆記預設保存在這台電腦</span><span>課讀　·　TronClass Subscriber TW　v0.8.0</span></footer>
 </main>
 <dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutDetails">
 <h2 id="logoutTitle">登出課讀？</h2>
@@ -357,6 +371,31 @@ function filters(locked){
       state?.busy?'正在載入課程…':'目前沒有課程，請按「更新清單」重新取得。');
 }
 const phases={login:'等待瀏覽器登入',refresh:'正在取得課程清單',sync:'正在同步課程',save:'正在儲存設定',pause:'正在停止排程'};
+let guideOverride=null,checkingGuide=false;
+function guideStatus(ai,mail,check){
+  if(ai)write('guideModelText',ai);
+  if(mail)write('guideMailText',mail);
+  if(check)write('guideCheckText',check);
+}
+$('guideOpen').onclick=()=>{
+  guideOverride=true;render();$('intro').scrollIntoView({block:'nearest'});$('guideCourse').focus({preventScroll:true});
+};
+$('guideDismiss').onclick=async()=>{
+  if(checkingGuide)return;
+  checkingGuide=true;guideOverride=false;render();$('guideOpen').focus({preventScroll:true});
+  if(!state?.guide_dismissed&&$('kPrefs')){
+    try{
+      const response=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify({action:'extra.dismiss',confirm:true})});
+      if(!response.ok||!(await response.json()).ok)throw Error();
+    }catch(e){actionError='引導已收起，未能儲存偏好。下次開啟時可能會再次顯示。';render()}
+  }
+  checkingGuide=false;
+};
+$('guideCourse').onclick=()=>{
+  if(!state?.logged_in){$('login').click();return}
+  const field=touched.size&&draft.selected.size?($('save').disabled?$('weekly'):$('save')):$('search');
+  field.scrollIntoView({block:'center'});field.focus({preventScroll:true});
+};
 function render(){
   const s=state||{}, logged=!!s.logged_in, dirty=touched.size>0, busy=!!s.busy;
   const locked=!!(busy||sending||offline||!loaded), phase=busy?s.phase:sending;
@@ -366,7 +405,17 @@ function render(){
   $('account').classList.toggle('online',logged&&!offline);
   $('hero').classList.toggle('welcome',!logged);
   write('identity','輔仁大學'+(logged?' · 已登入':''));
-  hide('intro',logged);hide('library',!logged);hide('results',!logged);
+  const guideVisible=loaded&&(guideOverride??!s.guide_dismissed);
+  hide('intro',!guideVisible);hide('guideOpen',guideVisible||!loaded);
+  hide('dashboard',!logged);hide('library',!logged);hide('results',!logged);
+  $('guideCourse').disabled=locked;
+  $('guideCourse').classList.toggle('complete',isReady&&!dirty);
+  write('guideCourseText',!logged?'在專用的 Google Chrome 視窗登入，勾選課程，可設定每天或每週指定日更新。':
+    dirty?'有尚未儲存的變更。請在下方確認課程與時間，再按「儲存設定」。':
+    hasCourses?'已訂閱 '+s.selected.length+' 門。'+(s.enabled?frequencyLabel(s)+' '+s.time+' 更新。':'目前為手動更新。'):
+    '請勾選一門課程，設定更新時間，按「儲存設定」。');
+  for(const id of ['guideModel','guideMail','guideCheck'])$(id).disabled=locked||!$('kPrefs');
+  document.dispatchEvent(new Event('kedu:state'));
   hide('login',logged||progress||!loaded);hide('sync',!logged||progress);
   hide('cancel',!busy||s.phase!=='login');hide('progress',!progress);
   hide('logout',!logged&&!s.enabled);
