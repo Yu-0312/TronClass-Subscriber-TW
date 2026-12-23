@@ -1,4 +1,4 @@
-課讀 v0.6 Windows x64 測試版
+課讀 v0.7 Windows x64 測試版
 
 1. 先安裝 Google Chrome，保留至少 9 GiB 可用磁碟空間。支援 Windows 10 或 11 的 x64 電腦，請使用本機磁碟。
 2. 將 ZIP 全部解壓縮到固定、較短的路徑。請保留 Kedu.exe 旁的 runtime 資料夾。若電腦缺少 Microsoft Visual C++ x64 Runtime，可透過 Microsoft 官方安裝程式補齊。

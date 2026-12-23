@@ -25,8 +25,13 @@ def _pairs(v):
 
 
 def _point(p):
-    return {"question":_str(p.get("question")),"text":_str(p.get("text")),
-            "refs":_pairs(p.get("refs",[]))}
+    item={"question":_str(p.get("question")),"text":_str(p.get("text")),
+          "refs":_pairs(p.get("refs",[]))}
+    for field,limit in (("heading",180),("example",1800),("emphasis",220)):
+        value=_str(p.get(field),limit).strip()
+        if value and (field!="emphasis" or value in item["text"]):
+            item[field]=value
+    return item
 
 
 def _clock(t):

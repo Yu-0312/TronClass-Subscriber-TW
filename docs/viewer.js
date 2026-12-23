@@ -166,7 +166,7 @@
   function textOf(c) {
     const parts = [c.course, c.title, c.kind, c.provider];
     for (const p of [...list(c.points), ...list(c.quiz)]) {
-      parts.push(p?.text, p?.question);
+      parts.push(p?.heading, p?.text, p?.example, p?.question);
       for (const pair of list(p?.refs)) parts.push(pair?.[0], pair?.[1]);
     }
     for (const pair of list(c.notices)) parts.push(pair?.[0], pair?.[1]);
@@ -206,6 +206,33 @@
     }
   }
 
+  function jumpButton(label, target, cls) {
+    // Never put lesson titles or search terms in the URL or browser history.
+    const button = node("button",label,cls);
+    button.onclick = () => {
+      if (target.tagName === "DETAILS") target.open = true;
+      const focus = target.tagName === "DETAILS" ? target.querySelector("summary") : target;
+      focus.tabIndex = -1;
+      focus.focus({preventScroll:true});
+      if (focus.tagName === "SUMMARY") focus.removeAttribute("tabindex");
+      target.scrollIntoView({block:"start"});
+    };
+    return button;
+  }
+
+  function explanation(point, term) {
+    const body = node("p", "", "explanation");
+    const text = clean(point.text), key = clean(point.emphasis).trim();
+    const at = key ? text.indexOf(key) : -1;
+    // A search may straddle the edges of bold text. Let search take precedence.
+    if (at < 0 || (term && text.toLowerCase().includes(term))) {
+      body.textContent = text;
+    } else {
+      body.append(text.slice(0,at), node("strong",key), text.slice(at+key.length));
+    }
+    return body;
+  }
+
   function show(c) {
     const article = $("article");
     article.replaceChildren();
@@ -216,26 +243,55 @@
     }
     article.append(node("p",[c.course,c.kind,c.provider].map(clean).filter(Boolean).join("　·　"),"meta"),node("h1",c.title));
     if (c.partial) article.append(node("p","本次逐字稿可能不完整，請核對原始錄影。","warning"));
-    if (list(c.notices).length) {
-      const n = node("section","","warning");
-      n.append(node("b","課程事項　·　請以校方公告為準"));
-      for (const row of c.notices) n.append(passage(row?.[0],row?.[1]));
+    const notices = list(c.notices).filter(row => clean(row?.[0]).trim() && clean(row?.[1]).trim());
+    if (notices.length) {
+      const n = node("section","","warning notices");
+      n.append(node("h2","課程事項"),node("small","請以校方公告為準"));
+      for (const row of notices) n.append(passage(row[0],row[1]));
       article.append(n);
     }
-    if (list(c.points).length) {
-      const ol = node("ol");
-      article.append(node("h3","重點速讀"),ol);
-      for (const point of c.points) {
-        if (!point || !clean(point.text)) continue;
-        const li = node("li",point.text);
+    const term = $("query").value.trim().toLowerCase();
+    const points = list(c.points).filter(p => clean(p?.text).trim());
+    const quiz = list(c.quiz).filter(q => clean(q?.question).trim());
+    const bar = node("nav","","jumpbar");
+    bar.setAttribute("aria-label","本篇導覽");
+    const outline = node("details","","outline");
+    const topics = node("div","","topics");
+    outline.append(node("summary","本篇目錄"),topics);
+    article.append(bar,outline);
+
+    if (points.length) {
+      const title = node("h2","課堂重點","sectionTitle");
+      bar.append(jumpButton("重點 " + points.length,title));
+      const ol = node("ol","","points");
+      article.append(title,ol);
+      for (const [i,point] of points.entries()) {
+        const li = node("li");
+        const counter = String(i+1).padStart(2,"0");
+        const heading = clean(point.heading).trim();
+        const num = node("span",counter,"ordinal");
+        num.setAttribute("aria-hidden","true");
+        li.append(num);
+        if (heading && heading !== point.text) {
+          const h = node("h3",heading);
+          li.append(h);
+          const link = jumpButton("",li);
+          link.append(node("small",counter),node("span",heading));
+          topics.append(link);
+        }
+        li.append(explanation(point,term));
+        const example = clean(point.example).trim();
+        if (example && !point.text.includes(example)) li.append(passage("例子",example,"example"));
         references(li,point);
         ol.append(li);
       }
     }
-    if (list(c.quiz).length) {
-      article.append(node("h3","自我檢查"));
-      for (const q of c.quiz) {
-        if (!q || !clean(q.question)) continue;
+    if (topics.childElementCount < 2) outline.remove();
+    if (quiz.length) {
+      const title = node("h2","自我檢查","sectionTitle");
+      bar.append(jumpButton("自測 " + quiz.length,title));
+      article.append(title);
+      for (const q of quiz) {
         const d = node("details","","quiz");
         d.append(node("summary",q.question),node("p",q.text));
         references(d,q);
@@ -246,16 +302,22 @@
       const d = node("details","","transcript");
       d.append(node("summary","逐字稿　·　" + c.transcript.length + " 段"));
       for (const line of c.transcript) d.append(passage(line?.t,line?.text,"quote"));
+      bar.append(jumpButton("逐字稿",d));
       article.append(d);
     }
-    highlight(article,$("query").value.trim().toLowerCase());
+    if (bar.childElementCount < 2) bar.remove();
+    article.append(jumpButton("回到篇首 ↑",article,"backTop"));
+    highlight(article,term);
   }
 
   function choose(card, focus) {
     chosen = card;
     show(card);
     for (const b of $("lessons").children) b.setAttribute("aria-current",String(cards[b.dataset.index]===chosen));
-    if (focus) $("article").focus();
+    if (focus) {
+      $("article").focus({preventScroll:true});
+      $("article").scrollIntoView({block:"start"});
+    }
   }
 
   function filter() {

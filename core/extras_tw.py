@@ -9,7 +9,7 @@ VAULT="tw.fju.kedu.private.v1"
 READER_URL="https://yu-0312.github.io/TronClass-Subscriber-TW/"
 MASK=("smtp_password","gemini_key","deepseek_key")
 DEFAULT=dict(mode="extract",ollama_model="",smtp_host="smtp.gmail.com",smtp_port=465,
-             smtp_user="",receiver="",email_enabled=False,sources="",enabled=False)
+             smtp_user="",receiver="",email_enabled=False,login_alert_enabled=False,sources="",enabled=False)
 
 
 def _master(new):
@@ -57,6 +57,7 @@ def campus_course(prefs):
 
 
 def public(cfg,prefs=None):
+    import managed_ai_tw
     values={k:cfg.get(k,v) for k,v in DEFAULT.items()}
     values.update(repo=cfg.get("cloud",{}).get("repo",""),stored=[k for k in MASK if cfg.get(k)],
                   local_library=bool(cfg.get("local_reader_key")),
@@ -64,7 +65,7 @@ def public(cfg,prefs=None):
                   campus_library=bool(cfg.get("campus",{}).get("reader_key")),
                   campus_repo=cfg.get("campus",{}).get("repo",""),
                   campus_course=campus_course(prefs or {}),
-                  cli=bool(gh.cli_path()),apple=sys.platform=="darwin")
+                  managed=managed_ai_tw.available(),cli=bool(gh.cli_path()),apple=sys.platform=="darwin")
     return values
 
 
@@ -73,7 +74,7 @@ def validate(old,req):
     for key in (*DEFAULT,*MASK):
         if key not in req:continue
         v=req[key]
-        if key in ("enabled","email_enabled"):
+        if key in ("enabled","email_enabled","login_alert_enabled"):
             if type(v) is not bool:raise Problem("請確認啟用設定。")
         elif key=="smtp_port":
             if v not in (465,587):raise Problem("請選 SSL 465 或 STARTTLS 587。")
@@ -85,35 +86,40 @@ def validate(old,req):
         cfg[key]=v
     if req.get("erase") is True:
         for k in MASK:cfg.pop(k,None)
-        cfg.update(email_enabled=False,mode="extract",enabled=False)
-    if cfg["mode"] not in ("extract","local","apple","ollama","remote"):
+        cfg.update(email_enabled=False,login_alert_enabled=False,mode="extract",enabled=False)
+    if cfg["mode"] not in ("extract","local","managed","apple","ollama","remote"):
         raise Problem("請選擇 AI 來源。")
+    if cfg["mode"]=="managed":
+        import managed_ai_tw
+        if not managed_ai_tw.available():raise Problem("請先確認本機模型與 llama.cpp 已就緒。")
     if cfg["mode"]=="remote" and not any(cfg.get(k) for k in MASK[1:]):
         raise Problem("請提供至少一個 Gemini 或 DeepSeek API 金鑰。")
     if cfg["mode"]=="ollama" and not re.fullmatch("[A-Za-z0-9_./:-]{1,90}",cfg["ollama_model"]):
         raise Problem("請填入 Ollama 中已安裝的模型名稱。")
     if old.get("smtp_password") and cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
         cfg.pop("smtp_password",None)
-    if cfg["email_enabled"]:
+    if cfg["email_enabled"] or cfg["login_alert_enabled"]:
         if not cfg.get("smtp_password") or not re.fullmatch(r"(?:[a-zA-Z0-9-]+\.)+[A-Za-z]{2,63}",cfg["smtp_host"]):
             raise Problem("請確認 SMTP 伺服器及應用程式密碼。")
         if not all(cfg[k].isascii() and smart_tw._EMAIL.fullmatch(cfg[k]) for k in ("smtp_user","receiver")):
             raise Problem("請確認寄件與收件信箱。")
         if old.get("smtp_password") and cfg["smtp_host"]!=old.get("smtp_host") and not req.get("smtp_password"):
             raise Problem("改變 SMTP 伺服器時請重新輸入應用程式密碼。")
-    if (cfg["enabled"] or cfg["email_enabled"] or cfg["mode"]=="remote") and req.get("consent") is not True and not req.get("erase"):
+    if (cfg["enabled"] or cfg["email_enabled"] or cfg["login_alert_enabled"] or cfg["mode"]=="remote") and req.get("consent") is not True and not req.get("erase"):
         raise Problem("請先確認會處理哪些課程與資料。")
     return cfg
 
 
 def options(cfg,prefs):
     mode=cfg.get("mode","extract")
-    d={**cfg,"ai_enabled":mode!="extract","apple_ai":mode=="apple","llama_cpp":mode=="local",
+    d={**cfg,"ai_enabled":mode!="extract","apple_ai":mode=="apple","llama_cpp":mode in ("local","managed"),
        "course_names":{c["id"]:c["name"] for c in prefs.get("courses",[])}}
     if mode!="ollama":d.pop("ollama_model",None)
     if mode!="remote":
         for k in MASK[1:]:d.pop(k,None)
-    for k in ("cloud","campus","sources","local_reader_key"):d.pop(k,None)
+    for k in ("cloud","campus","sources","local_reader_key","login_alert_enabled"):d.pop(k,None)
+    if not d.get("email_enabled"):
+        for k in ("smtp_host","smtp_port","smtp_user","smtp_password","receiver"):d.pop(k,None)
     return d
 
 
@@ -124,7 +130,12 @@ def digest(root,prefs,ids,progress,manual=False,preview=False):
     opts=options(cfg,prefs)
     if preview:opts.update(email_enabled=False,email_preview=True)
     if manual:opts["retry_failed"]=True
-    result=smart_tw.run(root,opts,progress,ids)
+    if cfg.get("mode")=="managed":
+        import managed_ai_tw
+        with managed_ai_tw.session(progress) as local:
+            result=smart_tw.run(root,{**opts,**local},progress,ids)
+    else:
+        result=smart_tw.run(root,opts,progress,ids)
     return result["message"]+(" 已建立本機郵件預覽，沒有寄出。" if preview and (root/"smart-preview.eml").exists() else "")
 
 
@@ -218,7 +229,8 @@ def campus_once(app,req,cfg,prefs):
         msg=campus_bridge_tw.sync(app,client,scope,prefs,lesson,persist)
         persist()
     except portal.LoginRequired:
-        msg="輔大需要本人驗證，請在主畫面重新登入 TronClass。"
+        import login_alert_tw
+        msg="輔大需要本人驗證，請在主畫面重新登入 TronClass。"+login_alert_tw.expire(app)
         raise Problem(msg) from None
     except ValueError:
         raise Problem("無法確認指定章節的教材，請核對章節編號與活動權限。") from None
@@ -230,6 +242,9 @@ def campus_once(app,req,cfg,prefs):
 def execute(app,req):
     action=req.get("action")
     root=app.root
+    if action=="extra.alertpreview":
+        import login_alert_tw
+        return {"alert_preview":login_alert_tw.preview(),"message":"這是登入提醒預覽，沒有寄信。"}
     if action=="extra.get":
         return {"settings":public(load(root),app.prefs())}
     if action=="extra.reader":

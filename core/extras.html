@@ -38,21 +38,26 @@
 @media(max-width:640px){#kPrefs .pair{display:block}#kPrefs nav button{padding:10px 7px}#kPrefs .head,#kPrefs .bottom,#kPrefs section{padding:13px}#kOpen{font-size:12px}}
 </style>
 <dialog id="kPrefs" aria-labelledby="kTitle">
-<div class="head"><div><small>KEDU　/　06</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
+<div class="head"><div><small>KEDU　/　07</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
 <nav role="tablist"><button data-tab="notes" aria-selected="true" role="tab">AI 筆記</button><button data-tab="mail" role="tab">Email 推送</button><button data-tab="cloud" role="tab">GitHub 雲端</button></nav>
 <section data-view="notes">
 <label><input id="x-enabled" type="checkbox"> 每次本機同步後整理複習筆記</label>
-<label>筆記整理方式<select id="x-mode"><option value="extract">本機摘錄　·　不需要金鑰</option><option value="apple">Apple Intelligence　·　macOS 26</option><option value="ollama">本機 Ollama</option><option value="local">本機 llama.cpp</option><option value="remote">Gemini / DeepSeek　·　線上 AI</option></select></label>
+<label>筆記整理方式<select id="x-mode"><option value="extract">本機摘錄　·　不需要金鑰</option><option value="managed" hidden>本機 AI · Qwen（自動啟動）</option><option value="apple">Apple Intelligence　·　macOS 26</option><option value="ollama">本機 Ollama</option><option value="local">本機 llama.cpp</option><option value="remote">Gemini / DeepSeek　·　線上 AI</option></select></label>
 <div id="kCloudKeys" hidden><p class="tip">會把已選課程的逐字稿及講義文字送往指定供應商，可能產生 API 費用。至少填一個金鑰，兩者皆填時會在 Gemini 失敗後嘗試 DeepSeek。</p>
 <div class="pair"><label>Gemini 金鑰<input type="password" autocomplete="new-password" id="x-gemini_key"></label><label>DeepSeek 金鑰<input type="password" autocomplete="new-password" id="x-deepseek_key"></label></div></div>
 <label id="kOllama" hidden>本機 Ollama 模型名稱<input id="x-ollama_model" placeholder="例如 qwen3:4b"></label>
 <p id="kModeHint" class="tip"></p>
-<p>第一次整理會讀取目前所選課程的現有教材。啟用郵件時，第一次也會推送這批筆記。請先儲存設定，再執行。</p>
+<p>第一次會整理已選課程的現有教材。先儲存設定，再按「立即整理已同步教材」即可更新舊版 AI 筆記。若已開啟摘要寄送，更新後的筆記可能會再次寄出。</p>
 <div class="kb"><button data-op="run">立即整理已同步教材</button><button data-op="smart">開啟筆記與列印 PDF</button></div>
 </section>
 <section data-view="mail" hidden>
 <label><input type="checkbox" id="x-email_enabled"> 整理完成後寄出新增或更新的摘要</label>
-<p class="tip">同步時自動推送需同時開啟「每次本機同步後整理」。請使用自己的信箱與專用應用程式密碼。Gmail 通常需要先開啟兩步驟驗證。</p>
+<p>自動寄送摘要需同時開啟「每次本機同步後整理」。按「立即整理已同步教材」更新舊版 AI 筆記時，可能會重新寄出更新內容。</p>
+<label><input type="checkbox" id="x-login_alert_enabled"> TronClass 登入失效時寄信提醒我</label>
+<p>可單獨啟用。電腦開機並同步或檢查課程時，若輔大要求重新登入，課讀會寄一次提醒。登入成功後，下次失效才會再寄。</p>
+<div class="kb"><button data-op="alertpreview" aria-controls="kAlertPreview">預覽登入提醒</button></div>
+<div id="kAlertPreview" hidden class="tip" style="white-space:pre-line;font-size:14px;line-height:1.65;margin-bottom:14px" aria-live="polite"></div>
+<p class="tip">兩種郵件共用下方的 SMTP 設定。請使用自己的信箱與專用應用程式密碼。Gmail 通常需要先開啟兩步驟驗證。</p>
 <div class="pair"><label>寄件信箱<input type="email" id="x-smtp_user" autocomplete="off"></label><label>收件信箱<input type="email" id="x-receiver" autocomplete="off"></label></div>
 <div class="pair"><label>SMTP 伺服器<input id="x-smtp_host" autocomplete="off"></label><label>加密連線<select id="x-smtp_port"><option value="465">SSL · 465</option><option value="587">STARTTLS · 587</option></select></label></div>
 <label>應用程式密碼<input id="x-smtp_password" type="password" autocomplete="new-password"></label>
@@ -107,7 +112,7 @@
 <script>
 (()=>{
 const $=x=>document.getElementById(x), dlg=$('kPrefs'), status=$('kResult');
-const fields=['mode','enabled','ollama_model','gemini_key','deepseek_key','smtp_host','smtp_port','smtp_user','smtp_password','receiver','email_enabled','sources'];
+const fields=['mode','enabled','ollama_model','gemini_key','deepseek_key','smtp_host','smtp_port','smtp_user','smtp_password','receiver','email_enabled','login_alert_enabled','sources'];
 const keys=['smtp_password','gemini_key','deepseek_key'];
 let cfg={},dirty=false,loading=false;
 let keyEpoch=0,keyTimer;
@@ -137,11 +142,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hideKey()})
 function hint(){
  const m=$('x-mode').value;
  $('kCloudKeys').hidden=m!=='remote';$('kOllama').hidden=m!=='ollama';
- $('kModeHint').textContent=({extract:'從講義和逐字稿摘錄原文，保留時間碼與頁碼，不使用生成式 AI。',apple:'需要 macOS 26 且已啟用 Apple Intelligence。',ollama:'需先在這台電腦安裝 Ollama 並備妥指定模型。',local:'進階選項，需本機 llama.cpp 服務在 127.0.0.1 的 18081 連接埠。',remote:'模型輸出附有來源，請回到講義或原片確認考試與繳交日期。'})[m];
+ $('kModeHint').textContent=({extract:'從講義和逐字稿摘錄原文，保留時間碼與頁碼，不使用生成式 AI。',managed:'在這台 Mac 自動啟動 Qwen 整理筆記，完成後釋放記憶體。教材留在本機，只有啟用寄信時才寄出摘要。',apple:'需要 macOS 26 且已啟用 Apple Intelligence。',ollama:'需先在這台電腦安裝 Ollama 並備妥指定模型。',local:'進階選項，需本機 llama.cpp 服務在 127.0.0.1 的 18081 連接埠。',remote:'模型輸出附有來源，請回到講義或原片確認考試與繳交日期。'})[m];
 }
 function populate(c){
  cfg=c;dirty=false;
  for(const k of fields){const f=$('x-'+k);if(f.type==='checkbox')f.checked=!!c[k];else f.value=c[k]??''; if(keys.includes(k))f.placeholder=c.stored.includes(k)?'已儲存，留白保留':''}
+ $('x-mode').querySelector('option[value=managed]').hidden=!c.managed && c.mode!=='managed';
  $('x-mode').querySelector('option[value=apple]').disabled=!c.apple;
  $('kRepo').textContent=c.repo?'私人倉庫　'+c.repo:'尚未部署。你可先用自製示範字幕試跑一次。';
  $('kLocalKey').hidden=!c.local_library;
@@ -158,7 +164,7 @@ async function call(op,source){
  hideKey();
  const epoch=keyEpoch;
  const r={action:'extra.'+op};
- if(dirty&&!['get','token','erase','save','smart','previewfile','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
+ if(dirty&&!['get','token','erase','save','smart','previewfile','alertpreview','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
  if(op==='reveal'){r.source=source;r.confirm=true}
  if(op==='library')r.source=source;
  if(op==='campus'){
@@ -190,6 +196,10 @@ async function call(op,source){
   const res=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(r)});
   const d=await res.json(); if(!d.ok)throw Error(d.error||'無法連線');
   if(op==='reveal'&&epoch===keyEpoch&&dlg.open&&!document.hidden)showKey(d.key,source);
+  if(op==='alertpreview'){
+   const box=$('kAlertPreview');box.textContent=d.alert_preview.subject+'\n\n'+d.alert_preview.body;
+   box.hidden=false;box.scrollIntoView({block:'nearest'});
+  }
   if(op==='export'&&d.local_library)$('kLocalKey').hidden=false;
   if(d.settings)populate(d.settings);tell(d.message||'');
  }catch(e){tell(e.message||'請確認連線後重試。',true)}
@@ -205,6 +215,6 @@ dlg.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
 for(const k of fields)$('x-'+k).oninput=()=>{dirty=true;hint();tell('有尚未儲存的變更。')};
 $('kOpen').onclick=()=>{dlg.showModal();if(!loading)call('get')};
 $('kCampusLesson').oninput=()=>{$('kCampusConfirm').checked=false};
-$('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{hideKey();for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false;$('kCampusConfirm').checked=false;$('kCampusLesson').value=''};
+$('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{hideKey();$('kAlertPreview').hidden=true;for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false;$('kCampusConfirm').checked=false;$('kCampusLesson').value=''};
 })();
 </script>

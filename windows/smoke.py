@@ -17,6 +17,8 @@ from playwright.sync_api import sync_playwright
 
 
 def smoke():
+    import login_alert_tw, managed_ai_tw
+    assert "TronClass" in login_alert_tw.preview()["subject"] and not managed_ai_tw.available()
     rt=Path(sys.executable).parent
     assert sys.flags.isolated and Path(service.__file__).is_relative_to(rt)
     assert (rt/".github/workflows/sync.yml").is_file()
@@ -40,6 +42,7 @@ def smoke():
             assert b"synthetic-only" not in (test_settings/"private.enc").read_bytes()
             assert "smtp_password" not in extras_tw.public(sealed)
         templates=deploy_tw.code({"frequency":"weekly","weekdays":[3,7],"time":"09:30"})
+        assert "core/digest_layout_tw.py" in templates and "core/login_alert_tw.py" not in templates
         assert "core/windows_tw.py" in templates and "core/extras_tw.py" not in templates
         assert "30 1 * * 3,0" in templates[".github/workflows/sync.yml"]
         print("Windows extension imports, encrypted settings and cloud templates passed")

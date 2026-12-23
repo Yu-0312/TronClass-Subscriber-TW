@@ -65,7 +65,7 @@ class Client:
         if self.token:
             c=http.client.HTTPSConnection("api.github.com",timeout=60)
             try:
-                c.request(method,path,data,{"User-Agent":"Kedu/0.6","Accept":accept,
+                c.request(method,path,data,{"User-Agent":"Kedu/0.7","Accept":accept,
                     "Content-Type":"application/json","Authorization":"Bearer "+self.token})
                 resp=c.getresponse()
                 if not 200<=resp.status<300:
@@ -100,7 +100,7 @@ def code(cfg,scheduled=True,campus=False):
     files={x:(HERE.parent/x).read_text(encoding="utf-8") for x in
         ("cloud_run.py","requirements-cloud.txt",name)}
     for f in HERE.glob("*.py"):
-        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","campus_bridge_tw.py","cloud_run.py"):
+        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","campus_bridge_tw.py","cloud_run.py","login_alert_tw.py","managed_ai_tw.py"):
             continue
         files["core/"+f.name]=f.read_text(encoding="utf-8")
     files["core/scan_sources.js"]=(HERE/"scan_sources.js").read_text(encoding="utf-8")

@@ -69,14 +69,13 @@ _COURSES = r"""() => {
 
 def _school(page: Page, path: str) -> None:
     u = urlsplit(page.url)
-    if (u.scheme != "https" or u.netloc != "elearn2.fju.edu.tw" or
-            re.search(r"/(?:login|signin|sign_in|auth|sso)(?:/|$)", u.path, re.I) or
+    if u.scheme != "https" or u.netloc != "elearn2.fju.edu.tw":
+        raise RuntimeError("頁面離開輔大平台，無法確認登入狀態。")
+    if (re.search(r"/(?:login|signin|sign_in)(?:/|$)", u.path, re.I) or
             page.locator('form[action*="login"]:visible, input[type=password]:visible, '
                          '.login-form:visible, .login-page:visible').count()):
         raise LoginRequired(_LOGIN)
     if u.path.rstrip("/") != path:
-        if u.path.rstrip("/") == "":
-            raise LoginRequired(_LOGIN)
         raise RuntimeError("未停留在指定的 TronClass 頁面，請確認權限。")
 
 
@@ -139,7 +138,7 @@ def discover(page: Page, timeout=30) -> list[dict]:
 def _content(page, cid, minimum=1):
     path = f"/course/{cid}/content"
     response = page.goto(HOST + path, wait_until="domcontentloaded", timeout=45000)
-    if response and response.status == 401:
+    if response and response.status == 401 and urlsplit(page.url).netloc == "elearn2.fju.edu.tw" and urlsplit(page.url).scheme == "https":
         raise LoginRequired(_LOGIN)
     if response and response.status >= 400:
         raise RuntimeError(f"課程清單目前無法使用（HTTP {response.status}）。")

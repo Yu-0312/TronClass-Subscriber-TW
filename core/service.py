@@ -170,7 +170,11 @@ def courses_page(page,interactive,cancel,progress=None):
     def notify(text):
         if progress:progress(text)
     try:
-        page.goto(portal.COURSES_URL,wait_until="domcontentloaded",timeout=45000)
+        response=page.goto(portal.COURSES_URL,wait_until="domcontentloaded",timeout=45000)
+        if not interactive and response and isinstance(response.status, int) and response.status>=400:
+            if response.status==401 and school_path(page)=="/user/courses":
+                raise portal.LoginRequired("輔大需要重新驗證。")
+            raise RuntimeError("課程清單暫時無法使用。")
     except Error:
         if not interactive:raise
     if not interactive:return portal.discover(page,timeout=50)
@@ -337,7 +341,9 @@ class Service:
                 if action=="scheduled":
                     if not cfg["enabled"] or not cfg["selected"]:return
                     if not cfg["logged_in"]:
-                        self.update(phase="idle",message="",error="登入過期，請開啟課讀重新登入。")
+                        import login_alert_tw
+                        note=login_alert_tw.retry(self)
+                        self.update(phase="idle",message="",error="登入過期，請開啟課讀重新登入。"+note)
                         return
                     action="sync"
                 try:
@@ -345,8 +351,9 @@ class Service:
                     self.collect(action,cfg,portal)
                 except Cancelled:self.update(message="已取消登入。",error="")
                 except portal.LoginRequired:
-                    store(self.config,{**self.prefs(),"logged_in":False})
-                    self.update(message="",error="請重新登入輔大 TronClass，原有筆記與設定都已保留。")
+                    import login_alert_tw
+                    note=login_alert_tw.expire(self) if action!="login" else ""
+                    self.update(message="",error="請重新登入輔大 TronClass，原有筆記與設定都已保留。"+note)
                 except Problem as e:self.update(message="",error=str(e))
                 except Exception as exc:
                     self.update(message="",error="未能完成。請確認 Chrome、網路與校方登入後重試（"+type(exc).__name__+"）。")
@@ -367,6 +374,7 @@ class Service:
             missing=set(cfg["selected"])-visible
             if missing:
                 errors.append(str(len(missing))+" 門已選課程未出現在清單，請確認帳號或重新選課。")
+            cfg.pop("login_notice",None)
             store(self.config,{**cfg,"courses":courses,"logged_in":True})
             if action!="sync":
                 self.update(message=f"已取得 {len(courses)} 門課程。",error=" ".join(errors))

@@ -83,7 +83,7 @@ def verify(folder):
 
 
 def package(folder):
-    dest=folder.parent/"Kedu-v0.6-Windows.zip"
+    dest=folder.parent/"Kedu-v0.7-Windows.zip"
     with zipfile.ZipFile(dest,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=2) as archive:
         for path in folder.rglob("*"):
             if path.is_symlink() or path.name in {"preferences.json","sync.json","Cookies","Login Data","observed_courses.json","profile","__pycache__"}:
