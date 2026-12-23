@@ -2,7 +2,9 @@
 
 為輔大學生設計的本機複習工具。從課程裡可使用的講義、字幕和影音建立筆記，依頁碼或時間碼回看出處。使用桌面版不需要 GitHub 帳號，也不用安裝 Python。
 
-**[線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/)　·　[下載 macOS 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.7.0/Kedu-v0.7-Mac.zip)　·　[下載 Windows 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.7.0/Kedu-v0.7-Windows.zip)　·　[v0.7.0 預覽版與檔案校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.7.0)**
+**[線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/)　·　[下載 macOS 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.8.0/Kedu-v0.8-Mac.zip)　·　[下載 Windows 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.8.0/Kedu-v0.8-Windows.zip)　·　[v0.8.0 預覽版與檔案校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0)**
+
+[產品首頁](https://yu-0312.github.io/TronClass-Subscriber-TW/kedu.html) · [隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html) · [只在 GitHub Actions 失敗時收信](#只在-github-actions-失敗時收信)
 
 ## 第一次使用
 
