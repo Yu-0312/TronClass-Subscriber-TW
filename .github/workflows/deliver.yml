@@ -1,0 +1,64 @@
+name: Verify Windows ZIP for release
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Successful Windows build run number (database ID)
+        required: true
+        type: string
+      tag:
+        description: Existing draft release tag
+        required: true
+        type: string
+      checksum:
+        description: Windows ZIP SHA-256 from the verified build log
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify artifact hash, source and privacy, then attach to draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
+          TAG: ${{ inputs.tag }}
+          HASH: ${{ inputs.checksum }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_ID" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$HASH" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '[.path,.head_branch,.conclusion,.event]|join(" ")')" = ".github/workflows/windows.yml main success push" ]]
+          [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]]
+          src="$RUNNER_TEMP/kedu"
+          gh run download "$BUILD_ID" -n kedu-windows -D "$src"
+          export ZIP="$src/Kedu-${TAG%.*}-Windows.zip"
+          echo "$HASH  $ZIP" | sha256sum -c -
+          python - <<'PY'
+          import os, pathlib, zipfile
+          with zipfile.ZipFile(os.environ["ZIP"]) as archive:
+              assert archive.testzip() is None
+              names=archive.namelist()
+              assert len(set(names))==len(names) and "Kedu/Kedu.exe" in names
+              for name in names:
+                  p=pathlib.PurePosixPath(name)
+                  assert name.startswith("Kedu/") and ".." not in p.parts
+                  assert not set(p.parts)&{"preferences.json","private.enc","smart.json","sync.json","profile","Cookies","Login Data","observed_courses.json","user-data-dir"}
+              def normal(data):
+                  return data.replace(b"\r\n",b"\n")
+              source=list(pathlib.Path("core").glob("*"))+[pathlib.Path(n) for n in ("cloud_run.py","requirements-cloud.txt",".github/workflows/sync.yml")]
+              for p in source:
+                  if p.is_file():
+                      assert normal(archive.read("Kedu/runtime/"+p.as_posix()))==normal(p.read_bytes()),p
+              assert normal(archive.read("Kedu/packages.txt"))==normal(pathlib.Path("requirements-windows.txt").read_bytes())
+              print("Verified archive entries",len(names))
+          PY
+          gh release upload "$TAG" "$ZIP"
