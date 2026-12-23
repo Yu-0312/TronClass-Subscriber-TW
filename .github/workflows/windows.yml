@@ -1,0 +1,37 @@
+name: Windows app
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - 'windows/**'
+      - 'test_windows.py'
+      - 'requirements-windows.txt'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Build and test Windows distribution
+        run: python -B windows/build.py "$env:RUNNER_TEMP/kedu-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kedu-windows
+          path: ${{ runner.temp }}/kedu-release/Kedu-v0.6-Windows.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

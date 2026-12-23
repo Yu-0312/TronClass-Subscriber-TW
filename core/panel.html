@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:">
+<title>課讀 ｜ TronClass Subscriber TW</title>
+<style>
+:root{color-scheme:light;--ink:#102f29;--muted:#61756e;--jade:#00785d;--line:#e1e7e0;--mint:#c1f6d8;--bg:#f6f6ef;--white:#fffffc;--deep:#073d34}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.49}
+input:disabled{cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #329f83;outline-offset:3px}
+h1,h2,p{margin:0}
+svg.i{display:block;flex:0 0 auto;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wrap{width:min(1136px,92%);margin:0 auto}
+.top,.identity,.account,.titleRow,.row,.actions,.filter,.tools,.statRow,.eyebrow,.formtitle,.foot,.notice,.hint{display:flex;align-items:center}
+.top,.titleRow,.row,.foot{justify-content:space-between}
+.top{height:83px;gap:15px}
+.identity,.account{gap:11px}
+.logo{width:39px;height:39px;flex:none}
+.brand{font-size:23px;letter-spacing:.035em;font-weight:720}
+.product{font-size:13px;color:#526b60;margin-left:3px;padding-left:15px;border-left:1px solid #cdd8cf;font-weight:520;letter-spacing:.015em}
+.account{font-size:14px}
+.dot{width:7px;height:7px;background:#9ba8a1;display:inline-block;border-radius:50%;flex:none}
+.online .dot{background:#088763;box-shadow:0 0 0 4px #e0f1e6}
+.sign{font-size:13px;color:var(--muted);padding:8px 10px}
+.sign:hover,.subtle:not(:disabled):hover{background:#e7eee7;color:var(--ink)}
+main{padding-bottom:20px}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:26px 32px;min-height:196px;color:#fcfff9;background:linear-gradient(112deg,#073931 3%,#094e40 72%,#10634d);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.scene{position:absolute;z-index:-1;height:100%;width:50%;left:29%;bottom:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#0003 26%,#000 42%,#000 74%,transparent 100%)}
+.welcome .scene{left:auto;right:0;width:53%;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.copy{min-width:0;max-width:58%}
+.welcome .copy{max-width:67%}
+.hero .eyebrow{font-size:13px;color:#baf1d6;gap:8px;font-weight:600;margin-bottom:6px;letter-spacing:.035em}
+.hero .eyebrow .i{width:16px;height:16px}
+.hero h1{font-size:clamp(24px,2.5vw,32px);line-height:1.28;font-weight:650;letter-spacing:.025em}
+.hero p{color:#d3e6db;font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.actions{gap:10px;margin-top:20px;flex-wrap:wrap}
+.actions button{padding:10px 15px;min-height:42px;font-size:14px}
+.primary{background:#a2f0c5;color:#073d32}
+.primary:not(:disabled):hover{background:#c9fadc}
+.ghost{background:#104d42;border:1px solid #619284;color:#f4fff9}
+.ghost:not(:disabled):hover{background:#1a6453}
+.hero button:focus-visible{outline-color:#b2f3cc}
+.results{min-width:345px;width:35%;padding:18px 20px;background:#07362fba;border:1px solid #a5dbb934;border-radius:16px;backdrop-filter:blur(7px)}
+.runLabel{font-size:12px;color:#c6e3d6;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.runLabel .i{width:15px;height:15px}
+.statRow{margin:13px -7px 0}
+.stat{position:relative;text-align:center;flex:1;min-width:0}
+.stat+.stat:before{content:"";position:absolute;width:1px;height:29px;top:11px;left:0;background:#b8edd12f}
+.stat b{display:block;font-size:28px;font-weight:550;line-height:1.08;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat:first-child b{color:var(--mint)}
+.stat b.warn{color:#ffd197}
+.stat span{font-size:12px;color:#cee4db;display:block;margin-top:6px}
+#progress{position:absolute;bottom:0;left:0;right:0;height:4px;overflow:hidden}
+#progress:after{content:"";position:absolute;background:var(--mint);border-radius:4px;left:0;width:27%;height:100%;animation:travel 2.1s ease-in-out infinite}
+@keyframes travel{from{transform:translateX(-100%)}to{transform:translateX(375%)}}
+.spin{animation:spin 1.3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notice{gap:11px;margin-top:14px;padding:12px 16px;border-radius:12px;background:#ffecd9;color:#854119;font-size:14px;overflow-wrap:anywhere}
+#retry{margin-left:auto;text-decoration:underline;padding:3px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(337px,1fr);gap:20px;align-items:start;margin-top:20px}
+.card{background:var(--white);box-shadow:0 2px 4px #17352105,0 8px 28px #223f2604;border:1px solid #dfe6dc;border-radius:20px;padding:24px;min-width:0}
+.titleRow{min-height:30px;gap:8px}
+h2{font-size:20px;letter-spacing:.025em;font-weight:670;display:flex;align-items:center;gap:9px}
+h2 .i{color:var(--jade);width:22px;height:22px}
+.badge{background:#e4f4e9;color:#076248;font-size:13px;padding:3px 10px;border-radius:99px;font-weight:550;letter-spacing:0;font-variant-numeric:tabular-nums}
+.subtle{color:#286553;font-size:14px;line-height:22px;padding:6px 9px}
+.subtle .i{width:16px;height:16px}
+.filter{margin:18px 0 10px;gap:12px}
+.search{display:flex;align-items:center;gap:9px;flex:1 1 auto;border-radius:10px;border:1px solid #dce4dc;background:#fafbf7;min-width:0;padding:0 12px;color:#74837d}
+.search:focus-within{border-color:var(--jade);box-shadow:0 0 0 2px #e0f4ea}
+.search input{background:none;border:0;outline:none!important;width:100%;min-width:0;height:41px;color:var(--ink);padding:0;font-size:14px}
+input::placeholder{color:#75837c;opacity:1}
+.tools{flex:none;gap:3px}
+.tools button{padding:7px 8px;font-size:13px}
+#courses{max-height:clamp(264px,calc(100dvh - 498px),474px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c8d6cc transparent;overscroll-behavior:contain}
+.course{cursor:pointer;display:flex;align-items:center;gap:13px;min-height:54px;padding:10px 12px;border-radius:10px;border-bottom:1px solid #ebeee8}
+.course:last-child,.course.chosen{border-bottom-color:transparent}
+.course.chosen{background:#eaf6ee;margin:2px 0}
+.course:not(.disabled):hover{background:#f0f5ee}
+.course.chosen:not(.disabled):hover{background:#e3f3e9}
+.course .name{font-size:15px;font-weight:500;overflow-wrap:anywhere;flex:1;min-width:0;line-height:1.45}
+.course.chosen .name{color:#085a46;font-weight:590}
+.number{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#687c72}
+.course input,.toggle{appearance:none;-webkit-appearance:none;flex:none;margin:0;cursor:pointer;position:relative}
+.course input{width:20px;height:20px;border:1.5px solid #b4c4b9;background:#fff;border-radius:6px}
+.course input:checked{background:var(--jade);border-color:var(--jade)}
+.course input:checked:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border-bottom:2px solid white;border-right:2px solid white;transform:rotate(42deg)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
+.course.disabled,.toggle:disabled,.course input:disabled{cursor:default}
+.foot{gap:12px;color:var(--muted);font-size:13px;margin-top:12px}
+.foot button{font-size:13px;padding:4px 7px}
+.heading{font-size:16px;font-weight:600;line-height:1.5}
+.formtitle{gap:10px}
+.settings .titleRow{margin-bottom:18px}
+.row{gap:16px;padding:4px 0}
+.toggle{width:43px;height:25px;background:#ced8d0;border-radius:30px;transition:background .2s}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 1px 3px #07190f36;transition:transform .18s}
+.toggle:checked{background:#008668}
+.toggle:checked:after{transform:translateX(18px)}
+.cadence{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:11px;background:#edf2eb}
+.cadence button{font-size:14px;color:var(--muted);min-height:33px;border-radius:8px}
+.cadence button[aria-pressed=true]{background:white;color:#006349;box-shadow:0 1px 4px #183b2f24}
+.daytools{margin-top:9px;font-size:13px;gap:4px;color:#47665c}
+.daytools button{padding:3px 6px;font-size:13px}
+.daytools button[aria-pressed=true]{background:#eaf6ee;color:#075944}
+#weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,.55vw,8px);margin-top:3px}
+#weekdays button{font-size:14px;border:1px solid #dbe5dc;min-height:35px;background:#fff;color:#375c4e}
+#weekdays button:hover:not(:disabled),.cadence button:hover:not(:disabled){background:#e1f3e8;color:var(--deep)}
+#weekdays button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:white}
+#weekdays button[aria-pressed=true]:hover:not(:disabled){background:#075844;color:white}
+#manualHint{margin:6px 0 17px;font-size:13px;color:var(--muted)}
+#dayError{font-size:13px;margin-top:7px;color:#9a4a18}
+.timebox{margin:11px 0 18px;padding:7px 13px;background:#f2f5ef;border:1px solid #e7ece3;border-radius:11px;font-size:14px;color:#405f55;gap:4px}
+.timebox .i{width:17px;height:17px}
+input[type=time]{border:0;background:transparent;color:var(--ink);font:600 17px/1.3 -apple-system,BlinkMacSystemFont,"PingFang TC",system-ui,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;max-width:155px;padding:6px 0;min-height:38px}
+.timebox input:disabled{opacity:.48}
+.hint{gap:7px;font-size:13px;line-height:1.68;color:var(--muted);align-items:flex-start;margin-top:6px}
+.hint .i{width:16px;height:16px;margin-top:2px}
+.warning{color:#86581b;background:#fdf4e3;padding:10px 12px;border-radius:9px;margin-top:9px}
+.saved{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+#save{background:var(--jade);color:#fff;border-radius:11px;width:100%;padding:12px;font-size:15px}
+#save:not(:disabled):hover{background:#05634e}
+#save:disabled{opacity:1;background:#e3eee7;color:#597769}
+#dirty{font-size:13px;text-align:center;color:var(--muted);margin-top:8px;overflow-wrap:anywhere;min-height:19px}
+#dirty.changed{color:#8c5316}
+.intro{padding:27px}
+.steps{list-style:none;padding:0;margin:24px 0 16px}
+.steps li{position:relative;display:flex;gap:16px;align-items:flex-start;padding:0 0 26px}
+.steps li:last-child{padding-bottom:0}
+.steps li:not(:last-child):before{content:"";position:absolute;z-index:0;left:20px;top:42px;bottom:0;border-left:1px dashed #bbd2c5}
+.steps .tile{background:#e3f5e9;color:var(--jade);border-radius:13px;display:grid;place-items:center;width:42px;height:42px;flex:none}
+.tile .i{width:22px;height:22px}
+.steps p{font-size:14px;line-height:1.66;color:var(--muted);margin-top:4px}
+.steps b{font-size:16px;font-weight:610}
+footer{font-size:12px;display:flex;align-items:center;justify-content:space-between;color:#63766e;gap:12px;padding:19px 2px 0}
+footer span{display:flex;align-items:center;gap:6px}
+footer .i{width:15px!important;height:15px!important}
+@media(max-width:1020px){
+.wrap{width:94%}.card{padding:20px}.hero{padding:24px}.results{min-width:298px;padding:16px 12px}.grid{gap:15px}.actions button{padding:10px 12px}.hero .scene{opacity:.65}.filter{gap:4px}.search{padding:0 8px}.tools{gap:0}.course{padding:9px 7px;gap:10px}.number{font-size:11px}
+}
+@media(max-width:835px){
+.wrap{max-width:680px;width:92%}.top{height:71px}.hero{display:block;padding:24px}.hero .copy,.welcome .copy{max-width:100%}.hero .scene{left:auto;right:-12%;width:72%;opacity:.45}.results{margin-top:18px;width:100%;min-width:0;padding:14px 16px}.grid{grid-template-columns:1fr;gap:16px;margin-top:16px}#courses{max-height:330px}.stat b{font-size:24px}.statRow{margin-top:10px}.product{display:none}.brand{font-size:21px}.logo{width:35px;height:35px}.account{font-size:13px;gap:8px}.sign{padding:7px}.scene{height:100%}.card,.hero{border-radius:17px}
+}
+@media(max-width:530px){
+.top,.identity,.account{gap:7px}.top{height:65px}.card{padding:17px}.logo{width:32px;height:32px}.hero{padding:20px 17px}.hero h1{font-size:23px}.hero p{font-size:13px}.actions{gap:7px;margin-top:16px}.actions button{font-size:13px;padding:9px 11px;gap:6px}.actions .i{width:15px;height:15px}.number{display:none}.filter{flex-wrap:wrap;gap:4px;margin:13px 0 5px}.search{flex-basis:100%}.tools{width:100%;justify-content:flex-end}.titleRow{gap:4px}h2{font-size:18px;gap:6px}.badge{font-size:12px;padding:3px 8px}.subtle{font-size:13px;padding:5px 4px}.card .i{width:18px;height:18px}.account .sign .i{display:none}.timebox{padding:7px}.formtitle{gap:5px}.timebox .i{display:none}.steps li{gap:11px}.steps p{font-size:13px}.results{padding:12px}.results .stat span{font-size:12px}.course .name{font-size:14px}footer{flex-wrap:wrap;justify-content:center}.course{padding:10px 7px}.heading{font-size:15px}.foot{font-size:12px}.hint{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+dialog{color:var(--ink);background:var(--white);border:1px solid var(--line);padding:25px;width:min(420px,90%);border-radius:20px;box-shadow:0 15px 70px #04291f35}
+dialog::backdrop{background:#0c2f27a1;backdrop-filter:blur(3px)}
+dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-content:flex-end}
+#leave{background:#a13e22;color:white}#stay{background:#eaf0e9}#leave:hover{background:#8d3118}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
+<symbol id="syncIcon" viewBox="0 0 24 24"><path d="M20.5 10A8.7 8.7 0 0 0 5.3 6.5L3 10m0-6v6h6M3.5 14a8.7 8.7 0 0 0 15.2 3.5L21 14m0 6v-6h-6"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.3"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11m-5-5 5 5-5 5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="pendingIcon" viewBox="0 0 24 24"><path d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M7 8h8m-8 4h3"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M16.5 14v2.5l1.5 1"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 14A1.7 1.7 0 0 1 20.2 21H3.8a1.7 1.7 0 0 1-1.5-2.5zM12 10v4m0 3h.01"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 3v6q-.5 7-9 11-8.5-4-9-11V5q5 0 9-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.01m3 0h.01m3 0h.01"/></symbol>
+</defs></svg>
+<header class="wrap top">
+<div class="identity"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><span class="brand">課讀</span><span class="product">TronClass Subscriber TW</span></div>
+<div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
+</header>
+<main class="wrap">
+<section class="hero welcome" id="hero">
+<svg class="scene" viewBox="0 0 520 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f6eac0"/><stop offset="1" stop-color="#91e7ae"/></linearGradient>
+<linearGradient id="page" x2=".5" y2="1"><stop stop-color="#68d39b"/><stop offset="1" stop-color="#098065"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#80e8a0" stop-opacity=".2"/><stop offset="1" stop-color="#80e8a0" stop-opacity="0"/></radialGradient>
+<path id="wave" d="M-25 150Q108 70 235 194Q330 79 550 132"/>
+<g id="spark" fill="#d0f6d8"><path d="M0-6Q0 0 5 0Q0 0 0 6Q0 0-5 0Q0 0 0-6"/></g>
+</defs>
+<circle cx="240" cy="126" r="178" fill="url(#light)"/>
+<g fill="none" stroke="#8be3b4" stroke-width=".8"><circle cx="235" cy="127" r="114" opacity=".18"/><circle cx="235" cy="127" r="94" opacity=".28" stroke-dasharray="1 5"/><circle cx="235" cy="127" r="73" opacity=".26"/></g>
+<circle cx="235" cy="124" r="46" fill="url(#sun)"/>
+<g fill="#165948"><path d="M170 120h130v1H170zm0 5h130v1.5H170zm0 5h130v2H170zm0 5h130v3H170zm0 6h130v4H170zm0 6h130v6H170z"/></g>
+<path fill="#0b5846" d="M45 128q103-46 190 47 93-99 222-59v106H45Z"/>
+<path fill="url(#page)" d="M103 94q74 6 132 79 57-77 132-79l-15 74-117 39-116-37Z"/>
+<path fill="#96e6ae" d="M235 173Q198 111 144 88l10 45z"/><path fill="#c2ecc4" d="M235 173q38-62 92-85l-10 45z"/>
+<path fill="#207e60" d="M64 106q108-8 171 67 63-75 171-67l-20 85-151 33-142-34Z"/>
+<path fill="#0c5345" d="M25 114q112-22 210 72 110-99 236-72v110H25Z"/>
+<g opacity=".55" stroke="#75d1a4" fill="none" stroke-width="1">
+<use href="#wave"/><use href="#wave" y="5"/><use href="#wave" y="10"/><use href="#wave" y="15"/><use href="#wave" y="20"/><use href="#wave" y="25"/><use href="#wave" y="30"/><use href="#wave" y="35"/><use href="#wave" y="40"/><use href="#wave" y="45"/><use href="#wave" y="50"/><use href="#wave" y="55"/><use href="#wave" y="60"/><use href="#wave" y="65"/><use href="#wave" y="70"/><use href="#wave" y="75"/><use href="#wave" y="80"/>
+</g><use href="#spark" x="154" y="56"/><use href="#spark" x="284" y="40"/><use href="#spark" x="345" y="67"/><use href="#spark" x="91" y="76"/>
+</svg>
+<div class="copy">
+<div class="eyebrow"><svg class="i" id="phaseIcon"><use id="phaseSymbol" href="#syncIcon"/></svg><span id="phase">本機控制台</span></div>
+<h1 id="headline">正在讀取設定</h1>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="actions">
+<button class="primary" id="login" hidden>登入 TronClass<svg class="i"><use href="#go"/></svg></button>
+<button class="ghost" id="pause" hidden><svg class="i"><use href="#pauseIcon"/></svg>停止排程</button>
+<button class="primary" id="sync" hidden><svg class="i"><use href="#syncIcon"/></svg>立即同步</button>
+<button class="primary" id="cancel" hidden><svg class="i"><use href="#cross"/></svg>取消登入</button>
+<button class="ghost" id="notes" hidden><svg class="i"><use href="#book"/></svg>筆記庫</button>
+<button class="ghost" id="review" hidden><svg class="i"><use href="#pendingIcon"/></svg>待核對</button>
+</div>
+</div>
+<div class="results" id="results" hidden>
+<div class="runLabel"><svg class="i"><use href="#clock"/></svg><span id="last"></span></div>
+<div class="statRow">
+<div class="stat"><b id="created">0</b><span>新增</span></div>
+<div class="stat"><b id="cached">0</b><span>已保留</span></div>
+<div class="stat"><b id="pending">0</b><span>待核對</span></div>
+<div class="stat"><b id="failed">0</b><span>失敗</span></div>
+</div></div>
+<div id="progress" hidden></div>
+</section>
+<div class="notice" id="notice" role="alert" hidden><svg class="i"><use href="#warn"/></svg><span id="error"></span><button id="retry" hidden>重新連線</button></div>
+<div class="grid">
+<section class="card intro" id="intro">
+<h2>三步開始訂閱</h2>
+<ol class="steps">
+<li><span class="tile"><svg class="i"><use href="#browser"/></svg></span><div><b>1　登入學校帳號</b><p>課讀會開啟專用的 Google Chrome 視窗。完成輔大登入後，課程清單會自動載入。</p></div></li>
+<li><span class="tile"><svg class="i"><use href="#layers"/></svg></span><div><b>2　勾選想追蹤的課程</b><p>可用課名或課程編號搜尋，一次勾選多門課。</p></div></li>
+<li><span class="tile"><svg class="i"><use href="#clock"/></svg></span><div><b>3　設定同步頻率</b><p>開啟「自動同步」，選擇每天或每週指定日，設定時間並儲存。只想手動更新時，關閉自動同步即可。</p></div></li>
+</ol>
+</section>
+<section class="card" id="library" hidden>
+<div class="titleRow"><h2><svg class="i"><use href="#layers"/></svg>訂閱課程 <span class="badge" id="count"></span></h2><button id="refresh" class="subtle"><svg class="i"><use href="#syncIcon"/></svg>更新清單</button></div>
+<div class="filter"><label class="search"><svg class="i"><use href="#searchIcon"/></svg><input type="search" id="search" placeholder="搜尋課名或課程編號" aria-label="搜尋課名或課程編號" autocomplete="off"></label>
+<div class="tools"><button id="all" class="subtle">全選</button><button id="none" class="subtle">取消全選</button></div></div>
+<div id="courses" role="group" aria-label="可訂閱的課程"></div>
+<p id="empty" class="empty" hidden></p>
+<div class="foot"><span id="total"></span><button class="subtle" id="selected">只看已選</button></div>
+</section>
+<section class="card settings">
+<div class="titleRow"><h2><svg class="i"><use href="#tune"/></svg>同步設定</h2></div>
+<label class="row heading">自動同步<input id="enabled" type="checkbox" role="switch" aria-controls="schedule" class="toggle"></label>
+<p id="manualHint">目前只會在按下「立即同步」時更新。</p>
+<div id="schedule" hidden>
+<div class="cadence" role="group" aria-label="同步頻率"><button id="daily" aria-pressed="true">每天</button><button id="weekly" aria-pressed="false" aria-controls="days">每週</button></div>
+<div id="days" hidden>
+<div class="row daytools"><span>同步日，可複選</span><div class="tools"><button class="subtle" id="workdays" aria-pressed="false">平日</button><button class="subtle" id="weekend" aria-pressed="false">週末</button></div></div>
+<div id="weekdays" role="group" aria-label="每週同步日"><button id="day1" aria-label="週一" aria-pressed="false">一</button><button id="day2" aria-label="週二" aria-pressed="false">二</button><button id="day3" aria-label="週三" aria-pressed="false">三</button><button id="day4" aria-label="週四" aria-pressed="false">四</button><button id="day5" aria-label="週五" aria-pressed="false">五</button><button id="day6" aria-label="週六" aria-pressed="false">六</button><button id="day7" aria-label="週日" aria-pressed="false">日</button></div>
+<p id="dayError" role="alert" hidden>請至少選擇一天。</p>
+</div>
+<label class="row timebox"><span class="formtitle"><svg class="i"><use href="#clock"/></svg>同步時間</span><input id="time" type="time" aria-label="同步時間" value="20:00" required></label>
+</div>
+<label class="row heading">自動開啟隱藏連結<input id="visits" type="checkbox" role="switch" class="toggle" aria-describedby="explain risk"></label>
+<p class="hint" id="explain">部分活動要點開才看得到影片連結。預設關閉，僅讀取清單上可見的連結。</p>
+<p class="hint warning" id="risk"><svg class="i"><use href="#warn"/></svg>開啟後，TronClass 可能將這些活動記為「已完成」。</p>
+<div class="saved"><button id="save" disabled><svg class="i"><use href="#check"/></svg><span id="saveLabel">儲存設定</span></button><p id="dirty" role="status">登入後即可儲存</p></div>
+</section>
+</div>
+<footer><span><svg class="i"><use href="#shield"/></svg>筆記保存在這台 Mac 上</span><span>課讀　·　TronClass Subscriber TW　v0.5.2</span></footer>
+</main>
+<dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutDetails">
+<h2 id="logoutTitle">登出課讀？</h2>
+<p id="logoutDetails">登出會清除課讀專用的瀏覽器資料與設定，並停止課讀的自動同步。<strong>已儲存的筆記會保留。</strong></p>
+<div class="actions"><button id="stay" autofocus>取消</button><button id="leave">確認登出</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const write=(id,v)=>{const node=$(id), text=String(v??''); if(node.textContent!==text)node.textContent=text};
+const hide=(id,yes)=>{$(id).hidden=!!yes};
+let state=null, sending='', offline=false, actionError='', pickedOnly=false, loaded=false, generation=0, polling=0, signature='', cards=[];
+const numbers=[1,2,3,4,5,6,7], work=[1,2,3,4,5], weekend=[6,7];
+const dayNames='一二三四五六日';
+const dayList=v=>numbers.filter(d=>Array.isArray(v)&&v.includes(d));
+const savedDays=s=>dayList(s.weekdays).length?dayList(s.weekdays):[1];
+const sameDays=(a,b)=>a.join(',')===b.join(',');
+function frequencyLabel(s){
+  if(s.frequency!=='weekly')return '每天';
+  const a=savedDays(s);
+  if(sameDays(a,work))return '每週一至五';
+  if(sameDays(a,weekend))return '每週六、日';
+  if(a.length===7)return '每天';
+  return '每週'+a.map(d=>dayNames[d-1]).join('、');
+}
+let draft={selected:new Set(),time:'20:00',enabled:false,visits:false,frequency:'daily',weekdays:[1]};
+const touched=new Set();
+const equal=(k,a,b)=>k==='weekdays'?sameDays(a,b):k==='selected' ? a.size===b.size&&[...a].every(x=>b.has(x)) : a===b;
+const saved=s=>({selected:new Set((s.selected||[]).map(String)),time:s.time||'20:00',frequency:s.frequency==='weekly'?'weekly':'daily',weekdays:savedDays(s),enabled:s.enabled===true,visits:s.visits===true});
+const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+const norm=s=>String(s).normalize('NFKC').trim().toLowerCase();
+function edit(key,value){
+  draft[key]=value;
+  if(state&&equal(key,value,saved(state)[key]))touched.delete(key);else touched.add(key);
+  actionError='';render();
+}
+function apply(s){
+  const fields=saved(s);
+  if(state&&state.logged_in&&!s.logged_in){
+    touched.clear();$('search').value='';pickedOnly=false;
+  }
+  for(const k of Object.keys(fields)){
+    if(!touched.has(k))draft[k]=fields[k];
+    if(equal(k,draft[k],fields[k]))touched.delete(k);
+  }
+  state=s;loaded=true;offline=false;
+  const names=JSON.stringify(s.logged_in?s.courses||[]:[]);
+  if(names!==signature){
+    signature=names;cards=[];const fragment=document.createDocumentFragment(), seen=new Set();
+    for(const item of JSON.parse(names)){
+      const id=String(item.id), name=String(item.name||'未命名課程');
+      if(seen.has(id))continue;
+      seen.add(id);
+      const row=document.createElement('label'),box=document.createElement('input'),title=document.createElement('span'),code=document.createElement('span');
+      row.className='course';box.type='checkbox';box.value=id;
+      title.className='name';title.textContent=name;code.className='number';code.textContent='#'+id;
+      row.append(box,title,code);fragment.append(row);
+      box.addEventListener('change',()=>select([id],box.checked));
+      cards.push({row,box,id,key:norm(name+' '+id)});
+    }
+    $('courses').replaceChildren(fragment);
+  }
+  render();
+}
+function select(ids,on){
+  const next=new Set(draft.selected);
+  for(const id of ids)on?next.add(id):next.delete(id);
+  edit('selected',next);
+}
+function visible(){return cards.filter(c=>!c.row.hidden).map(c=>c.id)}
+function filters(locked){
+  const query=norm($('search').value);
+  let shown=0,marked=0;
+  for(const c of cards){
+    const picked=draft.selected.has(c.id);
+    c.row.hidden=!c.key.includes(query)||(pickedOnly&&!picked);
+    if(!c.row.hidden){shown++;if(picked)marked++}
+    c.box.checked=picked;c.box.disabled=locked;
+    c.row.classList.toggle('chosen',picked);c.row.classList.toggle('disabled',locked);
+  }
+  write('count','已選 '+draft.selected.size+' 門');
+  write('total',query||pickedOnly?'顯示 '+shown+' / '+cards.length+' 門課程':'共 '+cards.length+' 門課程');
+  write('all',query?'全選結果':'全選');write('none',query?'取消選取結果':'取消全選');
+  $('all').disabled=locked||shown===marked;$('none').disabled=locked||!marked;
+  $('selected').setAttribute('aria-pressed',String(pickedOnly));
+  write('selected',pickedOnly?'顯示全部':'只看已選');
+  hide('empty',shown);
+  write('empty',cards.length?(query?'找不到符合的課程，請換個關鍵字。':'還沒選取課程，按「顯示全部」開始選擇。'):
+      state?.busy?'正在載入課程…':'目前沒有課程，請按「更新清單」重新取得。');
+}
+const phases={login:'等待瀏覽器登入',refresh:'正在取得課程清單',sync:'正在同步課程',save:'正在儲存設定',pause:'正在停止排程'};
+function render(){
+  const s=state||{}, logged=!!s.logged_in, dirty=touched.size>0, busy=!!s.busy;
+  const locked=!!(busy||sending||offline||!loaded), phase=busy?s.phase:sending;
+  const progress=!!(busy||phases[sending]),hasCourses=!!s.selected?.length;
+  const error=offline?'暫時無法連上本機控制台，正在重新連線。':actionError||s.error||'';
+  const isReady=logged&&hasCourses;
+  $('account').classList.toggle('online',logged&&!offline);
+  $('hero').classList.toggle('welcome',!logged);
+  write('identity','輔仁大學'+(logged?' · 已登入':''));
+  hide('intro',logged);hide('library',!logged);hide('results',!logged);
+  hide('login',logged||progress||!loaded);hide('sync',!logged||progress);
+  hide('cancel',!busy||s.phase!=='login');hide('progress',!progress);
+  hide('logout',!logged&&!s.enabled);
+  hide('pause',logged||!s.enabled||progress||!loaded);
+  hide('notes',!logged&&!s.has_notes);hide('review',!logged&&!s.has_review);
+  hide('notice',!error);write('error',error);hide('retry',!offline);
+  $('phaseIcon').classList.toggle('spin',progress||!loaded);
+  $('phaseSymbol').setAttribute('href','#'+(progress||!loaded?'syncIcon':logged?'clock':'book'));
+  write('phase',offline?'連線中斷':progress?'進行中':s.enabled?'自動同步已開啟':logged?'手動同步':'輔大 TronClass');
+  const title=progress?(phases[phase]||'處理中'):!loaded?'正在讀取設定':!logged?(s.enabled?frequencyLabel(s)+' '+s.time+' 排程已設定':'從登入開始整理課程'):!hasCourses?'選擇你的第一門課':s.enabled?frequencyLabel(s)+' '+s.time+' 自動同步':'準備好同步課程';
+  write('headline',title);
+  const message=progress?(s.message|| (phase==='login'?'請在新開啟的 Google Chrome 視窗完成登入，課程會自動載入。':'請稍候，完成後這裡會自動更新。')):
+    !loaded?'':!logged?(s.enabled?'請在 Google Chrome 登入以繼續同步。也可先停止排程，保留目前設定。':'請在 Google Chrome 登入，課讀會自動取得你的課程清單。'):
+    dirty?'先儲存變更，再開始同步。':s.message|| (hasCourses?'已訂閱 '+s.selected.length+' 門課程。':'勾選下方課程，儲存後即可同步。');
+  write('message',message);
+  write('last',s.last_run?'上次同步　'+s.last_run:'尚未執行同步');
+  for(const id of ['created','cached','pending','failed'])write(id,s[id]??0);
+  $('failed').classList.toggle('warn',s.failed>0);
+  for(const id of ['login','logout','refresh','pause'])$(id).disabled=locked;
+  for(const id of ['enabled','visits'])$(id).disabled=locked||!logged;
+  $('notes').disabled=locked||!s.has_notes;$('review').disabled=locked||!s.has_review;
+  $('sync').disabled=locked||!isReady||dirty;
+  $('cancel').disabled=sending==='cancel'||offline;
+  $('enabled').checked=draft.enabled;$('visits').checked=draft.visits;
+  if(document.activeElement!==$('time')&&$('time').value!==draft.time)$('time').value=draft.time;
+  $('time').disabled=locked||!logged||(!draft.enabled&&validTime(draft.time));
+  const weekly=draft.frequency==='weekly', daysOK=!draft.enabled||!weekly||draft.weekdays.length>0;
+  hide('schedule',!draft.enabled);hide('manualHint',draft.enabled);hide('days',!weekly);hide('dayError',daysOK);
+  const mark=(id,on)=>{
+    $(id).disabled=locked||!logged||!draft.enabled;
+    $(id).setAttribute('aria-pressed',String(on));
+  };
+  mark('daily',!weekly);mark('weekly',weekly);
+  mark('workdays',sameDays(draft.weekdays,work));mark('weekend',sameDays(draft.weekdays,weekend));
+  for(const day of numbers)mark('day'+day,draft.weekdays.includes(day));
+  const timeOK=validTime(draft.time);
+  $('save').disabled=locked||!logged||!dirty||!timeOK||!daysOK;
+  write('saveLabel',phase==='save'?'儲存中…':'儲存設定');
+  write('dirty',!logged?'登入後即可儲存':!timeOK?'請輸入有效的同步時間':!daysOK?'尚未選擇同步日':dirty?'尚未儲存變更':s.enabled&&hasCourses?'已儲存 · '+frequencyLabel(s)+' '+s.time+' 同步':'已儲存 · 手動同步');
+  $('dirty').classList.toggle('changed',dirty&&logged);
+  filters(locked||!logged);
+}
+async function poll(force=false){
+  if(polling&&!force)return;
+  const token=++generation;polling=token;
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),6500);
+  try{
+    const r=await fetch('state',{cache:'no-store',signal:control.signal});
+    if(!r.ok)throw Error();
+    const s=await r.json();
+    if(token===generation)apply(s);
+  }catch(e){if(token===generation){offline=true;render()}}
+  finally{clearTimeout(timer);if(polling===token)polling=0}
+}
+async function send(action){
+  if(sending&&action!=='cancel')return;
+  const data={action};
+  if(action==='save')Object.assign(data,{...draft,selected:[...draft.selected]});
+  actionError='';sending=action;render();
+  try{
+    const r=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(data)});
+    const reply=await r.json();
+    if(!r.ok||!reply.ok)actionError=reply.error||'操作未完成，請稍後再試。';
+  }catch(e){actionError='本機控制台沒有回應，請稍後再試。'}
+  finally{if(sending===action)sending='';await poll(true);render()}
+}
+$('logout').addEventListener('click',()=>$('logoutDialog').showModal());
+$('stay').addEventListener('click',()=>$('logoutDialog').close());
+$('leave').addEventListener('click',()=>{$('logoutDialog').close();if(!$('logout').disabled)send('logout')});
+for(const id of ['login','refresh','save','sync','cancel','notes','review','pause'])$(id).addEventListener('click',()=>send(id));
+function restoreDays(){
+  if(!draft.weekdays.length)edit('weekdays',savedDays(state||{}));
+}
+$('enabled').addEventListener('change',e=>{
+  const on=e.target.checked;
+  if(!on){
+    restoreDays();
+    if(!validTime(draft.time))edit('time',saved(state||{}).time);
+  }
+  edit('enabled',on);
+});
+$('visits').addEventListener('change',e=>edit('visits',e.target.checked));
+$('daily').addEventListener('click',()=>{restoreDays();edit('frequency','daily')});
+$('weekly').addEventListener('click',()=>edit('frequency','weekly'));
+$('workdays').addEventListener('click',()=>edit('weekdays',work.slice()));
+$('weekend').addEventListener('click',()=>edit('weekdays',weekend.slice()));
+for(const day of numbers)$('day'+day).addEventListener('click',()=>{
+  const selected=draft.weekdays;
+  edit('weekdays',selected.includes(day)?selected.filter(d=>d!==day):dayList([...selected,day]));
+});
+$('time').addEventListener('input',e=>edit('time',e.target.value));
+$('time').addEventListener('change',e=>edit('time',e.target.value));
+$('search').addEventListener('input',render);
+$('selected').addEventListener('click',()=>{pickedOnly=!pickedOnly;render()});
+$('all').addEventListener('click',()=>select(visible(),true));
+$('none').addEventListener('click',()=>select(visible(),false));
+$('retry').addEventListener('click',()=>poll(true));
+render();poll();setInterval(poll,2000);
+</script>
+</body>
+</html>

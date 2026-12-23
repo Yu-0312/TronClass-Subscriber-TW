@@ -1,0 +1,14 @@
+faster-whisper>=1.1.1,<2
+huggingface-hub>=0.27
+av>=14
+imageio-ffmpeg>=0.6
+opencc-python-reimplemented==0.1.7
+pypdfium2>=4.30
+olefile==0.47
+yt-dlp>=2025.10.14
+playwright>=1.55
+keyring>=25.6
+pywin32-ctypes>=0.2
+PyNaCl>=1.5
+cryptography>=44
+tzdata
