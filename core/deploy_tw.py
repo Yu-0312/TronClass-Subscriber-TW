@@ -48,12 +48,13 @@ class Client:
     def api(self,method,path,body=None,raw=False):
         data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None
         accept="application/vnd.github.raw+json" if raw else "application/vnd.github+json"
-        limit=36*1024**2
+        limit=(48 if "/git/blobs/" in path else 36)*1024**2
         if not self.token and raw:
             # gh may translate the raw byte stream according to the terminal locale.
             # Request JSON/base64 instead. Above 1 MiB use the Git blob endpoint.
             meta=self.api("GET",path)
-            if not 0<meta["size"]<=24*1024**2:raise Problem("超出雲端筆記讀取限制。")
+            cap=(32 if "/contents/library.kedu?" in path else 24)*1024**2
+            if not 0<meta["size"]<=cap:raise Problem("超出雲端筆記讀取限制。")
             if meta.get("encoding")!="base64":
                 sha=meta["sha"]
                 if not re.fullmatch("[0-9a-f]{40}",sha):raise Problem("無法確認加密檔案。")
@@ -94,14 +95,28 @@ def sources(text):
     return urls
 
 
-def code(cfg,scheduled=True):
+def code(cfg,scheduled=True,campus=False):
     name=".github/workflows/sync.yml"
     files={x:(HERE.parent/x).read_text(encoding="utf-8") for x in
         ("cloud_run.py","requirements-cloud.txt",name)}
     for f in HERE.glob("*.py"):
-        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","portal.py","cloud_run.py"):
+        if f.name in ("extras_tw.py","deploy_tw.py","service.py","desktop.py","campus_bridge_tw.py","cloud_run.py"):
             continue
         files["core/"+f.name]=f.read_text(encoding="utf-8")
+    files["core/scan_sources.js"]=(HERE/"scan_sources.js").read_text(encoding="utf-8")
+    if campus:
+        if scheduled:raise Problem("單次課次不可排程。")
+        marker="      - name: Read authorised materials"
+        if files[name].count(marker)!=1:raise Problem("無法確認單次工作流程。")
+        steps="""      - name: Observe the official sign-in screen without credentials
+        run: python -I -B core/campus_access_tw.py
+        continue-on-error: true
+      - name: Install Traditional Chinese handout recognition
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-eng
+"""
+        files[name]=files[name].replace(marker,steps+marker)
     if scheduled:
         files[name]=files[name].replace("36 11 * * *",utc_cron(cfg))
     else:
@@ -111,6 +126,7 @@ def code(cfg,scheduled=True):
 
 def sync_config(cfg,private,urls,demo):
     values={"sources":urls,"archive_key":private["archive_key"],"demo":demo}
+    if private.get("reader_key"):values["reader_key"]=private["reader_key"]
     if not demo:
         if cfg.get("ai_enabled") and (cfg.get("llama_cpp") or cfg.get("apple_ai") or cfg.get("ollama_model")):
             raise Problem("雲端不能存取電腦上的模型。請改用線上 AI 或本機摘錄模式後再部署。")
@@ -122,7 +138,8 @@ def sync_config(cfg,private,urls,demo):
     return values
 
 
-def deploy(client,private,cfg,urls,save,demo=False):
+def deploy(client,private,cfg,urls,save,demo=False,*,campus=None):
+    if campus and (demo or cfg or urls):raise Problem("單次傳送不可混用其他資料來源。")
     from nacl.public import PublicKey,SealedBox
     owner=client.api("GET","/user")["login"]
     if not re.fullmatch(r"[A-Za-z0-9-]{1,39}",owner):raise Problem("無法確認 GitHub 個人帳號。")
@@ -145,7 +162,10 @@ def deploy(client,private,cfg,urls,save,demo=False):
     else:raise Problem("GitHub 還在初始化，稍後再按部署即可。")
     if private.get("head") and private["head"]!=head:
         raise Problem("雲端程式曾被修改。為保護金鑰，已停止更新。")
-    content=code(cfg,not demo)
+    if not private.get("reader_key"):
+        private["reader_key"]=base64.urlsafe_b64encode(os.urandom(32)).decode()
+        save(private)
+    content=code(cfg,not demo and not campus,bool(campus))
     tree=client.api("POST",path+"/git/trees",dict(tree=[
         dict(path=p,mode="100644",type="blob",content=v) for p,v in content.items()]))
     commit=client.api("POST",path+"/git/commits",dict(message="Configure Kedu worker",tree=tree["sha"],parents=[head]))
@@ -153,6 +173,7 @@ def deploy(client,private,cfg,urls,save,demo=False):
     private.update(head=commit["sha"])
     save(private)
     material=sync_config(cfg,private,urls,demo)
+    if campus:material["campus"]=campus(path)
     pub=client.api("GET",path+"/actions/secrets/public-key")
     key=PublicKey(base64.b64decode(pub["key"]))
     env=SealedBox(key).encrypt(json.dumps(material).encode())

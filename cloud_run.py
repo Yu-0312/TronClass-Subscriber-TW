@@ -1,8 +1,8 @@
 """課讀 private GitHub Actions runner.
 
-Only explicitly authorised HTTPS files, or same-origin JSON arrays and RSS/Atom
-feeds of file enclosures. No campus account, cookies, general browser, public artifacts or raw media
-storage. The desktop client only needs open_archive() and PyNaCl.
+Explicitly authorised HTTPS files and feeds, or a manually dispatched encrypted
+campus handoff. No campus account, cookies or public artifacts. Raw inputs are
+excluded from the saved archive. The desktop client only needs open_archive() and PyNaCl.
 """
 from __future__ import annotations
 
@@ -339,14 +339,14 @@ def process(root, config):
 
 
 class Store:
-    """A private, separate Git ref. One encrypted blob per snapshot, no force updates."""
+    """A private, separate Git ref. Encrypted snapshots, no force updates."""
     def __init__(self, repo, token):
         check(re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+',repo) and token)
         self.path='/repos/'+repo
         self.token=token
         self.tip=None
 
-    def _call(self, path, body=None, raw=False, absent=False):
+    def _call(self, path, body=None, raw=False, absent=False, delete=False):
         client=http.client.HTTPSConnection('api.github.com',timeout=90)
         headers={'Authorization':'Bearer '+self.token, 'User-Agent':'Kedu/0.6',
                  'Accept':'application/vnd.github.raw+json' if raw else 'application/vnd.github+json',
@@ -355,14 +355,21 @@ class Store:
         if req:
             headers['Content-Type']='application/json'
         method='GET' if body is None else ('PATCH' if path.startswith('/git/refs/') else 'POST')
+        if delete:
+            check(body is None and re.fullmatch('/git/refs/heads/kedu-input-[0-9a-f]{12}', path))
+            method='DELETE'
         try:
             client.request(method,self.path+path,req,headers)
             response=client.getresponse()
             if response.status==404 and absent:
                 return None
+            if delete:
+                check(response.status==204)
+                return None
             check(response.status in (200,201))
-            data=response.read(MAX_ARCHIVE+1)
-            check(0<len(data)<=MAX_ARCHIVE)
+            limit=100*MIB if raw and path.startswith('/contents/source.enc?ref=') else MAX_ARCHIVE
+            data=response.read(limit+1)
+            check(0<len(data)<=limit)
             return data if raw else json.loads(data)
         finally:
             client.close()
@@ -377,11 +384,18 @@ class Store:
         check(re.fullmatch('[a-f0-9]{40}',self.tip))
         return open_archive(self._call('/contents/notes.enc?ref='+self.tip,raw=True),key)
 
-    def save(self,archive):
-        blob=self._call('/git/blobs',{'encoding':'base64',
-            'content':base64.b64encode(archive).decode('ascii')})
-        tree=self._call('/git/trees',{'tree':[{'path':'notes.enc','mode':'100644',
-                                        'type':'blob','sha':blob['sha']}]})
+    def has_reader(self):
+        return bool(self.tip and self._call('/contents/library.kedu?ref='+self.tip,absent=True))
+
+    def save(self,archive,reader=None):
+        entries=[]
+        for name,content in [('notes.enc',archive),('library.kedu',reader)]:
+            if content is None:
+                continue
+            blob=self._call('/git/blobs',{'encoding':'base64',
+                'content':base64.b64encode(content).decode('ascii')})
+            entries.append({'path':name,'mode':'100644','type':'blob','sha':blob['sha']})
+        tree=self._call('/git/trees',{'tree':entries})
         commit=self._call('/git/commits',{'message':'Update encrypted course notes',
                          'tree':tree['sha'],'parents':[self.tip] if self.tip else []})
         if self.tip:
@@ -391,36 +405,120 @@ class Store:
         self.tip=commit['sha']
 
 
+# Only these fixed stage names and counters may reach the workflow log.
+_stage='configuration'
+
+
+def campus_job(db,root,original,packet):
+    global _stage
+    import campus_packet_tw
+    import campus_media_tw
+    import notes_tw
+    import smart_tw
+
+    sha=packet['sha']
+    branch='heads/kedu-input-'+sha[:12]
+    _stage='input_download'
+    data=db._call('/contents/source.enc?ref='+sha,raw=True)
+    _stage='input_verification'
+    snap=campus_packet_tw.open_packet(data,packet['key'],root)
+    del data
+    cid=snap['course_id']
+    check(re.fullmatch('[0-9]{1,12}',cid))
+    if original:
+        check('cloud.json' not in original and
+              {name.split('/')[1] for name in original if name.startswith('data/')}=={cid})
+        # Preserve older lessons. A packet cannot supply any prior transcript.
+        restore(root,{n:v for n,v in original.items() if not (root/n).exists()})
+    _stage='input_cleanup'
+    ref=db._call('/git/ref/'+branch)
+    check(ref['object']['sha']==sha)
+    db._call('/git/refs/'+branch,delete=True)
+    _stage='media'
+    counts=campus_media_tw.consume(root,allow_public_media=True)
+    result={k:int(counts[k]) for k in ('created','cached','failed','activities','visits',
+                                       'links','videos','segments','pages','handouts','pending')}
+    result.update(sent=0,audio=int(counts['videos']))
+    if counts['failed'] or (snap.get('lesson') and not counts['videos']):
+        reason={'handout_failed':'pdf','media_failed':'audio'}.get(counts.get('status'),'source')
+        result.update(failed=max(result['failed'],1),stage=reason)
+        return result
+    _stage='summarization'
+    names={cid:counts['course_name']}
+    notes_tw.build(root,course_names=names)
+    local=smart_tw.run(root,{'course_names':names,'ai_enabled':False,'email_enabled':False},
+                       progress=lambda _:None,course_ids=[cid])
+    check(not local.get('sent'))
+    if local['failed']:
+        result.update(failed=int(local['failed']),stage=_stage)
+    return result
+
+
 def run():
+    global _stage
+    _stage='configuration'
     check(os.environ.get('GITHUB_ACTIONS')=='true')
-    check(os.environ.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch'))
+    event=os.environ.get('GITHUB_EVENT_NAME')
+    check(event in ('schedule','workflow_dispatch'))
     config=json.loads(os.environ.pop('KEDU_CONFIG'))
     token=os.environ.pop('KEDU_TOKEN')
     repo=os.environ['GITHUB_REPOSITORY']
     key=config['archive_key']
     _box(key)
+    reader=config.get('reader_key')
+    if 'reader_key' in config:
+        _box(reader)
+    campus='campus' in config
+    if campus:
+        packet=config['campus']
+        check(event=='workflow_dispatch' and reader and config.get('demo',False) is False
+              and not any(config.get(k) for k in ('sources','ai_enabled','email_enabled','email_preview'))
+              and isinstance(packet,dict) and re.fullmatch('[0-9a-f]{40}',packet['sha'])
+              and isinstance(packet['key'],str) and packet['key'])
     os.umask(0o077)
     sys.path.insert(0,str(BASE/'core'))
+    _stage='archive_read'
     db=Store(repo,token)
     original=db.read(key)
-    if original:
+    if original and 'cloud.json' in original:
         demo_tag=hashlib.sha256(b'https://example.org/kedu-demo.srt').hexdigest()
         saved=json.loads(original['cloud.json'])
-        # Demo runs never read a student's course archive into the note engine.
         if config.get('demo'):
             check(set(saved)=={demo_tag})
         elif set(saved)=={demo_tag}:
             original={}
+        else:
+            check(not campus)
+    elif original:
+        check(campus)
     with tempfile.TemporaryDirectory() as d:
         root=Path(d)
-        restore(root,original)
-        result=process(root,config)
+        if campus:
+            _stage='campus_import'
+            result=campus_job(db,root,original,packet)
+            if result['failed']:
+                return result
+        else:
+            _stage='cloud_sync'
+            restore(root,original)
+            result=process(root,config)
+        _stage='archive_validation'
         current=files_at(root)
         # Regenerating the HTML headers alone should not grow the encrypted history.
         def state(files):
             return {k:v for k,v in files.items() if not k.endswith('.html')}
-        if not original or state(original)!=state(current) or set(current)!=set(original):
-            db.save(seal_archive(current,key))
+        changed=not original or state(original)!=state(current) or set(current)!=set(original)
+        if changed or (reader and not db.has_reader()):
+            archive=seal_archive(current,key)
+            if reader:
+                _stage='reader_export'
+                import library_tw
+                library=library_tw.make(root,reader)
+                _stage='storage'
+                db.save(archive,library)
+            else:
+                _stage='storage'
+                db.save(archive)
         return result
 
 
@@ -436,10 +534,16 @@ if __name__=='__main__':
         try:
             counts=run()
             line='Kedu: new={created:d}, unchanged={cached:d}, sent={sent:d}, failed={failed:d}\n'
+            if 'activities' in counts:
+                line+=('Campus: activities={activities:d}, visits={visits:d}, links={links:d}, '
+                       'audio={audio:d}, segments={segments:d}, handouts={handouts:d}, '
+                       'pages={pages:d}, pending={pending:d}\n')
+                if counts.get('stage'):
+                    line+='Failure stage: '+counts['stage']+'\n'
             os.write(display,line.format(**counts).encode('ascii'))
             code=1 if counts['failed'] else 0
         except Exception:
-            os.write(display,b'Kedu: failed. Check private configuration, key, repository permissions and sources. No sensitive details logged.\n')
+            os.write(display,('Kedu: failed. Failure stage: '+_stage+'. No sensitive details logged.\n').encode('ascii'))
             code=1
         finally:
             os.close(display)

@@ -6,6 +6,7 @@ import deploy_tw as gh
 import smart_tw
 
 VAULT="tw.fju.kedu.private.v1"
+READER_URL="https://yu-0312.github.io/TronClass-Subscriber-TW/"
 MASK=("smtp_password","gemini_key","deepseek_key")
 DEFAULT=dict(mode="extract",ollama_model="",smtp_host="smtp.gmail.com",smtp_port=465,
              smtp_user="",receiver="",email_enabled=False,sources="",enabled=False)
@@ -44,9 +45,25 @@ def save(root,obj):
     except Exception:raise Problem("無法安全儲存設定。請允許課讀使用系統鑰匙圈或認證管理員。") from None
 
 
-def public(cfg):
+def campus_course(prefs):
+    selected=prefs.get("selected",[])
+    if prefs.get("logged_in") is not True or not isinstance(selected,list) or len(selected)!=1:
+        return {}
+    cid=selected[0]
+    if not isinstance(cid,str) or not re.fullmatch("[0-9]{1,12}",cid):return {}
+    for course in prefs.get("courses",[]):
+        if course.get("id")==cid:return {"id":cid,"name":course.get("name") or cid}
+    return {}
+
+
+def public(cfg,prefs=None):
     values={k:cfg.get(k,v) for k,v in DEFAULT.items()}
     values.update(repo=cfg.get("cloud",{}).get("repo",""),stored=[k for k in MASK if cfg.get(k)],
+                  local_library=bool(cfg.get("local_reader_key")),
+                  cloud_library=bool(cfg.get("cloud",{}).get("reader_key")),
+                  campus_library=bool(cfg.get("campus",{}).get("reader_key")),
+                  campus_repo=cfg.get("campus",{}).get("repo",""),
+                  campus_course=campus_course(prefs or {}),
                   cli=bool(gh.cli_path()),apple=sys.platform=="darwin")
     return values
 
@@ -96,7 +113,7 @@ def options(cfg,prefs):
     if mode!="ollama":d.pop("ollama_model",None)
     if mode!="remote":
         for k in MASK[1:]:d.pop(k,None)
-    for k in ("cloud","sources"):d.pop(k,None)
+    for k in ("cloud","campus","sources","local_reader_key"):d.pop(k,None)
     return d
 
 
@@ -116,11 +133,111 @@ def open_url(url):
     else:subprocess.run(["/usr/bin/open",str(url)],check=True,timeout=10)
 
 
+def reader_key(cfg,source):
+    if source=="local":key=cfg.get("local_reader_key")
+    elif source in ("cloud","campus"):key=cfg.get(source,{}).get("reader_key")
+    else:raise Problem("請選擇本機或雲端筆記庫。")
+    if not isinstance(key,str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}=",key):
+        raise Problem("尚無可用的閱讀金鑰。請先匯出本機筆記，或更新雲端部署。")
+    return key
+
+
+def library_file(root,source):
+    if source not in ("local","cloud","campus"):raise Problem("請選擇筆記庫來源。")
+    folder=root
+    for name in ("reader",source):
+        folder=folder/name
+        if folder.is_symlink() or not folder.resolve().is_relative_to(root.resolve()):
+            raise Problem("筆記庫位置異常。")
+    f=folder/"library.kedu"
+    if f.is_symlink():raise Problem("筆記庫檔案位置異常。")
+    return f
+
+
+def export_local(root,cfg):
+    import library_tw
+    f=library_file(root,"local")
+    if not (root/"smart.json").is_file():
+        raise Problem("請先在「AI 筆記」按「立即整理已同步教材」，完成後再匯出。")
+    new="local_reader_key" not in cfg
+    if new:cfg["local_reader_key"]=base64.urlsafe_b64encode(os.urandom(32)).decode("ascii")
+    key=reader_key(cfg,"local")
+    try:
+        data=library_tw.make(root,key)
+    except ValueError as e:
+        if str(e)=="Reader file too large":
+            raise Problem("筆記庫超過 32 MiB，請減少筆記內容後再試。") from None
+        raise Problem("找不到可匯出的內容，請重新整理複習筆記。") from None
+    # Commit the key first. A failed keychain write must leave old files readable.
+    if new:save(root,cfg)
+    store(f,data)
+    return f
+
+
+def download_library(root,cfg,source,client):
+    import library_tw
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    if source not in ("cloud","campus"):raise Problem("請選擇私人倉庫。")
+    key=reader_key(cfg,source)
+    path=gh.verify(client,cfg[source])
+    data=client.api("GET",path+"/contents/library.kedu?ref=kedu-data",raw=True)
+    # Authenticate before replacing a previously downloaded copy.
+    if not 36<=len(data)<=library_tw.MAX_SIZE or not data.startswith(library_tw.MAGIC):
+        raise Problem("雲端筆記庫的格式或大小不正確。")
+    try:
+        AESGCM(base64.urlsafe_b64decode(key)).decrypt(data[8:20],data[20:],data[:8])
+    except InvalidTag:
+        raise Problem("筆記庫無法通過驗證，已保留舊檔。") from None
+    f=library_file(root,source)
+    store(f,data)
+    open_url(f.parent)
+    return {"message":"已下載加密的 library.kedu。請使用對應倉庫的筆記庫金鑰。"}
+
+
+def campus_once(app,req,cfg,prefs):
+    if req.get("campus_consent") is not True:raise Problem("請確認本次活動瀏覽、教材處理及 Actions 額度。")
+    course=campus_course(prefs)
+    if not course:raise Problem("請先在主畫面登入，只勾選一門課並儲存。")
+    if req.get("course")!=course["id"]:raise Problem("已選課程有變更，請重新開啟設定確認。")
+    lesson=req.get("lesson")
+    if not isinstance(lesson,str) or not re.fullmatch("[0-9]{1,4}-[0-9]{1,4}",lesson):
+        raise Problem("請輸入章節編號，例如 7-1。")
+    import campus_bridge_tw
+    import portal
+    client=gh.Client(req.get("token",""))
+    # Keep the desktop, AI, SMTP and scheduled worker secrets outside this job.
+    scope={"campus":cfg.setdefault("campus",{})}
+    def persist():
+        cfg["campus"]=scope["campus"]
+        save(app.root,cfg)
+    app.cancel.clear()
+    app.update(phase="sync",message="正在準備校園教材…",error="")
+    msg="尚未確認校園任務送出，請查看「GitHub 雲端」的執行結果。"
+    try:
+        msg=campus_bridge_tw.sync(app,client,scope,prefs,lesson,persist)
+        persist()
+    except portal.LoginRequired:
+        msg="輔大需要本人驗證，請在主畫面重新登入 TronClass。"
+        raise Problem(msg) from None
+    except ValueError:
+        raise Problem("無法確認指定章節的教材，請核對章節編號與活動權限。") from None
+    finally:
+        app.update(phase="idle",message=msg)
+    return {"settings":public(cfg,prefs),"message":msg}
+
+
 def execute(app,req):
     action=req.get("action")
     root=app.root
     if action=="extra.get":
-        return {"settings":public(load(root))}
+        return {"settings":public(load(root),app.prefs())}
+    if action=="extra.reader":
+        open_url(READER_URL)
+        return {}
+    if action=="extra.reveal":
+        if req.get("confirm") is not True:raise Problem("請先確認顯示閱讀金鑰。")
+        return {"key":reader_key(load(root),req.get("source"))}
     if action=="extra.token":
         open_url("https://github.com/settings/tokens/new?scopes=repo,workflow&description=Kedu-private-sync")
         return {}
@@ -136,11 +253,30 @@ def execute(app,req):
         return {}
     with app.mutex,app.claim():
         cfg=load(root)
+        if action=="extra.export":
+            f=export_local(root,cfg)
+            open_url(f.parent)
+            return {"local_library":True,"message":"已匯出 library.kedu。請在閱讀器中選取此檔，並輸入本機閱讀金鑰。"}
         prefs=app.prefs()
+        if action=="extra.campus":
+            return campus_once(app,req,cfg,prefs)
+        if action=="extra.library":
+            return download_library(root,cfg,req.get("source"),gh.Client(req.get("token","")))
+        if action=="extra.campusremove":
+            private=cfg.get("campus",{})
+            if req.get("confirm") is not True or not private.get("repo") or req.get("repo")!=private["repo"]:
+                raise Problem("請確認要移除設定密鑰的校園倉庫。")
+            client=gh.Client(req.get("token",""))
+            path=gh.verify(client,private)
+            client.api("DELETE",path+"/actions/secrets/KEDU_CONFIG")
+            return {"message":"已移除校園倉庫的 KEDU_CONFIG，既有筆記和本機金鑰仍保留。"}
+        if action=="extra.campusstatus":
+            msg=gh.remote(gh.Client(req.get("token","")),cfg.get("campus",{}),"status",root)
+            return {"message":msg}
         if action=="extra.save":
             cfg=validate(cfg,req)
             save(root,cfg)
-            return {"settings":public(cfg),"message":"進階設定已安全儲存。雲端需另按部署才會更新。"}
+            return {"settings":public(cfg,prefs),"message":"進階設定已安全儲存。雲端需另按部署才會更新。"}
         if action in ("extra.run","extra.preview"):
             if not prefs["logged_in"] or not prefs["selected"]:raise Problem("請登入並儲存選課後再整理。")
             if action=="extra.run" and cfg.get("email_enabled") and not req.get("confirm"):
@@ -166,5 +302,5 @@ def execute(app,req):
                 save(root,cfg)
             else:
                 msg=gh.remote(client,private,action.split(".")[1],root)
-            return {"settings":public(cfg),"message":msg}
+            return {"settings":public(cfg,prefs),"message":msg}
         raise Problem("這個功能無法使用。")

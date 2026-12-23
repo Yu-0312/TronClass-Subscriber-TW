@@ -13,6 +13,17 @@
 #kPrefs textarea{resize:vertical;font-size:13px}
 #kPrefs p{font-size:13px;color:#4e6c61;margin:0 0 12px;line-height:1.65;overflow-wrap:anywhere}
 #kPrefs .tip{padding:11px 13px;border-radius:11px;background:#edf6ed;color:#2e5647}
+#kPrefs .readerTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px;margin-bottom:10px}
+#kPrefs #kReader{font-size:13px;color:#075a43;text-decoration:underline;text-underline-offset:3px}
+#kPrefs #kReveal{padding:10px 12px;margin-bottom:14px;background:#fff5dc;border-radius:10px}
+#kPrefs #kReveal :is(label,p,.kb){margin-bottom:4px}
+#kPrefs #kReaderKey{font:13px/1.45 ui-monospace,monospace}
+#kPrefs #kCampusCourse{font-weight:650;color:#164e3f}
+#kPrefs #kCampusLesson{max-width:160px}
+#kPrefs #kCampusSend{white-space:normal}
+#kPrefs .jump button{font-size:12px;padding:6px 10px}
+#kPrefs .repo{overflow-wrap:anywhere}
+#kPrefs .divider{border-top:1px solid #dae3db;padding-top:16px;margin-top:18px}
 #kPrefs .kb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 #kPrefs .kb button{border-radius:9px;padding:9px 12px;background:#e6f1e9;color:#155b47;font-size:13px;font-weight:600}
 #kPrefs .kb button.main{background:#095d49;color:white}
@@ -48,12 +59,41 @@
 <div class="kb"><button data-op="preview">建立預覽，不寄信</button><button data-op="previewfile">打開預覽郵件</button></div>
 </section>
 <section data-view="cloud" hidden>
-<p class="tip">關機後由 GitHub Actions 檢查你指定的教材，無法沿用輔大登入。要讀取受保護的課程，請保留本機排程。兩個排程各自運作。</p>
+<div class="kb jump" aria-label="前往雲端設定區段"><button data-jump="kCampusHead">單次處理 TronClass</button><button data-jump="kSourcesHead">直連教材排程</button><button data-jump="kToken">GitHub 授權</button></div>
+<div class="readerTitle"><strong>線上筆記庫</strong><button id="kReader" data-op="reader">開啟 GitHub Pages 閱讀器 ↗</button></div>
+<p>匯出所有已整理的本機筆記和可用逐字稿。檔案只會存到這台電腦，再次匯出會更新檔案。到閱讀器選取 library.kedu，貼上對應的筆記庫金鑰即可閱讀。</p>
+<div class="kb"><button class="main" data-op="export">匯出本機筆記庫</button><button id="kLocalKey" data-op="reveal" data-source="local" hidden>顯示本機金鑰</button></div>
+<div id="kCloudLibrary" hidden>
+<p>雲端筆記請選「GitHub 讀取」，填入 <strong id="kReaderRepo"></strong> 和該倉庫的唯讀權杖，或從私人倉庫下載 library.kedu。兩種方式都使用雲端金鑰。</p>
+<div class="kb"><button data-op="reveal" data-source="cloud">顯示雲端金鑰</button><button data-op="library" data-source="cloud">下載雲端筆記庫</button></div>
+</div>
+<div id="kCampusLibrary" hidden>
+<p>由本機交給 Actions 的教材使用獨立的校園倉庫與金鑰。閱讀器選「GitHub 讀取」時請填 <strong id="kCampusReaderRepo"></strong>，或直接下載加密檔。</p>
+<div class="kb"><button data-op="reveal" data-source="campus">顯示校園金鑰</button><button data-op="library" data-source="campus">下載校園筆記庫</button></div>
+</div>
+<div id="kReveal" hidden>
+<label><span id="kKeyLabel"></span><input id="kReaderKey" readonly autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+<p>請分開保管檔案和金鑰。畫面會在 60 秒後清除，剪貼簿仍可能保留副本。</p>
+<div class="kb"><button id="kCopyKey">複製金鑰</button><button id="kHideKey">隱藏</button></div>
+</div>
+<div class="readerTitle divider"><strong>連接 GitHub Actions</strong></div>
+<p class="tip">電腦關機時，Actions 仍可讀取已授權的直連教材。輔大 TronClass 目前會要求圖形驗證，雲端遇到校方驗證就會停止讀取受保護課程。請保留本機排程，並在本機完成登入。</p>
+<label>GitHub 授權碼（本次操作使用）<input id="kToken" type="password" autocomplete="new-password" placeholder="若本機已登入 GitHub CLI 可留白"></label>
+<p>部署需要 repo 與 workflow 權限，建議短效、使用後撤銷。課讀不儲存此授權碼，請勿輸入學校帳密。</p>
+<div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button></div>
+<div class="readerTitle divider" id="kCampusHead"><strong>單次處理 TronClass 章節</strong></div>
+<p id="kCampusCourse"></p>
+<p>本機讀取指定章節，交給獨立私人倉庫處理。每個校園倉庫限一門課，加密後上限 24 MiB，適合短片。請等到送出成功再關機。這次只使用 Actions 內的工具，不套用線上 AI 或寄信設定。</p>
+<label>章節編號<input id="kCampusLesson" inputmode="text" placeholder="例如 7-1" maxlength="9" autocomplete="off" spellcheck="false"></label>
+<label><input type="checkbox" id="kCampusConfirm"> 我已取得教材使用授權，同意本次開啟活動、下載可保存的公開影音，並將加密教材送至 GitHub 私人倉庫，由 Actions 解密處理。這會消耗 Actions 額度，並可能留下課程瀏覽紀錄。</label>
+<div class="kb"><button data-op="campus" id="kCampusSend" class="main">從已登入的 Mac 或 Windows 交給 Actions</button></div>
+<div id="kCampusControls" hidden>
+<p id="kCampusRepo" class="repo"></p>
+<div class="kb"><button data-op="campusstatus">查詢校園任務</button><button class="danger" data-op="campusremove">移除校園倉庫設定密鑰</button></div>
+</div>
+<div class="readerTitle divider" id="kSourcesHead"><strong>直連教材定時同步</strong></div>
 <label>允許在雲端處理的 HTTPS 檔案或清單<textarea rows="3" id="x-sources" placeholder="https://example.org/slides.pptx&#10;https://example.org/course.rss"></textarea></label>
 <p>每行一個無查詢參數、無轉址的直連網址。支援 PDF、PPT、字幕、影音和同網域 JSON、RSS、Atom 附件清單。請先儲存設定。</p>
-<label>GitHub 授權碼（本次操作使用）<input id="kToken" type="password" autocomplete="new-password" placeholder="若本機已登入 GitHub CLI 可留白"></label>
-<p>使用個人帳號。需要 repo 與 workflow 權限，建議短效、使用後撤銷。課讀不儲存此授權碼。</p>
-<div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button></div>
 <p id="kRepo"></p>
 <p>正式部署會建立或更新一個私人倉庫，將來源、已啟用的線上 AI 和寄信設定加密送入 Actions Secrets，依主畫面儲存的星期與時間（台灣時間）排程，並立即試跑。Actions 可能計費。筆記會加密存放在私人分支，請妥善保存本機設定。</p>
 <label><input type="checkbox" id="kConfirm"> 同意建立或更新上述私人倉庫並使用 Actions 額度</label>
@@ -70,6 +110,30 @@ const $=x=>document.getElementById(x), dlg=$('kPrefs'), status=$('kResult');
 const fields=['mode','enabled','ollama_model','gemini_key','deepseek_key','smtp_host','smtp_port','smtp_user','smtp_password','receiver','email_enabled','sources'];
 const keys=['smtp_password','gemini_key','deepseek_key'];
 let cfg={},dirty=false,loading=false;
+let keyEpoch=0,keyTimer;
+function hideKey(){
+ keyEpoch++;clearTimeout(keyTimer);$('kReaderKey').value='';$('kReveal').hidden=true;
+}
+function showKey(value,source){
+ $('kKeyLabel').textContent=({local:'本機',cloud:'雲端',campus:'校園'})[source]+'筆記庫金鑰';
+ $('kReaderKey').value=value;$('kReveal').hidden=false;
+ $('kReveal').scrollIntoView({block:'nearest'});keyTimer=setTimeout(hideKey,60000);
+}
+$('kHideKey').onclick=hideKey;
+$('kCopyKey').onclick=async()=>{
+ const field=$('kReaderKey'),epoch=keyEpoch;
+ if(!field.value||$('kReveal').hidden)return;
+ try{await navigator.clipboard.writeText(field.value)}
+ catch{
+  if(epoch!==keyEpoch)return;
+  field.focus();field.select();
+  try{if(!document.execCommand('copy'))throw Error()}
+  catch{return tell('請按 ⌘C 或 Ctrl+C 複製已選取的金鑰。')}
+ }
+ if(epoch===keyEpoch){hideKey();tell('已複製。貼到閱讀器後，請清除剪貼簿中的金鑰。')}
+};
+window.addEventListener('pagehide',hideKey);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideKey()});
 function hint(){
  const m=$('x-mode').value;
  $('kCloudKeys').hidden=m!=='remote';$('kOllama').hidden=m!=='ollama';
@@ -80,32 +144,67 @@ function populate(c){
  for(const k of fields){const f=$('x-'+k);if(f.type==='checkbox')f.checked=!!c[k];else f.value=c[k]??''; if(keys.includes(k))f.placeholder=c.stored.includes(k)?'已儲存，留白保留':''}
  $('x-mode').querySelector('option[value=apple]').disabled=!c.apple;
  $('kRepo').textContent=c.repo?'私人倉庫　'+c.repo:'尚未部署。你可先用自製示範字幕試跑一次。';
+ $('kLocalKey').hidden=!c.local_library;
+ $('kCloudLibrary').hidden=!c.cloud_library;$('kReaderRepo').textContent=c.repo;
+ $('kCampusLibrary').hidden=!c.campus_library;$('kCampusReaderRepo').textContent=c.campus_repo;
+ $('kCampusControls').hidden=!c.campus_repo;$('kCampusRepo').textContent='校園倉庫　'+c.campus_repo;
+ $('kCampusCourse').textContent=c.campus_course?.id?'已選課程　'+c.campus_course.name:'請先在主畫面登入，只勾選一門課並儲存。';
+ $('kCampusConfirm').checked=false;
  $('kDemo').hidden=!!c.repo;hint();
 }
 function tell(txt,error=false){status.className=error?'bad':'';status.textContent=txt}
-async function call(op){
+async function call(op,source){
  if(loading)return;
+ hideKey();
+ const epoch=keyEpoch;
  const r={action:'extra.'+op};
- if(dirty&&!['get','token','erase','save','smart','previewfile'].includes(op))return tell('請先儲存進階設定。',true);
+ if(dirty&&!['get','token','erase','save','smart','previewfile','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
+ if(op==='reveal'){r.source=source;r.confirm=true}
+ if(op==='library')r.source=source;
+ if(op==='campus'){
+  r.course=cfg.campus_course?.id;r.lesson=$('kCampusLesson').value.trim();
+  if(!r.course)return tell('請先在主畫面登入，只勾選一門課並儲存。',true);
+  if(!/^[0-9]{1,4}-[0-9]{1,4}$/.test(r.lesson))return tell('請輸入章節編號，例如 7-1。',true);
+  if(!$('kCampusConfirm').checked)return tell('請勾選本次教材處理與 Actions 額度的同意欄。',true);
+  r.campus_consent=true;
+ }
+ if(op==='campusremove'){
+  if(!cfg.campus_repo||!confirm('移除 '+cfg.campus_repo+' 的 KEDU_CONFIG？執行中的任務不會停止，既有筆記仍會保留。'))return;
+  r.confirm=true;r.repo=cfg.campus_repo;
+ }
  if(op==='save'||op==='erase'){
    if(op==='erase'){if(!confirm('移除本機 AI 與寄信密碼並關閉推送？雲端需另外停用。'))return;r.action='extra.save';r.erase=true}
    else {for(const k of fields){const f=$('x-'+k);r[k]=f.type==='checkbox'?f.checked:f.value}r.smtp_port=Number(r.smtp_port);r.consent=$('kAllow').checked}
  }
  if(op==='run'&&cfg.email_enabled){if(!confirm('將寄送尚未推送的筆記到 '+cfg.receiver+'，確定嗎？'))return;r.confirm=true}
  if(op==='disable'&&!confirm('停用 GitHub 雲端工作並移除該倉庫的設定密鑰？'))return;
- if(['deploy','demo','download','status','disable'].includes(op)){r.token=$('kToken').value;$('kToken').value='';r.confirm=$('kConfirm').checked}
+ if(['deploy','demo','download','status','disable','campus','campusstatus','campusremove','library'].includes(op)){
+  r.token=$('kToken').value;
+  if(!cfg.cli&&!r.token.trim()){$('kToken').focus();return tell('請先輸入本次操作使用的 GitHub 授權碼。',true)}
+  $('kToken').value='';
+  if(['deploy','demo'].includes(op))r.confirm=$('kConfirm').checked;
+ }
  loading=true;dlg.querySelectorAll('[data-op]').forEach(b=>b.disabled=true);tell('正在處理，請保留這個視窗…');
+ if(op==='campus'){$('kCampusConfirm').checked=false;tell('正在核對並加密本次教材。請等到確認送出再關機。')}
  try{
   const res=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(r)});
   const d=await res.json(); if(!d.ok)throw Error(d.error||'無法連線');
+  if(op==='reveal'&&epoch===keyEpoch&&dlg.open&&!document.hidden)showKey(d.key,source);
+  if(op==='export'&&d.local_library)$('kLocalKey').hidden=false;
   if(d.settings)populate(d.settings);tell(d.message||'');
  }catch(e){tell(e.message||'請確認連線後重試。',true)}
  finally{loading=false;dlg.querySelectorAll('[data-op]').forEach(b=>b.disabled=false)}
 }
-dlg.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{dlg.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==b.dataset.tab);dlg.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)))});
-dlg.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>call(b.dataset.op));
+dlg.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{hideKey();dlg.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==b.dataset.tab);dlg.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)))});
+dlg.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>call(b.dataset.op,b.dataset.source));
+dlg.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
+ hideKey();const target=$(b.dataset.jump);
+ target.scrollIntoView({block:target.id==='kToken'?'center':'start'});
+ if(target.id==='kToken')target.focus();
+});
 for(const k of fields)$('x-'+k).oninput=()=>{dirty=true;hint();tell('有尚未儲存的變更。')};
 $('kOpen').onclick=()=>{dlg.showModal();if(!loading)call('get')};
-$('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false};
+$('kCampusLesson').oninput=()=>{$('kCampusConfirm').checked=false};
+$('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{hideKey();for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false;$('kCampusConfirm').checked=false;$('kCampusLesson').value=''};
 })();
 </script>

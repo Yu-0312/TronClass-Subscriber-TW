@@ -78,7 +78,7 @@ def pack(rt):
     print("Runtime privacy scan passed",flush=True)
     arc=dest/"runtime.tar.gz"
     call("/usr/bin/tar","--no-xattrs","--no-acls","--uid","0","--gid","0","--uname","root","--gname","wheel","-czf",arc,"-C",rt,"core","python","bin","cloud_run.py","requirements-cloud.txt",".github/workflows/sync.yml")
-    release="060-"+sha(arc)[:14]
+    release="061-"+sha(arc)[:14]
     directory=base/"dist"/release
     app=directory/"課讀.app"
     res=app/"Contents/Resources";res.mkdir(parents=True)
@@ -90,7 +90,7 @@ def pack(rt):
     info=dict(CFBundleName="課讀",CFBundleDisplayName="課讀",CFBundleExecutable="Kedu",
             CFBundleIconFile="AppIcon.icns",CFBundleIdentifier="tw.fju.kedu.desktop",
             CFBundlePackageType="APPL",CFBundleDevelopmentRegion="zh_TW",CFBundleInfoDictionaryVersion="6.0",
-            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.6.0",CFBundleVersion="60",
+            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.6.1",CFBundleVersion="61",
             KDRelease=release,NSHighResolutionCapable=True,NSAppTransportSecurity={"NSAllowsLocalNetworking":True},
             NSHumanReadableCopyright="TronClass Subscriber TW · 預覽版")
     (app/"Contents/Info.plist").write_bytes(plistlib.dumps(info))

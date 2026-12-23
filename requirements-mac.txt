@@ -41,3 +41,4 @@ jaraco-functools==4.6.0
 keyring==25.7.0
 pycparser==3.12
 pynacl==1.6.2
+cryptography==51.0.1

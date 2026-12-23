@@ -17,3 +17,4 @@ inbox/
 cache/
 *.eml
 .DS_Store
+*.kedu

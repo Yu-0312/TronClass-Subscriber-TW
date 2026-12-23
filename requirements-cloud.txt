@@ -27,3 +27,5 @@ tokenizers==0.23.3
 tqdm==4.70.2
 typing-extensions==4.16.0
 urllib3==2.8.1
+cryptography==51.0.1
+playwright==1.66.1
