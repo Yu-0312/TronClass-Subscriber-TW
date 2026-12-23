@@ -95,7 +95,7 @@
 }
 </style>
 <dialog id="kPrefs" aria-labelledby="kTitle">
-<div class="head"><div><small>KEDU　/　08</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
+<div class="head"><div><small>KEDU　/　09</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
 <nav role="tablist"><button data-tab="notes" aria-selected="true" role="tab">AI 筆記</button><button data-tab="mail" role="tab">Email 推送</button><button data-tab="checks" role="tab">一鍵測試</button><button data-tab="cloud" role="tab">GitHub 雲端</button></nav>
 <section data-view="notes">
 <div id="kModel" class="assist">
@@ -107,7 +107,7 @@
 </div>
 </div>
 <label><input id="x-enabled" type="checkbox"> 每次本機同步後整理複習筆記</label>
-<label>筆記整理方式<select id="x-mode"><option value="extract">本機摘錄　·　不需要金鑰</option><option value="managed" hidden>本機 AI（自動啟動）</option><option value="apple">Apple Intelligence　·　macOS 26</option><option value="ollama">本機 Ollama</option><option value="local">本機 llama.cpp</option><option value="remote">Gemini / DeepSeek　·　線上 AI</option></select></label>
+<label>筆記整理方式<select id="x-mode"><option value="auto" hidden>自動整理（建議）</option><option value="extract">本機摘錄　·　不需要金鑰</option><option value="managed" hidden>本機 AI（自動啟動）</option><option value="apple">Apple Intelligence　·　macOS 26</option><option value="ollama">本機 Ollama</option><option value="local">本機 llama.cpp</option><option value="remote">Gemini / DeepSeek　·　線上 AI</option></select></label>
 <div id="kCloudKeys" hidden><p class="tip">會把已選課程的逐字稿及講義文字送往指定供應商，可能產生 API 費用。至少填一個金鑰，兩者皆填時會在 Gemini 失敗後嘗試 DeepSeek。</p>
 <div class="pair"><label>Gemini 金鑰<input type="password" autocomplete="new-password" id="x-gemini_key"></label><label>DeepSeek 金鑰<input type="password" autocomplete="new-password" id="x-deepseek_key"></label></div></div>
 <label id="kOllama" hidden>本機 Ollama 模型名稱<input id="x-ollama_model" placeholder="例如 qwen3:4b"></label>
@@ -229,18 +229,6 @@ $('kCopyKey').onclick=async()=>{
 };
 window.addEventListener('pagehide',hideKey);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideKey()});
-function guideSummary(){
- const model=cfg.model||{},ai=cfg.enabled&&cfg.mode!=='extract';
- const name={managed:model.ready?model.label:'本機 AI',apple:'Apple Intelligence',ollama:'Ollama',local:'llama.cpp',remote:'線上 AI'};
- const mailOn=cfg.email_enabled||cfg.login_alert_enabled;
- const delivery=cfg.mail_mode==='gmail'?'Google':'SMTP';
- const summary=cfg.email_enabled&&cfg.login_alert_enabled?'摘要和登入提醒':cfg.login_alert_enabled?'登入提醒':'摘要推送';
- $('guideModel').classList.toggle('complete',ai);
- $('guideMail').classList.toggle('complete',!!mailOn);
- guideStatus(ai?'已設定 '+(name[cfg.mode]||'AI')+'，每次同步後整理。':
-   model.ready?'已安裝本機模型。點此啟用同步後整理。':cfg.enabled?'目前使用原文摘錄。可改用本機 AI 整理。':'選擇本機模型或原文摘錄，無需申請 API 金鑰。',
-   mailOn?'已設定 '+delivery+' '+summary+'。':cfg.google_email?'Google 已連結，請選擇要接收的摘要或提醒。':'可接收摘要與登入提醒，也可以只在電腦查看筆記。');
-}
 function lastCheck(rows=[]){
  const list=$('kCheckRows');
  list.replaceChildren();
@@ -255,8 +243,7 @@ function lastCheck(rows=[]){
  }
  const summary=rows.length?'共 '+rows.length+' 項，'+passed+' 項通過'+(passed<rows.length?'，請查看下方說明。':'。'):'測試結果會顯示在這裡。';
  $('kCheckSummary').textContent=summary;
- $('guideCheck').classList.toggle('complete',rows.length>0&&passed===rows.length);
- guideStatus('','',rows.length?'上次檢查 '+passed+' / '+rows.length+' 項通過。點此重新測試，不會寄信。':'檢查已儲存的設定與課程連線。這裡不會寄信。');
+
 }
 function useModel(){
  $('x-mode').value='managed';
@@ -281,10 +268,10 @@ function controls(){
 function hint(){
  const m=$('x-mode').value;
  const ready=!!cfg.model?.ready;
- $('kUseModel').hidden=!ready||(m==='managed'&&$('x-enabled').checked);
+ $('kUseModel').hidden=!ready||(['auto','managed'].includes(m)&&$('x-enabled').checked);
  $('kModelButtons').hidden=$('kInstall').hidden&&$('kUseModel').hidden;
  $('kCloudKeys').hidden=m!=='remote';$('kOllama').hidden=m!=='ollama';
- $('kModeHint').textContent=({extract:'從講義和逐字稿摘錄原文，保留時間碼與頁碼，不使用生成式 AI。',managed:'同步後在這台電腦啟動模型，整理完成後自動關閉。模型不會把教材傳給雲端 AI。',apple:'需要 macOS 26 且已啟用 Apple Intelligence。',ollama:'需先在這台電腦安裝 Ollama 並備妥指定模型。',local:'進階選項，需本機 llama.cpp 服務在 127.0.0.1 的 18081 連接埠。',remote:'模型輸出附有來源，請回到講義或原片確認考試與繳交日期。'})[m];
+ $('kModeHint').textContent=({auto:'課讀會準備本機 AI。空間不足或暫時無法使用時，會先摘錄原文。',extract:'從講義和逐字稿摘錄原文，保留時間碼與頁碼，不使用生成式 AI。',managed:'同步後在這台電腦啟動模型，整理完成後自動關閉。模型不會把教材傳給雲端 AI。',apple:'需要 macOS 26 且已啟用 Apple Intelligence。',ollama:'需先在這台電腦安裝 Ollama 並備妥指定模型。',local:'進階選項，需本機 llama.cpp 服務在 127.0.0.1 的 18081 連接埠。',remote:'模型輸出附有來源，請回到講義或原片確認考試與繳交日期。'})[m];
 }
 function mailMode(){
  const oauth=$('x-mail_mode').value==='gmail';
@@ -301,6 +288,11 @@ function setupCards(c){
    model.supported?'安裝 '+label+' 與執行工具，下載大小'+size+'，不需 API 金鑰。'+(model.message||''):
    model.message||'目前無法自動安裝本機 AI。可選擇本機摘錄。';
  $('kModel').classList.toggle('soft',!model.supported&&!ready);
+ if(c.automatic){
+  const available=ready||c.managed;
+  $('kModelTitle').textContent=available?'本機 AI 已備妥':'自動準備本機 AI';
+  $('kModelDetails').textContent=available?'課讀會在這台電腦上整理筆記。':'有新教材時會自動準備，無法使用時先摘錄原文。也可以在這裡手動安裝。';
+ }
  $('kInstall').hidden=ready||!model.supported;
  $('kInstall').textContent='安裝本機 AI'+(model.size?' · '+model.size:'');
  $('x-mode').querySelector('option[value=managed]').hidden=!ready&&!c.managed&&c.mode!=='managed';
@@ -317,7 +309,7 @@ function setupCards(c){
  $('kMailChoice').hidden=!linked;
  $('kTestAddress').textContent=testAddress()?'預設不寄信。勾選後只寄到 '+testAddress()+'。':'如需測試寄信，請先設定並儲存寄件信箱。';
  $('kSendTest').checked=false;
- guideSummary();
+ $('x-mode').querySelector('option[value=auto]').hidden=!c.auto_available;
 }
 function populate(c){
  cfg=c;dirty=false;
@@ -480,20 +472,11 @@ for(const k of fields)$('x-'+k).oninput=()=>{
  markChanged();
 };
 $('kUseModel').onclick=useModel;
-async function open(name,autoCheck=false){
+$('kOpen').onclick=async()=>{
  if(!dlg.open)dlg.showModal();
- tab(name);
- if(loading)return;
- const ok=await call('get');
- if(ok&&autoCheck&&dlg.open){
-  $('kSendTest').checked=false;
-  await call('check');
- }
-}
-$('kOpen').onclick=()=>open('notes');
-$('guideModel').onclick=()=>open('notes');
-$('guideMail').onclick=()=>open('mail');
-$('guideCheck').onclick=()=>open('checks',true);
+ tab('notes');
+ if(!loading)await call('get');
+};
 $('kCampusLesson').oninput=()=>{$('kCampusConfirm').checked=false};
 $('kClose').onclick=()=>dlg.close();dlg.onclose=()=>{hideKey();$('kSendTest').checked=false;dirty=false;$('kAlertPreview').hidden=true;for(const k of keys)$('x-'+k).value='';$('kToken').value='';$('kConfirm').checked=false;$('kAllow').checked=false;$('kCampusConfirm').checked=false;$('kCampusLesson').value=''};
 })();

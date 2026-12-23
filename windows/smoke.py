@@ -75,23 +75,56 @@ def smoke():
                     page=browser.new_page()
                     page.goto(url)
                     page.locator("#login").first.wait_for(state="visible",timeout=15000)
-                    page.locator("#guideModel").click()
+                    # Verify the beginner path using the bundled UI. The fake
+                    # state never logs in, registers a task or starts a download.
+                    courses=[dict(id="101",name="普通心理學"),dict(id="102",name="統計學")]
+                    first={**app.state(),"courses":courses,"logged_in":True,"can_start":True}
+                    page.route(url+"state",lambda r:r.fulfill(json=first))
+                    page.reload()
+                    page.locator("#save:enabled").wait_for(state="visible",timeout=15000)
+                    assert page.locator("#courses input:checked").count()==2
+                    assert page.locator("#enabled").is_checked()
+                    assert page.locator("#time").input_value()=="20:00"
+                    assert not page.locator("#visits").is_checked()
+                    assert not page.locator("#kPrefs").is_visible()
+                    page.locator("#courses input").last.uncheck()
+                    page.locator("#time").fill("19:30")
+                    assert page.locator("#courses input:checked").count()==1
+                    assert page.locator("#save").is_enabled()
+                    assert page.locator("#firstInfo").is_visible()
+                    assert "2.53 GB" in page.locator("#firstInfo").inner_text()
+                    requests=[]
+                    def capture(route):
+                        requests.append(route.request.post_data_json)
+                        route.fulfill(json={"ok":True})
+                    page.route(url+"action",capture)
+                    with page.expect_response(url+"action"):
+                        page.locator("#save").click()
+                    assert len(requests)==1
+                    req=requests[0]
+                    assert req["action"]=="save" and req["quick_start"] is True
+                    assert req["time"]=="19:30" and req["enabled"] is True
+                    assert req["selected"]==["101"] and req["visits"] is False
+                    page.unroute(url+"action")
+                    page.unroute(url+"state")
+                    page.reload()
+                    page.locator("#login:enabled").wait_for(state="visible",timeout=15000)
+                    page.locator("#kOpen").click()
                     page.locator("#kInstall:enabled").wait_for(state="visible",timeout=15000)
                     assert "Qwen3" in page.locator("#kModelDetails").inner_text()
-                    page.locator("#kClose").click()
-                    page.locator("#guideMail").click()
+                    page.locator("[data-tab=mail]").click()
                     page.locator("#kGoogleLink").wait_for(state="visible")
                     page.locator("#x-mode:enabled").wait_for(state="attached",timeout=15000)
                     assert page.locator("#kGoogleLink").is_enabled()==gmail_tw.available()
                     assert not page.locator("#kGoogleUnlink").is_visible()
-                    page.locator("#kClose").click()
-                    page.locator("#guideCheck").click()
+                    page.locator("[data-tab=checks]").click()
+                    page.locator("#kCheck").click()
                     whisper=page.locator("#kCheckRows li").filter(has=page.get_by_text("Whisper",exact=True))
                     whisper.wait_for(state="visible",timeout=180000)
                     assert whisper.locator("span.pass").count()==1,whisper.inner_text()
                     assert not page.locator("#kSendTest").is_checked()
                     page.locator("#kClose").click()
-                    print("Windows first-use guide, model setup, mail UI and account-free checkup passed")
+                    print("Windows quick start, optional model setup, mail UI and account-free checkup passed")
                     page.locator("#kOpen").click()
                     page.locator("#kPrefs").wait_for(state="visible",timeout=10000)
                     page.locator("#x-mode:enabled option[value=apple]:disabled").wait_for(state="attached",timeout=15000)

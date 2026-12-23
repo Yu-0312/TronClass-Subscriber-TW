@@ -6,6 +6,8 @@ on:
       - 'core/**'
       - 'windows/**'
       - 'test_windows.py'
+      - 'test_auto_ai.py'
+      - 'test_quick_start.py'
       - 'test_model_install.py'
       - 'test_managed_ai.py'
       - 'test_gmail.py'
@@ -42,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kedu-windows
-          path: ${{ runner.temp }}/kedu-release/Kedu-v0.8-Windows.zip
+          path: ${{ runner.temp }}/kedu-release/Kedu-v0.9-Windows.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

@@ -1,21 +1,86 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>課讀 v0.8 使用說明</title><style>body{max-width:720px;margin:40px auto;padding:0 6%;font:17px/1.8 -apple-system,system-ui;color:#184034;background:#fafaf5}h1,h2{line-height:1.4}h2{margin-top:30px;font-size:21px}section{background:#e9f2e8;padding:20px;border-radius:16px}a{color:#09745c}small{color:#54685f}</style><small>TRONCLASS SUBSCRIBER TW　·　v0.8</small>
-<h1>從第一門課開始</h1>
-<section>使用 Apple 晶片 Mac（macOS 14 以上）或 Windows 10/11 x64，安裝 Google Chrome、建議預留 12 GiB 空間。每個人用自己的輔大帳號。開啟課讀後，請先只選一門課試用。</section>
-<ol><li>按「登入 TronClass」，在開啟的 Chrome 完成校方驗證。保留視窗到課讀讀完「我的課程」。</li><li>勾選課程，按「儲存設定」和「立即同步」。從「筆記庫」回看時間碼、講義原文和自測題。待核對的項目請回到 TronClass 確認。</li><li>要定時處理，開啟「自動同步」並選每天或每週指定日和時間。電腦須開機、登入且連網。校方登入過期請重登。</li></ol>
-<h2>第一次使用</h2>
-<p>按「新手引導」的「設定本機 AI」就能下載 Qwen3 4B 與推論工具，共約 2.53 GB。安裝期間請保持程式開啟。選用本機 AI 後，勾選每次同步後整理、確認教材授權並儲存進階設定。無需 API Key。按「一鍵測試」檢查連線、磁碟、排程和本機處理能力。預設不寄信，不會呼叫線上 AI。</p>
-<h2>老教材與新教材</h2>
-<p>清單會記錄已可見的材料。開啟「自動開啟隱藏連結」後，僅嘗試新加入的授課活動，可能留下瀏覽及完成紀錄。第一次同步不會批次點開全部歷史活動。限授權範圍內的字幕、可下載附件或可直接取得且有權保存的公開影音。僅預覽或加密檔案會等待可用來源。請勿分享校方帳號或課程內容。</p>
-<h2>AI 筆記與推送</h2>
-<p>若只要雲端失敗通知，按「設定 GitHub 失敗通知」。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save 並確認你有關注該私人倉庫。這項帳戶設定也會影響其他專案，不需要提供信箱密碼。GitHub 只通知執行狀態。要收到摘要或本機登入失效通知，請另外設定寄信方式。</p>
-<p>複習筆記依觀念分段，先列課程事項，再看重點、例子與自測。可展開來源對照逐字稿時間碼與同章講義頁碼。整理語音或 OCR 時可能有誤，請以教材與正式公告為準。</p>
-<p>若要在登入失效時收到通知，請到「Email 推送」勾選「TronClass 登入失效時寄信提醒我」，選好寄信方式並儲存。可先按「預覽登入提醒」。這個選項獨立於筆記推送。只有電腦開機、執行檢查且確認需要登入時，才會寄一次通知。重新登入後會恢復偵測。課讀不會請你用 Email 回傳密碼或驗證碼。</p>
-<p>按上方「AI 筆記與推送」，選本機摘錄、已備妥的本機模型，或填入 Gemini、DeepSeek 金鑰。Apple Intelligence 需要 macOS 26 並已啟用。Ollama 需先安裝對應模型。線上 AI 會傳出所選講義和逐字稿文字，可能產生費用。請先確認教材授權。</p>
-<p>Google 授權目前限已配置私人用戶端的測試環境。連結後只寄給本人，請另勾選所需通知並儲存。一般下載版可在 Email 推送頁填自己的寄件信箱、收件地址、SMTP 和應用程式密碼。第一次啟用時可能會寄出所有已選課程現有的內容。可先建立寄信預覽。勾選每次同步後整理和授權確認，再儲存進階設定。依指定來源產生複習重點和題目，摘要、時間碼與考試資訊請核對原文。按「開啟筆記與列印 PDF」後，從瀏覽器列印對話框另存 PDF。</p>
-<h2>GitHub 雲端與線上筆記庫</h2>
-<p>輔大要求互動驗證。已登入時可勾選一門課並儲存，從「AI 筆記與推送 → GitHub 雲端」填入課次、核對授權後把該次教材交給 Actions。收到成功送出的訊息後即可關機。限可直接儲存的公開影音與同章講義，每個校園倉庫綁定一門課，封包上限 24 MiB。任務使用 Whisper、講義 OCR 與原文摘錄，不寄信。可能留下瀏覽紀錄並消耗 Actions 額度。完成後可移除校園倉庫設定密鑰。</p>
-<p>按「下載校園筆記庫」、「下載雲端筆記庫」或「匯出本機筆記庫」，再顯示相對應的金鑰。在<a href="https://yu-0312.github.io/TronClass-Subscriber-TW/">閱讀器</a>選擇 library.kedu，貼上閱讀金鑰就能搜尋與自測。本機整批匯出包含所有已整理筆記。請分開保管檔案及金鑰，閱讀後鎖定。</p>
-<p>登入限定的活動需用本機。關機時只能自動處理授權的 HTTPS 教材直連或同來源 RSS、Atom、JSON 清單。按「GitHub 雲端」，儲存來源並確認是否使用額度。可先以合成字幕試跑，再正式部署。使用私人倉庫、台灣時間、獨立排程。服務金鑰與筆記解密金鑰由 Actions Secrets 提供。請保護自己的 GitHub 帳號，勿添加協作者或公開私有倉庫。按「下載並解密」後在本機閱讀。</p>
-<h2>停止或移除</h2>
-<p>先停止本機排程，若有部署也另按「停用雲端」。解除 GitHub 權杖，若已連結 Google 請先到「Email 推送」按「解除 Google 授權」。再按「移除金鑰與密碼」清除本機 AI 金鑰與 SMTP 密碼，最後登出。筆記仍存放在本機。Mac 請從 App 選單開啟本機資料夾，Windows 資料夾為 %LOCALAPPDATA%\Kedu。移除資料夾前請先備份筆記，移除加密設定後可能無法讀取既有雲端筆記。</p>
-<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW">專案說明與更新</a>　<a href="https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html">隱私權政策</a></html>
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課讀 v0.9.0 預覽版使用說明</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:800px;padding:42px 6% 56px;font:17px/1.78 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#1c3931;background:#fafaf5;overflow-wrap:anywhere}
+header,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+header{justify-content:space-between;color:#45665b;font-size:15px}
+h1,h2,summary{line-height:1.45;color:#073d34}
+h1{font-size:clamp(28px,5vw,38px);margin:22px 0 8px}
+h2{font-size:23px;margin:32px 0 12px}
+p{margin:10px 0 15px}
+a{color:#05664f;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #08785d;outline-offset:5px}
+ol{padding-inline-start:1.5em}
+li{margin-bottom:16px;padding-left:6px}
+li::marker{font-weight:700;color:#007656}
+strong{color:#064638}
+nav,footer{font-size:15px}
+nav{margin:18px 0 14px}
+aside{background:#e9f2e8;border-radius:16px;padding:16px 21px}
+aside p:last-child,details p:last-child{margin-bottom:4px}
+details{border-top:1px solid #cadad1;padding:17px 0}
+summary{font-weight:650;cursor:pointer}
+footer{border-top:1px solid #cadad1;padding-top:20px;margin-top:20px}
+code{font-size:.92em}
+@media(max-width:510px){body{padding:24px 5% 36px;font-size:16px}nav{gap:8px 15px}aside{padding:13px 16px}}
+</style>
+</head>
+<body>
+<header><strong>課讀 · 輔大 TronClass</strong><span>v0.9.0 預覽版</span></header>
+<main>
+<h1>從登入到第一份複習筆記</h1>
+<p>準備好 Google Chrome 和輔大帳號就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
+<nav aria-label="說明目錄"><a href="#start">第一次使用</a><a href="#update">舊版升級</a><a href="#sources">教材範圍</a><a href="#settings">進階設定</a></nav>
+<aside>
+<strong>下載與安裝</strong>
+<p>請使用 Apple 晶片 Mac（macOS 14 以上）或 Windows 10／11 x64，建議預留 12 GiB。從<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0">官方發布頁</a>下載對應的 ZIP，核對來源與 SHA-256，再完整解壓縮。</p>
+<p>Mac 請把「課讀.app」移到「應用程式」。Windows 請保留整個 Kedu 資料夾，雙擊 Kedu.exe。Mac 版尚未經 Apple 公證，Windows 版未簽章。遇到系統警告時，請勿關閉安全保護。</p>
+</aside>
+<h2 id="start">第一次使用</h2>
+<ol>
+<li><strong>按「登入 TronClass」。</strong>在專用 Chrome 視窗完成輔大驗證，保留視窗直到課讀載入課程清單。</li>
+<li><strong>確認要整理的課程。</strong>新安裝會預先勾選這次清單中的所有課程。按「調整課程」，取消勾選不需要或無權處理的課程。想先試用，可以只留一門。</li>
+<li><strong>設定同步時間。</strong>預設每天 20:00 同步。可以改時間，也可以選每週指定日，例如週一和週四。勾選的課程共用同一個排程。</li>
+<li><strong>按「同意並開始整理」。</strong>請先讀完教材處理範圍和約 2.53 GB 的下載說明。按一次就會儲存排程，立即開始第一輪同步並自動準備本機 AI。第一次下載、轉錄及整理需時較久，請保持程式開啟並連網。若準備失敗，課讀會先從原文摘錄重點。</li>
+<li><strong>整理完成後，在首頁按「複習筆記」。</strong>可查看課程提醒、重點、例子和自測題，展開來源核對逐字稿時間碼和講義頁碼。「教材與逐字稿」可查逐字稿與講義。「待核對」會列出還缺來源的項目。</li>
+</ol>
+<p>後續本機同步時，電腦需開機、已登入系統且連網。若校方驗證失效，請再次登入並按「立即同步」。新安裝預設不開啟隱藏活動、不寄信，也不需要啟用雲端。</p>
+<h2 id="update">從舊版升級</h2>
+<p>原本的選課、同步時間、整理方式和本機筆記會保留。已啟用自動同步的人，請在首頁按<strong>「更新本機排程」</strong>。如果已更改課程或時間，請按「儲存設定」。原本手動同步的人仍可按「立即同步」。</p>
+<h2 id="sources">哪些教材能整理？</h2>
+<p>只有講義也能整理。課讀支援可下載的文字型 PDF、PPTX 和部分舊式 PPT。影片可使用授權字幕，或由本機 Whisper 轉錄可直接取得且有權保存的影音。僅供預覽、加密或只有同名候選的來源需另行核對。</p>
+<p>部分活動要點進去才看得到影片。「自動開啟隱藏連結」預設關閉，啟用後只嘗試新加入的授課活動，不會逐一開啟過去的活動。<strong>開啟活動可能留下瀏覽或完成紀錄。</strong></p>
+<p>僅限有權處理的教材供個人學習。請遵守校規與教師授權，保護帳號與課程內容。AI、語音及文字辨識可能有誤，重要日期和考試範圍請回到正式公告確認。</p>
+<h2 id="settings">進階設定</h2>
+<p>想調整 AI、測試設定、寄送摘要或使用雲端時，按首頁「進階設定」。這裡保留了舊版「AI 筆記與推送」的選項。</p>
+<details><summary>更換整理方式、測試或列印</summary>
+<p>「AI 筆記」可選本機摘錄或本機 AI。預設準備的 Qwen3 4B 與執行工具來自 Hugging Face 和 GitHub。Apple Intelligence 需 macOS 26 並已啟用，Ollama 需自行安裝模型。改用 Gemini 或 DeepSeek 要自備金鑰，講義和逐字稿文字會傳給供應商，可能計費，請先確認授權。</p>
+<p>「一鍵測試」會用範例資料檢查連線、磁碟、排程和本機處理能力。預設不寄信。要另存 PDF，可按「開啟筆記與列印 PDF」後在瀏覽器列印對話框選擇另存 PDF。</p>
+</details>
+<details><summary>收到摘要或登入失效提醒</summary>
+<p>一般下載版請在「Email 推送」填入自己的寄件信箱、收件地址、SMTP 和應用程式密碼。請勿提供學校或 Google 的登入密碼。Google 直接授權限配置私人用戶端的測試環境，只能寄給本人。</p>
+<p>要收摘要，請啟用每次同步後整理及摘要推送。首次寄送可能包含已選課程的舊筆記，建議先按「建立預覽，不寄信」。確認授權後儲存進階設定。</p>
+<p>若只想收到登入提醒，可另勾選「TronClass 登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機執行同步並確認需要登入時才會寄出，重新登入後恢復偵測。課讀不會請你用 Email 回傳密碼或驗證碼。</p>
+</details>
+<details><summary>GitHub Actions 能在關機後處理什麼？</summary>
+<p>輔大需要互動驗證。GitHub 不能沿用本機登入去找新活動。要處理單一章節，先在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端」填入課次，確認有權交給 GitHub 處理後送出。收到成功訊息後才可關機。</p>
+<p>單次任務只處理可直接保存的公開影音與同章講義。每個校園倉庫綁定一門課，封包上限 24 MiB。任務使用 Whisper、講義文字辨識和原文摘錄，不寄信。開啟活動可能留下瀏覽或完成紀錄。完成後可移除校園倉庫設定密鑰。</p>
+<p>雲端定時同步只接受授權且不需登入的 HTTPS 教材直連或同來源 RSS、Atom、JSON 清單。於「GitHub 雲端」儲存來源，確認額度後可先以合成字幕試跑，再正式部署。雲端使用私有倉庫，依台灣時間獨立排程。Actions 可能計費，執行時可讀取所需資料和密鑰，請勿公開倉庫或加入不明協作者。</p>
+<p>若只要雲端失敗通知，按「設定 GitHub 失敗通知」。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save 並確認已關注該倉庫。這項帳戶偏好也會影響其他專案。GitHub 只通知工作狀態，沒有課程摘要和本機登入提醒。</p>
+</details>
+<details><summary>在瀏覽器開啟加密筆記庫</summary>
+<p>到「進階設定 → GitHub 雲端」按「匯出本機筆記庫」、「下載校園筆記庫」或「下載雲端筆記庫」，再顯示對應的閱讀金鑰。在<a href="https://yu-0312.github.io/TronClass-Subscriber-TW/">線上筆記庫</a>選擇 <code>library.kedu</code>，貼上該金鑰即可搜尋與自測。整批匯出會包含本機所有已整理的筆記。請分開保管檔案及金鑰，閱讀後鎖定。</p>
+</details>
+<details><summary>停止排程或移除課讀</summary>
+<p>先停止本機排程。若有部署，另按「停用雲端」並撤銷 GitHub 權杖。若已連結 Google，在「Email 推送」按「解除 Google 授權」。需要清除本機 AI 金鑰與 SMTP 密碼時，按「移除金鑰與密碼」，最後登出。</p>
+<p>登出後本機筆記仍會保留。Mac 可從 App 選單開啟資料夾，Windows 資料夾為 <code>%LOCALAPPDATA%\Kedu</code>。刪除前備份筆記和閱讀金鑰。移除加密設定後可能無法開啟原有的雲端筆記。</p>
+</details>
+</main>
+<footer><a href="https://github.com/Yu-0312/TronClass-Subscriber-TW">專案說明與更新</a><a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0">v0.8.0 預覽版</a><a href="https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html">隱私權政策</a></footer>
+</body>
+</html>

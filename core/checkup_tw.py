@@ -33,7 +33,7 @@ def sample(cfg,progress):
         raise ValueError("only a configured local provider may run this test")
     source=[["口述 00:01","今天談水的循環。水受熱後蒸發變成水蒸氣，水蒸氣遇冷凝結成小水滴。"],
             ["口述 00:50","水滴聚集形成雲。雨水落到地表後，又能流入河川與海洋。"]]
-    ctx=managed_ai_tw.session(progress) if cfg.get("mode")=="managed" else nullcontext({})
+    ctx=managed_ai_tw.session(progress) if cfg.get("mode") in ("managed","auto") else nullcontext({})
     with ctx as local:
         result=smart_tw._ask(providers[0],{**opts,**local},
                              smart_tw._encode([[n,*v] for n,v in enumerate(source,1)]))
@@ -90,7 +90,12 @@ def run(app,prefs,cfg,progress,send_test=False):
         check("Whisper","pass","已載入模型並處理一秒測試音訊。")
     except Exception:check("Whisper","fail","無法載入音訊工具，請完整解壓縮相符的安裝包再試。")
     mode=cfg.get("mode","extract")
-    if mode=="extract":
+    import managed_ai_tw, model_install_tw
+    if mode=="auto" and not managed_ai_tw.available():
+        # A preflight must never initiate a multi-gigabyte model download.
+        check("本機 AI","warn","這次不下載模型。有新教材時，課讀會自動準備本機 AI，尚未就緒時先摘錄原文。"
+              if model_install_tw.supported() else "這台電腦不支援本機 AI，會使用原文摘錄。")
+    elif mode=="extract":
         check("筆記整理","warn","目前使用原文摘錄。如要自動產生 AI 重點，請選本機模型並儲存。")
     elif mode=="remote":
         check("筆記整理","warn","線上 AI 未呼叫，這次測試不會傳送教材或產生 API 費用。")

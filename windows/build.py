@@ -78,7 +78,7 @@ def verify(folder):
     exe=folder/"runtime/python.exe"
     subprocess.run([str(folder/"Kedu.exe"),"--check"],cwd=folder,check=True,timeout=120)
     subprocess.run([str(exe),"-X","utf8","-B",str(ROOT/"windows/smoke.py")],cwd=folder,check=True,timeout=420)
-    tests=["test_windows","test_model_install","test_managed_ai","test_gmail","test_checkup",
+    tests=["test_windows","test_auto_ai","test_quick_start","test_model_install","test_managed_ai","test_gmail","test_checkup",
            "test_engine.EngineTests.test_isolation_receipts_pdf_and_preservation",
            "test_deck_flow.DeckFlow.test_local_deck_and_html_safety"]
     subprocess.run([str(exe),"-X","utf8","-B","-c",
@@ -105,7 +105,7 @@ def package(folder):
                    "profile","__pycache__","user-data-dir","gmail-desktop.json","credentials.json",
                    "client_secret.json","token.json","tokens.json","private.enc","smart.json",
                    "smart.html","library.kedu","llama-server.exe","oauth.json"}
-    dest=folder.parent/"Kedu-v0.8-Windows.zip"
+    dest=folder.parent/"Kedu-v0.9-Windows.zip"
     with zipfile.ZipFile(dest,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=2) as archive:
         for path in folder.rglob("*"):
             if (path.is_symlink() or path.is_junction() or path.name.lower() in private_names

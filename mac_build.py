@@ -84,7 +84,7 @@ def pack(rt):
     print("Runtime privacy scan passed",flush=True)
     arc=dest/"runtime.tar.gz"
     call("/usr/bin/tar","--no-xattrs","--no-acls","--uid","0","--gid","0","--uname","root","--gname","wheel","-czf",arc,"-C",rt,"core","python","bin","cloud_run.py","requirements-cloud.txt",".github/workflows/sync.yml")
-    release="080-"+sha(arc)[:14]
+    release="090-"+sha(arc)[:14]
     directory=base/"dist"/release
     app=directory/"課讀.app"
     res=app/"Contents/Resources";res.mkdir(parents=True)
@@ -96,13 +96,13 @@ def pack(rt):
     info=dict(CFBundleName="課讀",CFBundleDisplayName="課讀",CFBundleExecutable="Kedu",
             CFBundleIconFile="AppIcon.icns",CFBundleIdentifier="tw.fju.kedu.desktop",
             CFBundlePackageType="APPL",CFBundleDevelopmentRegion="zh_TW",CFBundleInfoDictionaryVersion="6.0",
-            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.8.0",CFBundleVersion="80",
+            LSMinimumSystemVersion="14.0",CFBundleShortVersionString="0.9.0",CFBundleVersion="90",
             KDRelease=release,NSHighResolutionCapable=True,NSAppTransportSecurity={"NSAllowsLocalNetworking":True},
             NSHumanReadableCopyright="TronClass Subscriber TW · 預覽版")
     (app/"Contents/Info.plist").write_bytes(plistlib.dumps(info))
     call("codesign","--sign","-","--force","--timestamp=none",app)
     call("codesign","--verify","--deep","--strict",app)
-    out=directory/"Kedu-v0.8-Mac.zip"
+    out=directory/"Kedu-v0.9-Mac.zip"
     # Write the UTF-8 flag for non-ASCII filenames, preserving the native executable mode.
     with zipfile.ZipFile(out,"w",zipfile.ZIP_STORED) as archive:
         for f in [app,*sorted(app.rglob("*"))]:

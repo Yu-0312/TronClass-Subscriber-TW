@@ -656,7 +656,7 @@ def _defer(state, now):
     state.update(attempts=count, retry=now+min(86400,900*(2**(count-1))))
 
 
-def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
+def run(root: Path, config: dict, progress=lambda m:None, course_ids=None, *, prepare_local=None):
     """Run under the caller's single-writer lock. Never publish smart.json or smart.html."""
     root = Path(root)
     error_result = dict(created=0,sent=0,failed=1,message="無法更新複習筆記，請檢查資料夾。")
@@ -672,6 +672,9 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
         state = {"version":1,"items":{}}
     items = state["items"]
     providers = _providers(config)
+    automatic = prepare_local is not None
+    unavailable = ""
+    retained = extracts = 0
     disabled = set()
     created = failed = sent = skipped = uncertain = 0
     now = int(time.time())
@@ -706,8 +709,23 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
                     skipped += 1
                     cards.append(old)
                     continue
+            if prepare_local is not None:
+                # Start a single verified server lazily, after the cache and retry checks.
+                local, unavailable = prepare_local()
+                prepare_local = None
+                if local is None:
+                    providers = []
+                    report(unavailable+"先以本機原文摘錄整理。")
+                else:
+                    config = {**config, **local}
             report("整理複習筆記 · "+str(len(cards)+1))
             summary, source = _summarize(rows,config,providers,disabled,report)
+            if automatic and source=="本機摘錄":
+                if old and old.get("provider")!="本機摘錄":
+                    retained += 1
+                    cards.append(old)
+                    continue
+                extracts += 1
             item.update(summary,provider=source,notices=_notices(rows),style=2)
             if source=="本機摘錄" and providers:
                 failed += 1
@@ -772,7 +790,13 @@ def run(root: Path, config: dict, progress=lambda m:None, course_ids=None):
     except Exception:
         return {**error_result,"created":created, "sent":sent,"failed":failed+1}
     msg = f"新增或更新 {created} 份複習筆記"
-    if cards and not providers:
+    if automatic:
+        msg = unavailable+msg
+        if extracts:
+            msg += f"，{extracts} 份先使用本機原文摘錄"
+        if retained:
+            msg += f"，{retained} 份未能更新，保留上次的 AI 筆記"
+    elif cards and not providers:
         msg += "，未啟用 AI 時採本機摘錄"
     if sent:
         msg += "，已寄出一封摘要"

@@ -255,6 +255,15 @@ class Service:
         except Problem:return True
     def update(self,**values):
         store(self.status,{**read(self.status),**values})
+    def can_start(self,cfg):
+        # A draft is just a suggestion. Login alone never schedules a job or
+        # opts existing users into a different summary provider.
+        private=self.root/"private.enc"
+        return bool(cfg.get("logged_in") and cfg.get("courses") and not cfg.get("selected")
+                    and not cfg.get("enabled") and not cfg.get("visits")
+                    and "schedule_version" not in cfg and not cfg.get("quick_start")
+                    and not private.exists() and not private.is_symlink())
+
     def state(self):
         cfg=self.prefs()
         data=dict(phase="idle",message="",error="",last_run="",created=0,cached=0,pending=0,failed=0)
@@ -263,6 +272,9 @@ class Service:
         if not data["busy"] and data["phase"]!="idle":
             data.update(phase="idle",message="",error="上一次工作已中斷，請重試。")
         data["guide_dismissed"]=(self.root/"guide-complete").is_file()
+        data["can_start"]=self.can_start(cfg)
+        data["upgrade_schedule"]=bool(cfg["enabled"] and cfg.get("schedule_version")!="0.9")
+        data["has_smart"]=(self.root/"smart.html").is_file() and not (self.root/"smart.html").is_symlink()
         data["has_notes"]=(self.root/OUTPUTS["notes"]).is_file()
         data["has_review"]=(self.root/OUTPUTS["review"]).is_file()
         return {**cfg,**data}
@@ -278,11 +290,16 @@ class Service:
         if not ids and payload["enabled"]: raise Problem("請先勾選至少一門課。")
         if not isinstance(hour,str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]",hour):
             raise Problem("請選擇有效的時間。")
+        if "quick_start" in payload:
+            if (payload["quick_start"] is not True or not self.can_start(cfg)
+                    or not ids or payload["visits"]):
+                raise Problem("請重新確認課程和整理時間。")
+            cfg={**cfg,"quick_start":True}
         # Old clients omitted both fields. Preserve a weekly choice on other edits.
         if payload.get("frequency")=="weekly" and "weekdays" not in payload:
             raise Problem("每週同步需要選擇星期。")
         frequency,weekdays=cadence({**cfg,**payload})
-        return {**cfg,"frequency":frequency,"weekdays":weekdays,
+        return {**cfg,"frequency":frequency,"weekdays":weekdays,"schedule_version":"0.9",
                 "selected":list(dict.fromkeys(ids)),"time":hour,
                 "enabled":payload["enabled"],"visits":payload["visits"]}
     def commit(self,cfg,old):
@@ -317,10 +334,15 @@ class Service:
                     else:
                         cfg={**DEFAULT,"time":old["time"]}
                         msg="已清除課讀的登入資料並關閉排程，筆記仍在這台電腦。"
+                    first=action=="save" and payload.get("quick_start") is True
+                    if first and self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
                     self.commit(cfg,old)
                     if action=="logout" and (self.root/"profile").exists():shutil.rmtree(self.root/"profile")
                     self.update(phase="idle",message=msg,error="")
-                return
+                if not first:return
+                # The schedule and consent have been persisted. Use the normal
+                # worker for the first pass. Never start one for an ordinary edit.
+                action="sync"
             if action not in {"login","sync","refresh"}: raise Problem("無效的操作。")
             if self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
             with self.claim():
@@ -395,7 +417,7 @@ class Service:
             result=process(self.root,chosen,snapshots,progress,True)
         errors+=result.pop("errors")
         extra=""
-        if snapshots and (self.root/"private.enc").is_file():
+        if snapshots and (cfg.get("quick_start") or (self.root/"private.enc").is_file()):
             try:
                 from extras_tw import digest
                 extra=digest(self.root,cfg,list(snapshots),progress)

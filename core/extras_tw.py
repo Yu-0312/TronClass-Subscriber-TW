@@ -1,6 +1,7 @@
 """Local opt-in settings and a deliberately separate private-cloud worker."""
+from contextlib import ExitStack
 from pathlib import Path
-import os,base64,json,sys,subprocess,re,threading
+import os,base64,json,sys,subprocess,re,threading,time
 from service import Problem,store,read
 import deploy_tw as gh
 import smart_tw
@@ -56,9 +57,20 @@ def campus_course(prefs):
     return {}
 
 
+def _effective(cfg,prefs):
+    # The first local sync requires no vault, API key, account or SMTP credentials.
+    # Advanced saves always include "enabled", even when explicitly switched off.
+    if prefs.get("quick_start") is True and "enabled" not in cfg:
+        return {**cfg,"mode":"auto","enabled":True,"email_enabled":False,"login_alert_enabled":False}
+    return cfg
+
+
 def public(cfg,prefs=None):
     import managed_ai_tw, model_install_tw, gmail_tw
+    cfg=_effective(cfg,prefs or {})
     values={k:cfg.get(k,v) for k,v in DEFAULT.items()}
+    values.update(auto_available=(prefs or {}).get("quick_start") is True or cfg.get("mode")=="auto",
+                  automatic=cfg.get("mode")=="auto" and cfg.get("enabled") is True)
     values.update(model=model_install_tw.status(),google_available=gmail_tw.available(),
                   google_email=cfg.get("google_account",{}).get("email",""))
     values.update(repo=cfg.get("cloud",{}).get("repo",""),stored=[k for k in MASK if cfg.get(k)],
@@ -71,7 +83,7 @@ def public(cfg,prefs=None):
     return values
 
 
-def validate(old,req):
+def validate(old,req,*,auto_available=False):
     cfg={**DEFAULT,**old}
     for key in (*DEFAULT,*MASK):
         if key not in req:continue
@@ -89,7 +101,9 @@ def validate(old,req):
     if req.get("erase") is True:
         for k in MASK:cfg.pop(k,None)
         cfg.update(email_enabled=False,login_alert_enabled=False,mode="extract",enabled=False)
-    if cfg["mode"] not in ("extract","local","managed","apple","ollama","remote"):
+    if cfg["mode"]=="auto" and not (auto_available or old.get("mode")=="auto"):
+        raise Problem("請先在主畫面確認啟用本機自動整理。")
+    if cfg["mode"] not in ("auto","extract","local","managed","apple","ollama","remote"):
         raise Problem("請選擇 AI 來源。")
     if cfg["mode"]=="managed":
         import managed_ai_tw
@@ -123,6 +137,7 @@ def validate(old,req):
 
 def options(cfg,prefs):
     mode=cfg.get("mode","extract")
+    if mode=="auto":mode="managed"
     d={**cfg,"ai_enabled":mode!="extract","apple_ai":mode=="apple","llama_cpp":mode in ("local","managed"),
        "course_names":{c["id"]:c["name"] for c in prefs.get("courses",[])}}
     if mode!="ollama":d.pop("ollama_model",None)
@@ -138,8 +153,55 @@ def options(cfg,prefs):
     return d
 
 
+def _prepare_local(root,stack,progress,manual):
+    """Only called for an uncached lesson. Never pass exception details to the UI."""
+    import model_install_tw as installer, managed_ai_tw
+    pending=root/"auto-ai-retry.json"
+    ready=managed_ai_tw.available()
+    if not ready and not installer.supported():
+        return None,"這台電腦不支援本機 AI。"
+    phase="start" if ready else "install"
+    key=installer.TAG+"-"+installer.REV
+    now=int(time.time())
+    try:retry=read(pending)
+    except Problem:return None,"無法讀取本機 AI 重試紀錄。"
+    if (not isinstance(retry,dict) or type(retry.get("attempts",0)) is not int
+            or retry.get("attempts",0)<0 or type(retry.get("after",0)) is not int):
+        return None,"本機 AI 重試紀錄格式有誤。"
+    attempts=0
+    if not manual and retry.get("version")==key and retry.get("phase")==phase:
+        attempts=retry.get("attempts",0)
+        if attempts>=3:
+            return None,"已暫停重試。可在進階設定按「立即整理已同步教材」再試。"
+        if retry.get("after",0)>now:
+            return None,"本機 AI 尚未就緒，稍後同步會再試。"
+
+    def defer():
+        # Bound even interrupted downloads. No lesson data, credentials or logs.
+        store(pending,dict(version=key,phase=phase,attempts=attempts+1,
+                           after=now+(3600,86400,86400)[attempts]))
+
+    if phase=="install":
+        defer()
+        progress("首次使用，正在下載本機 AI（約 2.53 GB）…")
+        try:
+            installer.install(progress)
+            if not installer.status()["ready"]:raise RuntimeError()
+        except Exception:
+            return None,"本機 AI 下載或驗證未完成，請確認網路與至少 3 GB 可用空間。"
+        phase="start"
+        attempts=0
+    try:
+        local=stack.enter_context(managed_ai_tw.session(progress))
+    except Exception:
+        defer()
+        return None,"本機 AI 暫時無法啟動。"
+    pending.unlink(missing_ok=True)
+    return local,""
+
+
 def digest(root,prefs,ids,progress,manual=False,preview=False):
-    cfg=load(root)
+    cfg=_effective(load(root),prefs)
     if not manual and not cfg.get("enabled"):return ""
     if not ids:raise Problem("請在主畫面儲存選課。")
     opts=options(cfg,prefs)
@@ -147,7 +209,13 @@ def digest(root,prefs,ids,progress,manual=False,preview=False):
     if opts.get("email_enabled") and opts.get("mail_mode")=="gmail":
         opts["google_account"]=cfg.get("google_account",{})
     if manual:opts["retry_failed"]=True
-    if cfg.get("mode")=="managed":
+    if cfg.get("mode")=="auto":
+        with ExitStack() as stack:
+            def prepare():
+                try:return _prepare_local(root,stack,progress,manual)
+                except OSError:return None,"無法存取本機 AI 檔案，請檢查磁碟與資料夾權限。"
+            result=smart_tw.run(root,opts,progress,ids,prepare_local=prepare)
+    elif cfg.get("mode")=="managed":
         import managed_ai_tw
         with managed_ai_tw.session(progress) as local:
             result=smart_tw.run(root,{**opts,**local},progress,ids)
@@ -271,7 +339,7 @@ def setup(app,req):
         try:
             if action=="extra.check":
                 progress("正在檢查設定…")
-                return checkup_tw.run(app,prefs,cfg,progress,send_test=req.get("send_test") is True)
+                return checkup_tw.run(app,prefs,_effective(cfg,prefs),progress,send_test=req.get("send_test") is True)
             if action=="extra.install":
                 progress("正在準備本機 AI…")
                 try:model_install_tw.install(progress)
@@ -365,7 +433,7 @@ def execute(app,req):
             msg=gh.remote(gh.Client(req.get("token","")),cfg.get("campus",{}),"status",root)
             return {"message":msg}
         if action=="extra.save":
-            cfg=validate(cfg,req)
+            cfg=validate(_effective(cfg,prefs),req,auto_available=prefs.get("quick_start") is True)
             save(root,cfg)
             return {"settings":public(cfg,prefs),"message":"進階設定已安全儲存。雲端需另按部署才會更新。"}
         if action in ("extra.run","extra.preview"):
@@ -385,7 +453,10 @@ def execute(app,req):
                 if req.get("confirm") is not True:raise Problem("請先確認雲端使用範圍。")
                 if demo and private.get("repo"):raise Problem("已有私人倉庫，請查詢狀態或更新部署。")
                 urls=[] if demo else gh.sources(cfg.get("sources",""))
-                opts=options(cfg,prefs)
+                # A private GitHub worker cannot access a desktop model or local session.
+                cloud_cfg=_effective(cfg,prefs)
+                if cloud_cfg.get("mode")=="auto":cloud_cfg={**cloud_cfg,"mode":"extract"}
+                opts=options(cloud_cfg,prefs)
                 opts.update(time=prefs["time"],frequency=prefs["frequency"],weekdays=prefs["weekdays"])
                 if not demo and opts.get("mode") not in ("remote","extract"):
                     raise Problem("雲端需要選擇線上 AI 或本機摘錄模式。")

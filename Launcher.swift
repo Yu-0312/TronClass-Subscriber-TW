@@ -95,7 +95,7 @@ class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
         spinner=NSProgressIndicator()
         spinner.style = .spinning
         spinner.startAnimation(nil)
-        caption=NSTextField(labelWithString:fm.fileExists(atPath:installed.path) ? "正在開啟課讀…" : "第一次開啟，正在安裝本機 Whisper 與課程工具…")
+        caption=NSTextField(labelWithString:fm.fileExists(atPath:installed.path) ? "正在開啟課讀…" : "第一次開啟，正在準備課程工具…")
         caption.textColor=NSColor(calibratedRed:0.04,green:0.29,blue:0.24,alpha:1)
         caption.font=NSFont.systemFont(ofSize:16,weight:.medium)
         let stack=NSStackView(views:[spinner,caption])
@@ -169,7 +169,7 @@ class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
         if verify {self.check(0)}
     }
     func check(_ n:Int){
-        web.evaluateJavaScript("JSON.stringify({ready:typeof loaded!=='undefined' && loaded && !offline, login:!document.querySelector('#login').hidden, width:document.body.clientWidth, fit:document.body.scrollWidth<=document.body.clientWidth})"){value,_ in
+        web.evaluateJavaScript("JSON.stringify({ready:typeof loaded!=='undefined' && loaded && !offline && ['login','save','enabled','time','courses','kOpen'].every(id=>!!document.getElementById(id)), login:!document.querySelector('#login').hidden, width:document.body.clientWidth, fit:document.body.scrollWidth<=document.body.clientWidth})"){value,_ in
             if let s=value as? String, s.contains("\"ready\":true"){
                 try? Data(s.utf8).write(to:health,options:.atomic)
                 NSApp.terminate(nil)
