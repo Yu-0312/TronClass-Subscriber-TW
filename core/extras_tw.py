@@ -324,6 +324,9 @@ def execute(app,req):
     if action=="extra.reveal":
         if req.get("confirm") is not True:raise Problem("請先確認顯示閱讀金鑰。")
         return {"key":reader_key(load(root),req.get("source"))}
+    if action=="extra.notifications":
+        open_url("https://github.com/settings/notifications")
+        return {"message":"在 GitHub 的 System → Actions 選 Email 和 Only notify for failed workflows，再按 Save。"}
     if action=="extra.token":
         open_url("https://github.com/settings/tokens/new?scopes=repo,workflow&description=Kedu-private-sync")
         return {}

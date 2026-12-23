@@ -334,6 +334,10 @@ def process(root, config):
         addresses(host)
     smart=smart_tw.run(root, options, progress=lambda _:None, course_ids=[COURSE])
     result['sent']=int(smart.get('sent',0))
+    if result['failed']:
+        result['stage']='source'
+    elif smart.get('failed'):
+        result['stage']='digest'
     result['failed']+=int(smart.get('failed',0))
     return result
 
@@ -522,6 +526,23 @@ def run():
         return result
 
 
+def report_failure(display, stage):
+    # Only fixed messages may become workflow commands. No raw errors or inputs.
+    tips={
+        'configuration':'請從課讀重新部署私人同步，或重新送出單次教材。',
+        'source':'有部分教材無法使用，請在本機確認連結與下載權限。',
+        'cloud_sync':'請確認教材可以直接讀取，並檢查整理與寄信設定。',
+        'digest':'摘要或寄信未完成。請先核對信箱與服務設定，避免重寄。',
+        'archive_read':'請檢查私人倉庫及本機閱讀金鑰，保留舊筆記。',
+        'storage':'儲存失敗。請檢查私人倉庫寫入權限和可用空間。',
+        'reader_export':'線上閱讀檔產生失敗。請檢查筆記大小和閱讀金鑰。',
+        'audio':'影片處理失敗。請重新核對可用音訊或字幕。',
+        'pdf':'講義處理失敗。請核對講義是否可下載及閱讀。',
+    }
+    tip=tips.get(stage,'請到課讀查看任務狀態並在本機核對教材。')
+    os.write(display,('::error title=課讀同步未完成::'+tip+'\n').encode('utf-8'))
+
+
 if __name__=='__main__':
     if sys.argv[1:]==['worker']:
         _ingest_worker()
@@ -542,7 +563,9 @@ if __name__=='__main__':
                     line+='Failure stage: '+counts['stage']+'\n'
             os.write(display,line.format(**counts).encode('ascii'))
             code=1 if counts['failed'] else 0
+            if code:report_failure(display,counts.get('stage','cloud_sync'))
         except Exception:
+            report_failure(display,_stage)
             os.write(display,('Kedu: failed. Failure stage: '+_stage+'. No sensitive details logged.\n').encode('ascii'))
             code=1
         finally:

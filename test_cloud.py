@@ -21,6 +21,24 @@ LINK = 'https://example.org/1.srt'
 FEED = 'https://example.org/list.json'
 
 
+class FailureNotices(unittest.TestCase):
+    def test_redacted_annotations(self):
+        import subprocess
+        env=dict(GITHUB_ACTIONS="true",GITHUB_EVENT_NAME="workflow_dispatch",
+                 KEDU_CONFIG="private detail",KEDU_TOKEN="never log me")
+        safe={k:os.environ[k] for k in ("SYSTEMROOT","WINDIR","PATH","TEMP","TMP") if k in os.environ}
+        result=subprocess.run([sys.executable,"-I","-B","cloud_run.py"],cwd=runner.BASE,
+                              capture_output=True,env={**safe,**env},timeout=20)
+        self.assertEqual(result.returncode,1)
+        self.assertIn("::error title=課讀同步未完成::",result.stdout.decode())
+        self.assertNotIn(b"private detail",result.stdout+result.stderr)
+        self.assertNotIn(b"never log me",result.stdout+result.stderr)
+        with patch.object(os,"write") as out:
+            runner.report_failure(1,"untrusted\n::warning::malicious")
+            data=out.call_args.args[1]
+            self.assertNotIn(b"untrusted",data)
+            self.assertEqual(data.count(b"\n"),1)
+
 class Cloud(unittest.TestCase):
     def setUp(self):
         work=tempfile.TemporaryDirectory()
@@ -304,8 +322,11 @@ runpy.run_path('cloud_run.py',run_name='__main__')
         self.assertEqual(set(workflow['on']),{'schedule','workflow_dispatch'})
         job=workflow['jobs']['sync']
         self.assertIn('github.event.repository.private == true',job['if'])
-        self.assertIn('--only-binary=:all:',job['steps'][-2]['run'])
-        self.assertEqual(job['steps'][-1]['run'],'python -I -B cloud_run.py')
+        self.assertIn('--only-binary=:all:',job['steps'][-3]['run'])
+        self.assertEqual(job['steps'][-2]['run'],'python -I -B cloud_run.py')
+        self.assertEqual(job['steps'][-1]['if'],'failure()')
+        self.assertNotIn('env',job['steps'][-1])
+        self.assertNotIn('secrets.',job['steps'][-1]['run'])
 
 if __name__=='__main__':
     unittest.main()

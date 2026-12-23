@@ -52,6 +52,12 @@
 
 ## 關機後也能更新哪些內容？
 
+### 只在 GitHub Actions 失敗時收信
+
+在課讀的「Email 推送」或「GitHub 雲端」按「設定 GitHub 失敗通知」，或直接開啟 [GitHub 通知設定](https://github.com/settings/notifications)。在 **System → Actions** 選 **Email** 和 **Only notify for failed workflows**，按 **Save**。確認已關注自己的課讀私人倉庫。這是 GitHub 帳戶層級偏好，也會影響其他專案。[GitHub 官方說明](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications)
+
+GitHub 依帳戶通知設定與觸發身分寄出執行狀態。點進失敗的執行紀錄可看修復提示。此方式不需 Gmail 授權、應用程式密碼或額外主機，通知沒有課堂摘要。本機校方登入失效、電腦關機、尚未送出的工作及完全沒有啟動的排程，都不會觸發這項雲端提醒。已有的私人倉庫下次從新版重新部署後才會取得新版提示。
+
 ### 從 TronClass 交給 GitHub Actions
 
 輔大在新的 GitHub 執行機要求互動驗證。可從 [公開的登入檢查](.github/workflows/login-check.yml) 檢查校方畫面。這項檢查不提交登入表單。課讀不搬移登入工作階段，也不代解驗證碼。

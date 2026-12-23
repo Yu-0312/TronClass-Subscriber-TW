@@ -122,6 +122,8 @@
 <p id="kGoogleDetails"></p>
 <div class="kb"><button data-op="gmail" id="kGoogleLink" class="main" disabled>授權 Google 寄信</button><button data-op="unlink" id="kGoogleUnlink" class="danger" hidden>解除 Google 授權</button></div>
 </div>
+<div class="kb"><button data-op="notifications">設定 GitHub 失敗通知 ↗</button></div>
+<p>只想知道雲端同步有沒有出錯？在 GitHub 的 System → Actions 勾選 Email 與 Only notify for failed workflows，按 Save。請確認已關注自己的私人倉庫。這是帳戶層級設定，會影響其他 Actions 通知。GitHub 只通知執行狀態，不寄課程摘要，也不會知道這台電腦的登入是否失效。</p>
 <label id="kMailChoice" hidden>寄信方式<select id="x-mail_mode"><option value="gmail">Google 授權 · 寄到本人信箱</option><option value="smtp">SMTP · 使用應用程式密碼</option></select></label>
 <label><input type="checkbox" id="x-email_enabled"> 整理完成後寄出新增或更新的摘要</label>
 <p>自動寄送摘要需同時開啟「每次本機同步後整理」。按「立即整理已同步教材」更新舊版 AI 筆記時，可能會重新寄出更新內容。</p>
@@ -171,7 +173,8 @@
 <p class="tip">電腦關機時，Actions 仍可讀取已授權的直連教材。輔大 TronClass 目前會要求圖形驗證，雲端遇到校方驗證就會停止讀取受保護課程。請保留本機排程，並在本機完成登入。</p>
 <label>GitHub 授權碼（本次操作使用）<input id="kToken" type="password" autocomplete="new-password" placeholder="若本機已登入 GitHub CLI 可留白"></label>
 <p>部署需要 repo 與 workflow 權限，建議短效、使用後撤銷。課讀不儲存此授權碼，請勿輸入學校帳密。</p>
-<div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button></div>
+<div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button><button data-op="notifications">設定 GitHub 失敗通知 ↗</button></div>
+<p>失敗通知由 GitHub 寄送，無需信箱密碼。設定方式見「Email 推送」。</p>
 <div class="readerTitle divider" id="kCampusHead"><strong>單次處理 TronClass 章節</strong></div>
 <p id="kCampusCourse"></p>
 <p>本機讀取指定章節，交給獨立私人倉庫處理。每個校園倉庫限一門課，加密後上限 24 MiB，適合短片。請等到送出成功再關機。這次只使用 Actions 內的工具，不套用線上 AI 或寄信設定。</p>
@@ -358,7 +361,7 @@ async function call(op,source){
  hideKey();
  const epoch=keyEpoch;
  const r={action:'extra.'+op};
- if(dirty&&!['get','token','install','gmail','unlink','erase','save','smart','previewfile','alertpreview','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
+ if(dirty&&!['get','token','notifications','install','gmail','unlink','erase','save','smart','previewfile','alertpreview','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
  if(op==='install'){
   if(!cfg.model?.supported||cfg.model?.ready)return;
   if(!confirm('下載並安裝 '+cfg.model.label+' 和執行工具（'+cfg.model.size+'）到這台電腦？完成後請再儲存設定以啟用本機 AI。'))return;

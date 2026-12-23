@@ -30,3 +30,14 @@ jobs:
           KEDU_CONFIG: ${{ secrets.KEDU_CONFIG }}
           KEDU_TOKEN: ${{ github.token }}
         run: python -I -B cloud_run.py
+      - name: Show private sync troubleshooting steps
+        if: failure()
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'HELP'
+          ## 課讀沒有完成同步
+          請先看失敗步驟和標記的處理方式。若在儲存筆記時中斷，重跑前先確認是否已收到摘要。
+          登入限定的教材需要回到自己的電腦處理。不要把密碼、權杖、連結或教材貼上公開討論區。
+
+          [設定 GitHub Actions 失敗通知](https://github.com/settings/notifications)
+          HELP

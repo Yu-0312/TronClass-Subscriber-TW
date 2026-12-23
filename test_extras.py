@@ -8,6 +8,18 @@ from nacl.public import SealedBox,PrivateKey
 
 
 class Config(unittest.TestCase):
+    def test_notifications_do_not_send_or_use_secrets(self):
+        with tempfile.TemporaryDirectory() as base, patch.object(x,"open_url") as op, patch.object(x,"load") as vault:
+            app=service.Service(Path(base))
+            x.execute(app,dict(action="extra.notifications",url="https://example.org"))
+            op.assert_called_once_with("https://github.com/settings/notifications")
+            vault.assert_not_called()
+            for scheduled in (True,False):
+                spec=d.code(dict(time="20:00",frequency="daily"),scheduled,not scheduled)[".github/workflows/sync.yml"]
+                self.assertIn("if: failure()",spec)
+                self.assertIn("GITHUB_STEP_SUMMARY",spec)
+                self.assertNotIn("SMTP_PASSWORD",spec)
+
     def test_modes_and_passwords(self):
         cfg=x.validate({},dict(mode="remote",gemini_key="synthetic",enabled=True,consent=True))
         self.assertNotIn("synthetic",json.dumps(x.public(cfg)))
