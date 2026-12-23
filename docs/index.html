@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f6ef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<title>課讀 · 線上筆記庫</title>
+<link rel="stylesheet" href="viewer.css">
+<link rel="icon" href="data:,">
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M15 12.8a5.7 5.7 0 1 0-3.8-3.9L2 18v4h4v-3h3v-2h2Z"/><circle cx="17" cy="7" r=".6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 4 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-2-1-7-1-10 1v14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 18l3-7h16l-3 8H4l-1-1Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18A5 5 0 0 1 6 8a6 6 0 0 1 11.6 2A4 4 0 1 1 18 18M12 12v9m-3-3 3 3 3-3"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v8H6zM17 11h1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<noscript>請在支援 Web Crypto 的瀏覽器啟用 JavaScript，才能在本機解密。</noscript>
+<div id="app" hidden>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" role="img" aria-label="課讀圖示"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg>
+    <b>課讀</b><span>線上筆記庫</span>
+  </div>
+  <div class="privacy" id="privacy"><svg class="ic"><use href="#i-lock"/></svg>只在本機解密</div>
+  <div id="actions" hidden>
+    <button id="print" class="plain"><svg class="ic"><use href="#i-print"/></svg>列印<span> / PDF</span></button>
+    <button id="lock" class="dark"><svg class="ic"><use href="#i-lock"/></svg>鎖定</button>
+  </div>
+</header>
+<main id="gate">
+  <section class="art">
+    <span class="eyebrow">KEDU　／　NOTEBOOK</span>
+    <h1>打開筆記，<br>接著複習。</h1>
+    <p>從課堂重點讀到逐字稿，點開來源就能核對老師說過的話。</p>
+    <svg class="illustration" aria-hidden="true" viewBox="0 0 400 275" fill="none">
+      <defs>
+        <linearGradient id="left" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffffe9"/><stop offset="1" stop-color="#c2ddbd"/></linearGradient>
+        <linearGradient id="right"><stop stop-color="#abc8a7"/><stop offset=".1" stop-color="#f8f5d9"/><stop offset="1" stop-color="#fffde9"/></linearGradient>
+      </defs>
+      <circle cx="213" cy="156" r="132" fill="#0a5d49"/>
+      <circle cx="213" cy="156" r="112" stroke="#80b9a0" stroke-dasharray="2 8"/>
+      <ellipse cx="208" cy="241" rx="160" ry="17" fill="#022e25" opacity=".46"/>
+      <g transform="rotate(-6 200 150)">
+        <path d="M47 100q98-34 157 13 60-45 153-15l15 137q-91-24-164 12-53-35-175-15Z" fill="#032e27" stroke="#63d3a8" stroke-width="4"/>
+        <path d="M47 102q98-34 157 12 60-45 153-15l9 127q-90-25-159 14-52-36-166-15Z" fill="#97c0a4"/>
+        <path d="M52 96q97-36 152 14 60-45 149-14l6 121q-85-23-152 18-54-39-160-16Z" fill="#d6e4c0"/>
+        <path d="M204 110Q159 60 65 81l-9 128q88-21 150 25Z" fill="url(#left)"/>
+        <path d="M204 110q44-48 135-31l12 128q-89-15-145 27Z" fill="url(#right)"/>
+        <g stroke="#7c9989" stroke-width="3" stroke-linecap="round">
+          <path d="M87 108q50-7 80 8m-82 7q58-5 96 15m-98-1q55-5 81 10m-82 6q55-6 96 15m-97 0q46-4 74 7"/>
+          <path d="M232 131q42-24 86-17m-86 32q43-23 70-18m-69 32q42-23 86-17m-86 33q43-25 88-18m-88 34q24-17 54-19"/>
+        </g>
+        <path d="M85 123Q139 117 180 138M232 160q46-25 87-17" stroke="#3dc494" stroke-width="11" opacity=".5"/>
+        <path d="M282 82q9-3 22-3l4 36-12-7-10 10Z" fill="#eb9654"/>
+      </g>
+      <path d="M190 76Q152 69 156 34q32 5 34 42Z" fill="#7dd9aa"/><path d="M197 79Q185 28 229 7q16 39-32 72Z" fill="#aff6bb"/>
+      <path d="M202 81q16-35 47-24-8 24-47 24Z" fill="#46bc90"/>
+      <g fill="#f1ca86"><path d="M103 18q2 14 14 15-12 1-14 15-2-14-14-15 12-1 14-15ZM351 31q2 10 11 11-9 1-11 11-2-10-11-11 9-1 11-11Z"/></g>
+      <path d="M277 209 350 66l16 8-73 143-19 16Z" fill="#ffd586"/><path d="m274 233 3-24 16 8Z" fill="#ffefd1"/><path d="m274 233 1-10 7 3Z" fill="#0b4c3e"/><path d="m350 66 6-11q3-4 8-2l7 4q4 2 2 7l-7 10Z" fill="#e68153"/>
+    </svg>
+  </section>
+  <section class="access" aria-labelledby="openTitle">
+    <h2 id="openTitle">開啟你的筆記庫</h2>
+    <div class="modes" aria-label="筆記來源" role="group">
+      <button id="localMode" aria-pressed="true"><svg class="ic"><use href="#i-folder"/></svg>本機檔案</button>
+      <button id="gitMode" aria-pressed="false"><svg class="ic"><use href="#i-cloud"/></svg>GitHub 讀取</button>
+    </div>
+    <div id="fromLocal">
+      <button id="drop"><svg class="ic"><use href="#i-folder"/></svg><strong id="fileName">選取 library.kedu</strong><span>也可以將加密檔案拖曳到這裡</span></button>
+      <input id="file" type="file" accept=".kedu,application/octet-stream" hidden>
+    </div>
+    <div id="fromGit" hidden>
+      <label for="repo">私人倉庫</label>
+      <input type="text" id="repo" placeholder="帳號/Kedu-Sync-xxxxxx" autocomplete="off" spellcheck="false" autocapitalize="none">
+      <a id="goRepo" class="repoLink" rel="noopener noreferrer" target="_blank" hidden>到 GitHub 下載檔案，免填權杖 ↗</a>
+      <label for="token">GitHub 唯讀權杖</label>
+      <input type="password" id="token" autocomplete="off" placeholder="Fine-grained token" spellcheck="false">
+      <p class="tip">限此私有倉庫的 Contents 唯讀權限。權杖只會送往 GitHub API，請勿輸入校方帳密。</p>
+    </div>
+    <label for="key">筆記庫金鑰</label>
+    <input type="password" id="key" autocomplete="off" placeholder="貼上課讀提供的解密金鑰" spellcheck="false">
+    <div id="error" role="alert" hidden></div>
+    <button id="unlock" class="dark"><svg class="ic"><use href="#i-key"/></svg><span id="call">解密並開啟</span><svg class="ic"><use href="#i-exit"/></svg></button>
+    <details class="help">
+      <summary>第一次使用，檔案和金鑰在哪裡？</summary>
+      <p>部署後，請等 GitHub Actions 完成同步。在私人倉庫切到 kedu-data 分支，下載 library.kedu，或改用「GitHub 讀取」。</p>
+      <p>請從課讀取得筆記庫金鑰。解密只在目前的瀏覽器分頁進行。離開前請鎖定，並妥善保管金鑰。</p>
+    </details>
+  </section>
+</main>
+<main id="reader" hidden>
+  <aside>
+    <div class="sectionHead"><h2>我的課程</h2><span id="count"></span></div>
+    <label class="sr" for="course">選擇課程</label><select id="course"></select>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg><label for="query" class="sr">搜尋</label><input type="search" id="query" placeholder="搜尋重點、題目或逐字稿" autocomplete="off"></div>
+    <nav aria-label="課堂列表" id="lessons"></nav>
+  </aside>
+  <article id="article" tabindex="-1"></article>
+</main>
+<footer><span>課讀　·　TronClass Subscriber TW</span><span>AI 整理與語音辨識可能有誤，請查核原始教材。</span></footer>
+</div>
+</body>
+</html>
