@@ -268,5 +268,44 @@ runpy.run_path('cloud_run.py',run_name='__main__')
         self.assertFalse(any(name.endswith('.pptx') for name in files))
         self.assertEqual(len(json.loads(files['smart.json'])['items']),1)
 
+    def test_rss_atom_explicit_enclosures_only(self):
+        rss=('<rss version="2.0"><channel><item>'
+             '<description>https://example.org/skip.mp3</description>'
+             '<enclosure url="'+LINK+'"/></item></channel></rss>')
+        atom=('<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
+              '<link href="https://other.example.org/blog"/>'
+              '<link rel="enclosure" href="'+LINK+'"/></entry></feed>')
+        for ext,body in [('.rss',rss),('.atom',atom),('.xml',rss)]:
+            endpoint='https://example.org/class'+ext
+            self.assertEqual(runner.feed_links(endpoint,body.encode()),[LINK])
+            for invalid in ['https://elsewhere.example.com/lesson.srt','https://example.org/recursive.xml',
+                            'http://example.org/file.srt','https://localhost/secret.srt']:
+                with self.assertRaises(ValueError):
+                    runner.feed_links(endpoint,body.replace(LINK,invalid).encode())
+            with self.assertRaises(ValueError):
+                runner.feed_links(endpoint,('<!DOCTYPE rss [<!ENTITY x "denied">]>'+body).encode())
+
+    def test_demo_does_not_process_existing_student_archive(self):
+        cfg=json.dumps(dict(demo=True,archive_key=self.key))
+        with patch.dict(os.environ,dict(GITHUB_ACTIONS='true',GITHUB_EVENT_NAME='workflow_dispatch',
+                        KEDU_CONFIG=cfg,KEDU_TOKEN='test-token',GITHUB_REPOSITORY='student/class')),\
+             patch.object(runner,'Store') as db, patch.object(runner,'process') as processor:
+            db.return_value.read.return_value={'cloud.json':b'{"existing-lesson":{}}'}
+            with self.assertRaises(ValueError):
+                runner.run()
+            processor.assert_not_called()
+
+    def test_private_workflow_syntax(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest('YAML linter unavailable')
+        workflow=yaml.load((runner.BASE/'.github/workflows/sync.yml').read_text('utf-8'),Loader=yaml.BaseLoader)
+        self.assertEqual(set(workflow['on']),{'schedule','workflow_dispatch'})
+        job=workflow['jobs']['sync']
+        self.assertIn('github.event.repository.private == true',job['if'])
+        self.assertIn('--only-binary=:all:',job['steps'][-2]['run'])
+        self.assertEqual(job['steps'][-1]['run'],'python -I -B cloud_run.py')
+
 if __name__=='__main__':
     unittest.main()

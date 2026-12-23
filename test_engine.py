@@ -33,7 +33,7 @@ class EngineTests(unittest.TestCase):
     @staticmethod
     def transcribe(source,out):
         r = dict(segments=[dict(start=0,end=5,text="生物多樣性有不同尺度。")],
-                 duration=5,slides=[],model="mlx-community/whisper-base-mlx",language="zh")
+                 duration=5,slides=[],model=media_tw.MODEL_NAME,language="zh")
         media_tw._save(out,r)
         return r
 

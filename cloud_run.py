@@ -1,7 +1,7 @@
 """課讀 private GitHub Actions runner.
 
-Only explicitly authorised HTTPS files, or a same-origin JSON array of such file
-URLs. No campus account, cookies, general browser, public artifacts or raw media
+Only explicitly authorised HTTPS files, or same-origin JSON arrays and RSS/Atom
+feeds of file enclosures. No campus account, cookies, general browser, public artifacts or raw media
 storage. The desktop client only needs open_archive() and PyNaCl.
 """
 from __future__ import annotations
@@ -29,8 +29,9 @@ MIB = 1024**2
 MAX_ARCHIVE = 24 * MIB
 MAX_FILES = 6000
 MAX_SOURCE = 64
+FEED_TYPES = {'.json','.rss','.atom','.xml'}
 LIMITS = {'.pdf': 60*MIB, '.pptx': 60*MIB, '.ppt': 60*MIB,
-          '.json': 128*1024, '.srt': 4*MIB, '.vtt': 4*MIB,
+          **{x: 512*1024 for x in FEED_TYPES}, '.srt': 4*MIB, '.vtt': 4*MIB,
           **{x: 256*MIB for x in ('.wav','.mp3','.m4a','.mp4','.webm')}}
 MAGIC = b'KEDU-1\n'
 COURSE = "1"
@@ -102,7 +103,7 @@ def source(url, feed_ok=True):
     check(path.startswith('/') and not re.search(r'[\x00-\x1f\x7f\\%?#;]', path))
     check(all(x not in ('.','..','') for x in path[1:].split('/')))
     ext = Path(path).suffix.lower()
-    check(ext in LIMITS and (feed_ok or ext != '.json'))
+    check(ext in LIMITS and (feed_ok or ext not in FEED_TYPES))
     return host, quote(path, safe='/._-'), ext
 
 
@@ -171,8 +172,25 @@ def fetch(url, previous, budget):
 
 
 def feed_links(url, data):
-    host = source(url)[0]
-    rows = json.loads(data)
+    host, _, ext = source(url)
+    if ext == '.json':
+        rows = json.loads(data)
+    else:
+        # Only explicit file enclosures. Ignore links in descriptions, HTML,
+        # alternate pages and external entities. Require absolute same-host URLs.
+        import xml.etree.ElementTree as ET
+        raw = data if isinstance(data,str) else data.decode('utf-8-sig')
+        check(len(raw) <= LIMITS[ext] and '\x00' not in raw)
+        check(not re.search(r'<!\s*(DOCTYPE|ENTITY)',raw,re.I))
+        doc = ET.fromstring(raw)
+        atom = '{http://www.w3.org/2005/Atom}'
+        if doc.tag == 'rss':
+            rows = [el.get('url') for el in doc.findall('./channel/item/enclosure')]
+        elif doc.tag == atom+'feed':
+            rows = [el.get('href') for el in doc.findall('./'+atom+'entry/'+atom+'link')
+                    if el.get('rel')=='enclosure']
+        else:
+            raise ValueError('unsupported feed format')
     check(isinstance(rows,list) and len(rows) <= MAX_SOURCE)
     for child in rows:
         check(source(child,False)[0] == host)
@@ -271,7 +289,7 @@ def sync_materials(root, config):
     for url in sources:
         try:
             ext = source(url)[2]
-            incoming = feed_links(url,fetch(url,{},budget)[0]) if ext=='.json' else [url]
+            incoming = feed_links(url,fetch(url,{},budget)[0]) if ext in FEED_TYPES else [url]
             check(len(links)+len(incoming) <= MAX_SOURCE)
             links.extend(incoming)
         except Exception:
@@ -385,6 +403,14 @@ def run():
     sys.path.insert(0,str(BASE/'core'))
     db=Store(repo,token)
     original=db.read(key)
+    if original:
+        demo_tag=hashlib.sha256(b'https://example.org/kedu-demo.srt').hexdigest()
+        saved=json.loads(original['cloud.json'])
+        # Demo runs never read a student's course archive into the note engine.
+        if config.get('demo'):
+            check(set(saved)=={demo_tag})
+        elif set(saved)=={demo_tag}:
+            original={}
     with tempfile.TemporaryDirectory() as d:
         root=Path(d)
         restore(root,original)

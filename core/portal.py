@@ -183,14 +183,16 @@ def _destination(tab, cid, aid):
         matches = [r for r in tab.evaluate(_SCANNER.read_text("utf-8"))
                    if r[0] == aid and len(r) == 5]
         return matches[0][4] if len(matches) == 1 else None
-    if u.path.rstrip("/") != f"/course/{cid}/learning-activity" or u.fragment != "/" + aid:
+    base = f"/course/{cid}/learning-activity"
+    if u.path.rstrip("/") not in (base,base+"/full-screen") or u.fragment != "/" + aid:
         return None
-    _school(tab, f"/course/{cid}/learning-activity")
+    _school(tab,u.path.rstrip("/"))
     candidates = tab.locator(
         ".activity-source a[href]:visible, a.activity-link[href]:visible, "
         ".web-link a[href]:visible, a.web-link[href]:visible, "
         ".activity-player iframe[src]:visible, .video-player iframe[src]:visible, "
-        ".web-link iframe[src]:visible"
+        ".web-link iframe[src]:visible, "
+        ".activity-content-bd.web-link-box .operations a.open-link-button[href]:visible"
     ).evaluate_all("""els => els.filter(e => !e.closest(
        '.discussion,.comment,.recommend,.related,.description,.sidebar,[hidden],[aria-hidden=true],.learning-activity'
        ) && getComputedStyle(e).opacity !== '0').map(e => [e.tagName,
@@ -221,10 +223,14 @@ def _open_once(page, title, cid, aid):
             if len(popups) > 1:
                 return None
             try:
-                target = popups[0] if popups else page
+                # Full-screen activities can leave a blank popup while the source
+                # opens in the original tab. A second nonblank source must agree.
+                target=popups[0] if popups and not popups[0].is_closed() and popups[0].url not in ("","about:blank") else page
                 if target.is_closed():
                     return None
                 vid = _destination(target, cid, aid)
+                if target != page and not page.is_closed() and page.url.rstrip("/") != HOST+f"/course/{cid}/content":
+                    if _destination(page,cid,aid)!=vid:return None
                 if vid:
                     return vid
             except BrowserError:
@@ -265,7 +271,8 @@ def _attachments(page, root, cid, row, previous, state, journal):
     if not controls.count():
         expand = card.get_by_text("查看檔案", exact=True)
         if expand.count() != 1 or not expand.is_visible() or expand.evaluate(
-                "e=>!!e.closest('.activity-title,.comment,.discussion,.description,a[href]')"):
+                """e=>!!e.closest('.comment,.discussion,.description,a[href],.title') ||
+                (!!e.closest('.activity-title') && !e.matches('.activity-title > .expand-collapse-attachments'))"""):
             return
         expand.click(timeout=3500)
         controls.first.wait_for(state="visible", timeout=4000)
@@ -273,7 +280,7 @@ def _attachments(page, root, cid, row, previous, state, journal):
         meta = button.evaluate("""(a,aid) => {
           if (a.closest('.learning-activity')?.id !== 'learning-activity-'+aid ||
               a.closest('.comment,.discussion,.description,[aria-hidden=true]')) return null;
-          return [a.href, a.getAttribute('aria-label')||a.title||a.innerText,
+          return [a.href, a.getAttribute('aria-label')||a.title||a.getAttribute('tipsy-literal')||a.getAttribute('original-title')||a.innerText,
                   a.hasAttribute('download')];
         }""", aid)
         if not meta or not collector.explicit_download(*meta):

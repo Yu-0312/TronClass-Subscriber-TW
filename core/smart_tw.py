@@ -6,6 +6,7 @@ are never serialized. Persist smart.json privately between runs for deduplicatio
 from __future__ import annotations
 
 import base64
+from collections import Counter, defaultdict
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 import hashlib
@@ -88,13 +89,13 @@ def _ask(name, config, payload):
         raw = subprocess.run([str(binary)], input=(_PROMPT+"\n"+payload).encode(), capture_output=True,
                              check=True, timeout=120).stdout.decode("utf-8")
     elif name == "Gemini":
-        model = _text(config.get("gemini_model")) or "gemini-2.5-flash"
+        model = _text(config.get("gemini_model")) or "gemini-3.5-flash-lite"
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", model):
             raise ValueError("invalid model")
         reply = _post("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",
                       {"system_instruction": {"parts": [{"text": _PROMPT}]},
                        "contents": [{"role":"user","parts":[{"text":payload}]}],
-                       "generationConfig":{"responseMimeType":"application/json","temperature":0.2}},
+                       "generationConfig":{"responseMimeType":"application/json"}},
                       {"x-goog-api-key":config["gemini_key"]})
         parts = reply["candidates"][0]["content"]["parts"]
         raw = "".join(p.get("text","") for p in parts if not p.get("thought"))
@@ -113,7 +114,7 @@ def _ask(name, config, payload):
             raw = reply["choices"][0]["message"]["content"]
         elif name == "DeepSeek":
             reply = _post("https://api.deepseek.com/chat/completions",
-                          {"model":_text(config.get("deepseek_model")) or "deepseek-v4-flash",
+                          {"model":_text(config.get("deepseek_model")) or "deepseek-flash",
                            "messages":messages, "response_format":{"type":"json_object"},
                            "temperature":0.2, "stream":False},
                           {"Authorization":"Bearer "+config["deepseek_key"]})
@@ -138,6 +139,26 @@ def _record(key, cid, course, title, kind, rows, partial=False, length=0):
     item = dict(key=key, cid=cid, course=course, title=title, kind=kind, partial=partial, length=length)
     item["fingerprint"] = _hash([item, rows])
     return item, rows
+
+
+def _anchor_pages(rows, pages):
+    """Place slides by their strongest matching segment, even in long, chunked lectures."""
+    positions = defaultdict(list)
+    for i, (_, text) in enumerate(rows):
+        for term in notes._evidence(notes._terms(text)):
+            positions[term].append(i)
+    attached = defaultdict(list)
+    for row in pages:
+        scores = Counter()
+        for term in sorted(notes._evidence(notes._terms(row[1]))):
+            indexes = positions.get(term)
+            if indexes:
+                for i in indexes:
+                    scores[i] += 1/len(indexes)
+        if scores:
+            anchor = max(scores, key=lambda i: (scores[i],-i))
+            attached[anchor].append(row)
+    return [r for i, row in enumerate(rows) for r in [row,*attached.get(i,())]]
 
 
 def _sources(root, allowed, names):
@@ -191,16 +212,16 @@ def _sources(root, allowed, names):
             chapter = notes._lesson_scope(info)
             module = _text(info.get("module"))
             # Require both study context and corroborating words before pairing a page.
-            words = notes._terms(" ".join(r[1] for r in rows))
+            paired = []
             for _, name, doc in docs:
                 other = notes._lesson_scope(doc)
                 if chapter and other and chapter != other:
                     continue
                 if not ((chapter and chapter == other) or (module and module == _text(doc.get("module")))):
                     continue
-                for row in _pages(doc,name[:55]+" "):
-                    if notes._evidence(words & notes._terms(row[1])):
-                        rows.append(row)
+                paired.extend(_pages(doc,name[:55]+" "))
+            if paired:
+                rows = _anchor_pages(rows, paired)
             yield _record(cid+"/"+folder.name, cid, course or "課程 "+cid, title, "影片", rows, partial, length)
         for key, title, doc in docs:
             yield _record(cid+"/"+key, cid, course or "課程 "+cid, title, "講義",list(_pages(doc)))
@@ -252,7 +273,13 @@ def _chunks(rows, limit=8000):
         cost = sum(map(len,row))+32
         if batch and (size+cost>limit or len(batch)>=140):
             yield batch
-            batch, size = [],0
+            # Keep an oral anchor when a related slide just missed the window.
+            prev = batch[-1]
+            if (" p." in row[0] and prev[0].startswith(("口述 ","字幕 ","畫面 "))
+                    and cost+sum(map(len,prev))+32 <= limit):
+                batch, size = [prev],sum(map(len,prev))+32
+            else:
+                batch, size = [],0
         batch.append(row)
         size += cost
     if batch:
@@ -297,7 +324,7 @@ def _summarize(rows, config, providers, disabled, progress):
 def _notices(rows):
     notices = []
     for label, text in rows:
-        for sentence in re.split(r"(?<=[。！？.!?])\s*", text):
+        for sentence in re.split(r"(?<=[。！？!?])\s*|(?<=\.)\s+", text):
             hit = _NOTICE.search(sentence)
             if hit:
                 start = max(0,hit.start()-60)

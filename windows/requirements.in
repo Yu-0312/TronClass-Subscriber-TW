@@ -1,6 +1,6 @@
 faster-whisper>=1.1.1,<2
 huggingface-hub>=0.27
-av>=14
+av==16.1.0
 imageio-ffmpeg>=0.6
 opencc-python-reimplemented==0.1.7
 pypdfium2>=4.30

@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install course readers
-        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-cloud.txt
+        run: 'python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-cloud.txt'
       - name: Read authorised materials and save private encrypted notes
         env:
           KEDU_CONFIG: ${{ secrets.KEDU_CONFIG }}

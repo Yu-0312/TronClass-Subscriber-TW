@@ -184,6 +184,18 @@ class DigestTests(unittest.TestCase):
         self.assertEqual(self.call()["created"],1)
         self.assertFalse(self.state()["101/7"]["partial"])
 
+    def test_long_lecture_anchors_slides_near_corresponding_turn(self):
+        rows = [["口述 00:15","記憶提取是指取回資訊。"]]
+        rows.extend([["口述 01:00","神經生物學。"*100]]*25)
+        rows.append(["口述 22:00","古典制約的例子。"])
+        aligned = smart._anchor_pages(rows,[["講義 p.2","記憶提取的例子"],["講義 p.3","古典制約"],
+                                             ["講義 p.4","線性代數"]])
+        windows = list(smart._chunks(aligned))
+        self.assertGreater(len(windows),1)
+        self.assertIn("講義 p.2",str(windows[0]))
+        self.assertIn("講義 p.3",str(windows[-1]))
+        self.assertNotIn("講義 p.4",str(windows))
+
     def test_paused_empty_selection_and_broken_ledger(self):
         self.assertEqual(self.call(smtp_config(),[])["created"],0)
         paused=self.root/"PAUSED"

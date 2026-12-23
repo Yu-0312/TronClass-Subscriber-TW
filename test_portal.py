@@ -81,6 +81,8 @@ class PortalFixtures(unittest.TestCase):
                 html = listing()
             elif u.path == CONTENT:
                 html = f'<div id="module-1"><h2>{SECTION}</h2>{self.cards}</div>'
+            elif u.path == f"/course/{CID}/learning-activity/full-screen":
+                html = f'<div class="activity-content-bd web-link-box"><div class="operations"><a class="open-link-button" href="{WATCH}">開啟</a></div></div>'
             elif u.path == f"/course/{CID}/learning-activity":
                 html = (f'<div class="web-link"><a href="{WATCH}">開啟教材</a></div>'
                         '<div class="comment"><a class="web-link" '
@@ -159,6 +161,15 @@ class PortalFixtures(unittest.TestCase):
         self.assertNotIn("tracking", state)
         self.assertNotIn("invalid.example", state)
         self.assertEqual(set(json.loads(state)["visits"]), {"2", "5", "6"})
+
+    def test_full_screen_with_blank_tab_and_icon_download(self):
+        self.baseline()
+        self.cards+=card("66","7-2 課堂錄影",attrs=f"""onclick="window.open('about:blank');location.href='/course/{CID}/learning-activity/full-screen#/66'" """)
+        self.cards+=card("77","Ch7 PDF","參考檔案",extra='<div class="attachment-operations"><a href="/intro.pdf" tipsy-literal="下載"><span>↓</span></a></div>')
+        rows=self.scan(True)
+        self.assertEqual(rows[1][-1],VIDEO)
+        self.assertTrue((self.root/"inbox"/CID/"77.pdf").is_file())
+        self.assertEqual(len(self.ctx.pages),1)
 
     def test_only_explicit_downloads(self):
         def attach(href, label="下載"):
