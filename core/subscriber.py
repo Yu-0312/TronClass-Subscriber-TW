@@ -298,8 +298,8 @@ def run(root,settings,refresh=False,limit=None,force_build=False):
                 continue
             if valid(folder) and not auto_guide_tw.build(root,cid,folder.name):
                 result["errors"].append(cfg["name"]+" · 本機重點待補 "+folder.name)
-    issues[:0]=[f"v0.5.2 · {now()} · 新增影片 {len(result['created'])} · 新增講義 {result['docs_created']} · 已有 {result['cached']+result['docs_cached']} · 待核對 {result['pending']} · 失敗 {len(result['failed'])+len(result['errors'])}",
-                "已匯入的字幕優先。公開影片在 Mac 上轉錄。詳見「待核對與預習.html」。",
+    issues[:0]=[f"v0.6 · {now()} · 新增影片 {len(result['created'])} · 新增講義 {result['docs_created']} · 已有 {result['cached']+result['docs_cached']} · 待核對 {result['pending']} · 失敗 {len(result['failed'])+len(result['errors'])}",
+                "已匯入的字幕優先。授權影片在本機轉錄。詳見「待核對與預習.html」。",
                 *result["errors"]]
     save(root/"status.json",issues)
     result["index"]=notes_tw.build(root,preserve_existing=True,

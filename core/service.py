@@ -385,6 +385,12 @@ class Service:
             progress("正在整理影片與講義筆記…")
             result=process(self.root,chosen,snapshots,progress,True)
         errors+=result.pop("errors")
+        extra=""
+        if snapshots and (self.root/"private.enc").is_file():
+            try:
+                from extras_tw import digest
+                extra=digest(self.root,cfg,list(snapshots),progress)
+            except Exception:errors.append("無法完成複習筆記或寄送，請檢查進階設定。")
         result["failed"]=len(errors)
-        self.update(**result,last_run=stamp(),message="本次已檢查 "+str(len(snapshots))+" 門課程。",
+        self.update(**result,last_run=stamp(),message="本次已檢查 "+str(len(snapshots))+" 門課程。"+extra,
                     error="　".join(errors[:3]))

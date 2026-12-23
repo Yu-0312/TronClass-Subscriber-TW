@@ -2,7 +2,18 @@
 import json, os, re, secrets, signal, sys, threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+# Standalone Python packages need the native TLS root store on macOS.
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except (ImportError,RuntimeError):pass
 from service import Problem, Service, HOME, HERE, store
+
+def panel_html():
+    raw=(HERE/"panel.html").read_text(encoding="utf-8")
+    extra=(HERE/"extras.html")
+    if extra.exists():raw=raw.replace("</body>",extra.read_text(encoding="utf-8")+"</body>")
+    return raw.encode()
 
 def make_server(app):
     prefix="/"+secrets.token_urlsafe(32)+"/"
@@ -23,7 +34,7 @@ def make_server(app):
             self.wfile.write(data)
         def do_GET(self):
             if self.headers.get("Host")==host:
-                if self.path==prefix:return self.write((HERE/"panel.html").read_bytes())
+                if self.path==prefix:return self.write(panel_html())
                 if self.path==prefix+"state":
                     try:return self.write(app.state())
                     except Exception:return self.write({"ok":False},500)
@@ -38,6 +49,9 @@ def make_server(app):
                 if not 0<n<65536:raise ValueError()
                 req=json.loads(self.rfile.read(n))
                 if not isinstance(req,dict):raise ValueError()
+                if str(req.get("action","")).startswith("extra."):
+                    import extras_tw
+                    return self.write({"ok":True,**extras_tw.execute(app,req)})
                 app.execute(req)
                 self.write({"ok":True})
             except Problem as e:self.write({"ok":False,"error":str(e)},400)

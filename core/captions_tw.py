@@ -10,9 +10,13 @@ LIMIT = 4 * 1024 * 1024
 EXTENSIONS = {".srt", ".vtt", ".webvtt"}
 
 
+def nonlocal_path(path):
+    drive=os.name=="nt" and re.fullmatch(r"[a-zA-Z]:[\\/][^:]*",str(path))
+    return not drive and re.match(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|\\\\)", str(path))
+
+
 def _read(source):
-    drive=os.name=="nt" and re.fullmatch(r"[a-zA-Z]:[\\/][^:]*",str(source))
-    if not drive and re.match(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|\\\\)", str(source)):
+    if nonlocal_path(source):
         raise MediaError("字幕只接受本機檔案")
     path = Path(source).expanduser()
     ext = path.suffix.lower()
@@ -92,7 +96,7 @@ def _parse(text,vtt):
 def process(source, out):
     """Import local captions. Duration is the last cue end, not a video probe."""
     dest = Path(out).expanduser()
-    if dest.is_symlink() or re.match(r"^(?:[a-zA-Z]+:|//)",str(out)) or ".." in dest.parts:
+    if dest.is_symlink() or nonlocal_path(out) or ".." in dest.parts:
         raise MediaError("字幕輸出位置必須是本機資料夾")
     if (dest/"subtitles.srt").resolve() == Path(source).expanduser().resolve():
         raise MediaError("字幕輸入與輸出路徑相同")
