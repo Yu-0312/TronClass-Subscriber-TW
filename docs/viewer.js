@@ -12,9 +12,26 @@
   let cloud = false, picked = null, job = null, cards = [], chosen = null;
   let priorPrint = [], filterTimer, idle;
 
+  const narrow = window.matchMedia("(max-width: 760px)");
+  let sample = false, readingY = 0;
+  function catalog(open, restore = false) {
+    const toggle = $("catalogToggle");
+    if (open) {
+      if (!document.body.classList.contains("browsing")) readingY = window.scrollY;
+      window.scrollTo(0,0);
+    }
+    document.body.classList.toggle("browsing",open);
+    toggle.setAttribute("aria-expanded",String(open));
+    if (!open && restore) {
+      toggle.focus({preventScroll:true});
+      window.scrollTo(0,readingY);
+    }
+  }
+
   function warn(message = "") {
     $("error").textContent = message;
     $("error").hidden = !message;
+    if (message) $("error").scrollIntoView({block:"nearest"});
   }
 
   function clearSecrets() {
@@ -49,7 +66,7 @@
       return;
     }
     picked = file;
-    $("fileName").textContent = file.name;
+    $("fileName").textContent = "已選取　" + file.name;
   }
 
   function decode(s) {
@@ -241,6 +258,7 @@
       article.append(node("h2","沒有符合的筆記"), node("p","試著換個關鍵字，或選擇所有課程。","empty"));
       return;
     }
+    if (sample) article.append(node("p","試讀範例　·　虛構教材","demoLabel"));
     article.append(node("p",[c.course,c.kind,c.provider].map(clean).filter(Boolean).join("　·　"),"meta"),node("h1",c.title));
     if (c.partial) article.append(node("p","本次逐字稿可能不完整，請核對原始錄影。","warning"));
     const notices = list(c.notices).filter(row => clean(row?.[0]).trim() && clean(row?.[1]).trim());
@@ -306,15 +324,33 @@
       article.append(d);
     }
     if (bar.childElementCount < 2) bar.remove();
-    article.append(jumpButton("回到篇首 ↑",article,"backTop"));
+    const end = node("nav","","pager");
+    end.setAttribute("aria-label","切換筆記");
+    const current = $("lessons").querySelector('[data-index="' + cards.indexOf(c) + '"]');
+    function step(b, label) {
+      if (!b) return;
+      const go = node("button",label);
+      go.setAttribute("aria-label",label + "　" + b.lastChild.textContent);
+      go.onclick = () => choose(cards[b.dataset.index],true);
+      end.append(go);
+    }
+    step(current?.previousElementSibling,"← 上一篇");
+    end.append(jumpButton("回到篇首 ↑",article,"backTop"));
+    step(current?.nextElementSibling,"下一篇 →");
+    article.append(end);
     highlight(article,term);
   }
 
   function choose(card, focus) {
+    if (focus) {
+      clearTimeout(filterTimer);
+      catalog(false);
+    }
     chosen = card;
     show(card);
     for (const b of $("lessons").children) b.setAttribute("aria-current",String(cards[b.dataset.index]===chosen));
     if (focus) {
+      if (!narrow.matches) $("lessons").querySelector('[aria-current=true]')?.scrollIntoView({block:"nearest"});
       $("article").focus({preventScroll:true});
       $("article").scrollIntoView({block:"start"});
     }
@@ -336,7 +372,10 @@
       sidebar.append(b);
     }
     $("count").textContent = sidebar.childElementCount + " 份筆記";
+    $("noResults").hidden = !!first;
+    readingY = 0;
     choose(keep ? chosen : first,false);
+    if (cards.length && !$("reader").hidden) window.scrollTo(0,0);
   }
 
   function activity() {
@@ -344,7 +383,11 @@
     if (cards.length) idle = setTimeout(lock, 15*60*1000);
   }
 
-  function load(data) {
+  function load(data, demo = false) {
+    sample = demo;
+    document.body.classList.add("reading");
+    $("lockLabel").textContent = demo ? "結束" : "鎖定";
+    $("lock").setAttribute("aria-label",demo ? "結束試讀，開啟我的筆記" : "鎖定筆記庫");
     cards = data;
     const courses = [...new Set(cards.map(c => clean(c.course)).filter(Boolean))];
     $("course").replaceChildren(new Option("所有課程",""),...courses.map(name=>new Option(name,name)));
@@ -358,6 +401,13 @@
   }
 
   function lock() {
+    const wasReading = !$("reader").hidden;
+    const wasDemo = sample;
+    sample = false;
+    readingY = 0;
+    catalog(false);
+    document.body.classList.remove("reading","largeText");
+    $("fontSize").setAttribute("aria-pressed","false");
     if (job) job.abort();
     job = null;
     clearTimeout(filterTimer);
@@ -370,11 +420,52 @@
     $("gate").hidden = $("privacy").hidden = false;
     loading(false);
     mode(false);
+    if (wasReading) $(wasDemo ? "demo" : "drop").focus({preventScroll:true});
     window.scrollTo(0,0);
   }
 
-  $("localMode").onclick = () => mode(false);
-  $("gitMode").onclick = () => mode(true);
+  // Two fictional lessons are shipped with the page. A preview never opens user files.
+  function preview() {
+    if (job || !$("reader").hidden) return;
+    clearSecrets();
+    warn();
+    load([
+      {course:"普通心理學", kind:"記憶", title:"為什麼重讀很多遍，考試還是想不起來？",
+       points:[
+        {heading:"熟悉感和回想是兩件事",text:"看著課本覺得每句話都很熟，可能是因為眼前有提示。把書闔上，試著用自己的話說一遍，才能知道哪些地方還想不起來。",emphasis:"用自己的話說一遍",example:"看到選項能認出答案，拿到空白考卷時卻想不起名詞。",refs:[["投影片 p.3","再認有現成的線索。回憶需要自己把訊息提取出來。"]]},
+        {heading:"先試著答，再翻書核對",text:"讀完一小段，先不看筆記回答問題，再針對漏掉的地方複習。這種主動回想的練習稱為提取練習。",emphasis:"提取練習",refs:[["00:42","先寫下你記得的內容，再回去對照講義，補上少掉的那一塊。"]]}
+       ],
+       quiz:[{question:"同學闔上講義，寫下剛學到的三個概念。這是在練習什麼？",text:"提取練習。他在沒有講義提示的情況下，主動從記憶中找出答案。",refs:[["00:42","先寫下你記得的內容，再回去對照講義。"]]}],
+       transcript:[{t:"00:12",text:"看著選項認得答案，和自己把答案寫出來，這兩件事需要的提示不一樣。"},{t:"00:42",text:"先寫下你記得的內容，再回去對照講義，補上少掉的那一塊。"}]},
+      {course:"普通心理學",kind:"學習",title:"半小時的複習，怎麼分配？",
+       points:[{heading:"把練習分散在不同天",text:"把複習時間拆開，每次隔一段時間再回想，通常比一次連續讀完更有利於長期記憶。",emphasis:"隔一段時間再回想",example:"週一、週三、週五各練習十分鐘，最後一天再核對前兩次容易遺漏的地方。",refs:[["投影片 p.6","在練習之間保留間隔，稱為分散練習。"]]}],
+       quiz:[{question:"三次複習都安排在同一個晚上，還能怎麼調整？",text:"保留總時數，把其中兩次移到之後幾天，並在每次開始前先回想上一回的重點。"}]}
+    ],true);
+  }
+  $("demo").onclick = preview;
+  $("catalogToggle").onclick = () => {
+    const open = !document.body.classList.contains("browsing");
+    catalog(open,!open);
+    if (open) $("course").focus({preventScroll:true});
+  };
+  narrow.addEventListener("change",() => catalog(false));
+  $("fontSize").onclick = () => {
+    const large = document.body.classList.toggle("largeText");
+    $("fontSize").setAttribute("aria-pressed",String(large));
+  };
+  document.addEventListener("keydown",e => {
+    if ($("reader").hidden || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && document.body.classList.contains("browsing") && !(e.target === $("query") && $("query").value)) {
+      catalog(false,true);
+    }
+    if (e.key === "/" && !e.target.matches("input,select,textarea")) {
+      e.preventDefault();
+      if (narrow.matches) catalog(true);
+      $("query").focus();
+    }
+  });
+  $("localMode").onclick = () => { if (cloud) mode(false); };
+  $("gitMode").onclick = () => { if (!cloud) mode(true); };
   $("repo").oninput = () => {
     const repo = $("repo").value.trim();
     $("goRepo").hidden = !repoId.test(repo);
@@ -390,7 +481,14 @@
   $("drop").ondrop = e => { $("drop").classList.remove("hover"); pick(e.dataTransfer.files[0]); };
   $("unlock").onclick = openLibrary;
   $("key").onkeydown = e => { if(e.key === "Enter") openLibrary(); };
-  $("course").onchange = filter;
+  $("course").onchange = () => { clearTimeout(filterTimer); filter(); };
+  $("query").onkeydown = e => {
+    if (e.key === "Enter" && !e.isComposing) {
+      clearTimeout(filterTimer);
+      filter();
+      if (chosen) choose(chosen,true);
+    }
+  };
   $("query").oninput = () => { clearTimeout(filterTimer); filterTimer = setTimeout(filter,120); };
   $("lock").onclick = lock;
   $("lessons").onclick = e => {
@@ -406,9 +504,11 @@
   for (const event of ["pointerdown","keydown","scroll"]) window.addEventListener(event,activity,{passive:true});
   window.addEventListener("pagehide",lock);
   window.addEventListener("pageshow", e => { if (e.persisted) lock(); });
+  const demoRequested = window.location.hash === "#demo" && !window.location.search;
   if (window.location.hash || window.location.search) {
     try { history.replaceState(null,"",window.location.pathname); } catch (_) {}
   }
   lock();
   $("app").hidden = false;
+  if (demoRequested) preview();
 })();

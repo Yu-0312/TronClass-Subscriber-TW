@@ -2,17 +2,17 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f6f6ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
 <title>課讀 · 線上筆記庫</title>
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="viewer.css?v=091">
 <link rel="icon" href="data:,">
-<script defer src="viewer.js"></script>
+<script defer src="viewer.js?v=091"></script>
 </head>
-<body>
+<body class="readerPage">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-key" viewBox="0 0 24 24"><path d="M15 12.8a5.7 5.7 0 1 0-3.8-3.9L2 18v4h4v-3h3v-2h2Z"/><circle cx="17" cy="7" r=".6"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v2"/></symbol>
@@ -26,21 +26,23 @@
 <noscript>請在支援 Web Crypto 的瀏覽器啟用 JavaScript，才能在本機解密。</noscript>
 <div id="app" hidden>
 <header>
-  <div class="brand">
+  <a class="brand" href="kedu.html" aria-label="回到課讀首頁">
     <svg viewBox="0 0 42 42" role="img" aria-label="課讀圖示"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg>
     <b>課讀</b><span>線上筆記庫</span>
-  </div>
+  </a>
   <div class="privacy" id="privacy"><svg class="ic"><use href="#i-lock"/></svg>只在本機解密</div>
   <div id="actions" hidden>
-    <button id="print" class="plain"><svg class="ic"><use href="#i-print"/></svg>列印<span> / PDF</span></button>
-    <button id="lock" class="dark"><svg class="ic"><use href="#i-lock"/></svg>鎖定</button>
+    <button id="catalogToggle" aria-controls="catalog" aria-expanded="false" aria-label="目錄與搜尋"><svg class="ic"><use href="#i-search"/></svg>目錄</button>
+    <button id="fontSize" class="plain" aria-pressed="false" aria-label="放大內文">大字</button>
+    <button aria-label="列印或另存 PDF" id="print" class="plain"><svg class="ic"><use href="#i-print"/></svg><span>列印 / PDF</span></button>
+    <button id="lock" class="dark"><svg class="ic"><use href="#i-lock"/></svg><span id="lockLabel">鎖定</span></button>
   </div>
 </header>
 <main id="gate">
   <section class="art">
     <span class="eyebrow">KEDU　／　NOTEBOOK</span>
     <h1>打開筆記，<br>接著複習。</h1>
-    <p>從課堂重點讀到逐字稿，點開來源就能核對老師說過的話。</p>
+    <p>對照投影片和逐字稿，讀完一段就能做題，看看自己記住了多少。</p>
     <svg class="illustration" aria-hidden="true" viewBox="0 0 400 275" fill="none">
       <defs>
         <linearGradient id="left" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffffe9"/><stop offset="1" stop-color="#c2ddbd"/></linearGradient>
@@ -69,13 +71,16 @@
     </svg>
   </section>
   <section class="access" aria-labelledby="openTitle">
-    <h2 id="openTitle">開啟你的筆記庫</h2>
+    <div class="accessTitle">
+      <h2 id="openTitle">線上筆記庫</h2>
+      <button id="demo"><svg class="ic"><use href="#i-book"/></svg>試讀範例</button>
+    </div>
     <div class="modes" aria-label="筆記來源" role="group">
       <button id="localMode" aria-pressed="true"><svg class="ic"><use href="#i-folder"/></svg>本機檔案</button>
       <button id="gitMode" aria-pressed="false"><svg class="ic"><use href="#i-cloud"/></svg>GitHub 讀取</button>
     </div>
     <div id="fromLocal">
-      <button id="drop"><svg class="ic"><use href="#i-folder"/></svg><strong id="fileName">選取 library.kedu</strong><span>也可以將加密檔案拖曳到這裡</span></button>
+      <button id="drop"><svg class="ic"><use href="#i-folder"/></svg><strong id="fileName" aria-live="polite">選取 library.kedu</strong><span>也可以將 .kedu 檔拖曳到這裡</span></button>
       <input id="file" type="file" accept=".kedu,application/octet-stream" hidden>
     </div>
     <div id="fromGit" hidden>
@@ -87,24 +92,28 @@
       <p class="tip">限此私有倉庫的 Contents 唯讀權限。權杖只會送往 GitHub API，請勿輸入校方帳密。</p>
     </div>
     <label for="key">筆記庫金鑰</label>
-    <input type="password" id="key" autocomplete="off" placeholder="貼上課讀提供的解密金鑰" spellcheck="false">
+    <input type="password" id="key" enterkeyhint="go" autocapitalize="off" autocomplete="off" placeholder="貼上課讀提供的解密金鑰" spellcheck="false">
     <div id="error" role="alert" hidden></div>
     <button id="unlock" class="dark"><svg class="ic"><use href="#i-key"/></svg><span id="call">解密並開啟</span><svg class="ic"><use href="#i-exit"/></svg></button>
     <details class="help">
-      <summary>第一次使用，檔案和金鑰在哪裡？</summary>
-      <p>部署後，請等 GitHub Actions 完成同步。在私人倉庫切到 kedu-data 分支，下載 library.kedu，或改用「GitHub 讀取」。</p>
-      <p>請從課讀取得筆記庫金鑰。解密只在目前的瀏覽器分頁進行。離開前請鎖定，並妥善保管金鑰。</p>
+      <summary>在哪裡取得檔案和金鑰？</summary>
+      <p><b>從電腦匯出</b>　在課讀的「進階設定」開啟「GitHub 雲端」，按「匯出本機筆記庫」，再按「顯示本機金鑰」。這一步免用 GitHub 帳號。</p>
+      <p><b>用手機閱讀</b>　將 library.kedu 傳到自己的手機，以另一個安全方式取得金鑰。選取檔案，貼上對應金鑰，即可開啟。</p>
+      <p><b>已用雲端同步</b>　從私人倉庫的 kedu-data 分支下載 library.kedu，或選「GitHub 讀取」。這兩種方式請使用雲端金鑰。</p>
+      <p>金鑰只在此分頁解密。離開前請鎖定，閒置 15 分鐘也會自動鎖定。</p>
+      <a href="kedu.html#start">取得課讀電腦版與使用說明</a>
     </details>
   </section>
 </main>
 <main id="reader" hidden>
-  <aside>
-    <div class="sectionHead"><h2>我的課程</h2><span id="count"></span></div>
+  <aside id="catalog" aria-label="目錄與搜尋">
+    <div class="sectionHead"><h2>我的課程</h2><span id="count" aria-live="polite"></span></div>
     <label class="sr" for="course">選擇課程</label><select id="course"></select>
-    <div class="search"><svg class="ic"><use href="#i-search"/></svg><label for="query" class="sr">搜尋</label><input type="search" id="query" placeholder="搜尋重點、題目或逐字稿" autocomplete="off"></div>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg><label for="query" class="sr">搜尋</label><input type="search" id="query" enterkeyhint="search" aria-keyshortcuts="/" placeholder="搜尋重點、題目或逐字稿" autocomplete="off"><kbd>/</kbd></div>
+    <p id="noResults" hidden>找不到筆記，請換個關鍵字或課程。</p>
     <nav aria-label="課堂列表" id="lessons"></nav>
   </aside>
-  <article id="article" tabindex="-1"></article>
+  <article id="article" tabindex="-1" aria-label="筆記內容"></article>
 </main>
 <footer><span>課讀　·　TronClass Subscriber TW</span><span>AI 整理與語音辨識可能有誤，請查核原始教材。</span>
   <span><a href="kedu.html" target="_blank" rel="noopener noreferrer">課讀首頁</a>　·　<a href="privacy.html" target="_blank" rel="noopener noreferrer">隱私權政策</a></span>

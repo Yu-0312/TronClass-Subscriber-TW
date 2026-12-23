@@ -2,63 +2,125 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f6f6ef">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-WtHs30zKdBoApNj93ys9jeSxb8Bk2p95bBD6itWUcXA='; img-src 'self' data:; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-1xBVhYCLktX7Ed+8kwdvNv66G+4AnU1GnslkcyQBldY='; img-src 'self' data:; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'">
 <title>課讀 · TronClass Subscriber TW</title>
 <meta name="description" content="課讀為輔大學生整理可用的講義、字幕與影音。下載 Mac 或 Windows 版，在自己的電腦取得逐字稿和附來源的複習筆記。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="viewer.css?v=091">
 <style>
 a{color:var(--jade);text-underline-offset:4px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
-a:focus-visible{outline:3px solid #27a97c;outline-offset:4px;border-radius:2px}
-.brand{text-decoration:none;color:var(--ink)}
-nav{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:600;flex-wrap:wrap}
-header{flex-wrap:wrap}
-header a:not(:hover){text-decoration:none}
+:is(a,summary):focus-visible{outline:3px solid #19815d;outline-offset:4px;border-radius:5px}
+#app{padding-inline:max(clamp(16px,4vw,56px),env(safe-area-inset-left)) max(clamp(16px,4vw,56px),env(safe-area-inset-right))}
+header{padding-block:calc(14px + env(safe-area-inset-top)) 14px;gap:6px}
+.brand{color:var(--ink);text-decoration:none}
+nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);font-size:15px;font-weight:600;flex-wrap:wrap}
+nav a,.brand,.get a,.actions a,.hand a{display:inline-flex;align-items:center;min-height:44px}
+nav a:not(:hover){text-decoration:none}
 main{flex:1}
-footer{margin-top:36px}
-footer nav{font-size:13px}
+footer{margin-top:35px;font-size:13px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+footer nav{font-size:14px}
 h1,h2,h3{line-height:1.45}
-h2{font-size:clamp(20px,2.5vw,25px)}
-h3{font-size:17px}
-p,li{line-height:1.85}
-p{margin:.6em 0}
-section{scroll-margin-top:20px}
-@media(max-width:740px){.brand span{display:none}nav{gap:12px;font-size:13px}header{padding:18px 0}}
-@media(max-width:360px){header nav{flex-basis:100%}}
-@media print{header,footer{display:none}#app{display:block;padding:0}}
-.feature{position:relative;isolation:isolate;background:linear-gradient(110deg,#063c32,#0b604d);color:white;overflow:hidden;border-radius:24px;margin:26px 0 30px;padding:clamp(27px,4vw,56px)}
-.feature h1{font-size:clamp(28px,3.85vw,46px);line-height:1.33;letter-spacing:.03em;margin:10px 0 16px}
-.feature p{max-width:55%;color:#e1f3eb}
-.feature small{color:#b4efd3;font-weight:600;letter-spacing:.09em}
-.feature svg{position:absolute;bottom:0;right:-6%;width:59%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+h2{font-size:clamp(22px,2.25vw,27px);letter-spacing:.015em}
+h3{font-size:18px}p{line-height:1.85;text-wrap:pretty}
+section,details{scroll-margin-top:18px}
+.feature{position:relative;isolation:isolate;background:linear-gradient(110deg,#063c32,#0b604d);color:white;overflow:hidden;border-radius:24px;margin:24px 0 34px;padding:clamp(30px,4vw,54px)}
+.feature h1{font-size:clamp(34px,4vw,51px);line-height:1.28;letter-spacing:.03em;margin:12px 0 15px}
+.feature p{max-width:min(29em,56%);color:#e1f3eb;font-size:17px}
+.feature small{color:#b4efd3;font-size:14px;font-weight:600;letter-spacing:.07em}
+.feature>svg{position:absolute;bottom:0;right:-8%;width:61%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 24%)}
 .feature a{color:inherit}
-.get{display:flex;align-items:center;gap:18px;margin-top:22px;font-size:15px;flex-wrap:wrap}
-.get .download{background:#a7f3cc;color:#073e31;font-weight:650;text-decoration:none;padding:11px 17px;border-radius:11px}
+.feature a:focus-visible{outline-color:#fbda89}
+.get,.actions{display:flex;align-items:center;gap:13px;margin-top:24px;font-size:15px;font-weight:600;flex-wrap:wrap}
+.get .download,.actions a{background:#a7f3cc;color:#073e31;font-weight:650;text-decoration:none;padding:12px 18px;border-radius:12px;gap:9px}
 .get .download:hover{background:#d2ffe7}
-.start{margin-top:36px}
-ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-li{border-top:2px solid #98c7ae;padding:17px 10px 0 0}
-li strong{color:var(--jade);font-size:14px;letter-spacing:.08em;margin-right:12px}
-li p{font-size:15px}
-aside{position:static;margin-top:22px;padding:clamp(18px,3vw,36px)}
-aside h2{font-size:21px}
-aside p{margin-bottom:0}
-.fine{color:var(--dim);font-size:14px}
-@media(max-width:840px){.feature p{max-width:68%}ol{grid-template-columns:1fr}.feature svg{right:-9%;opacity:.68}.get{gap:13px}}
-@media(max-width:650px){.feature{margin:18px 0 24px;padding:24px 20px 27vw}.feature p{max-width:none;font-size:15px}.feature svg{right:0;width:100%;opacity:1;mask-image:linear-gradient(180deg,transparent,#000 43%)}.feature .get{font-size:14px}.get .download{padding:10px 12px}.get{margin-top:16px}.start{margin-top:24px}}
-@media print{.feature{background:none;color:var(--ink);padding:0}.feature p{color:var(--ink);max-width:none}.feature svg,.get{display:none}}
+.get .sample{margin-left:6px}
+.get .sample:hover{text-decoration-thickness:2px}
+.download,.hand a,.actions a{transition:transform .16s ease}
+@media(hover:hover){.download:hover,.hand a:hover,.actions a:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.download,.hand a,.actions a{transition:none}}
+.start>p{margin-top:9px;font-size:15px;color:#405e53}
+ol{margin:21px 0 24px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,34px)}
+li{border-top:2px solid #99c8b0;padding-top:17px}
+li h3{display:flex;gap:12px;align-items:center}
+li strong{color:#11604c;font:italic 600 18px/1.5 Georgia,serif;letter-spacing:.04em}
+li p{font-size:15px;margin-top:8px;color:#284a3e}
+.hand{background:#e1f1e6;border-radius:17px;padding:26px 32px;display:flex;gap:16px;align-items:center;justify-content:space-between;margin-top:24px}
+.hand h2{font-size:21px}
+.hand p{max-width:46em;margin-top:7px;font-size:15px}
+.hand a,.actions a{border-radius:11px;background:var(--deep);font-size:15px;text-decoration:none;color:white;padding:11px 17px;white-space:nowrap;font-weight:600}
+.hand a:hover,.actions a:hover{background:var(--jade)}
+#faq{margin-top:36px;display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);gap:18px}
+details{border-top:1px solid #ccdace}
+summary{padding:17px 0;min-height:48px;display:flex;justify-content:space-between;align-items:center;color:var(--deep);font-weight:620;font-size:17px;gap:15px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:21px;line-height:1;color:var(--jade);font-weight:400}
+details[open] summary::after{content:"−"}
+details p{font-size:15px;margin-bottom:14px}
+.fine,.start .fine{font-size:14px;color:#496658;line-height:1.8}
+.fine{margin-top:14px}
+#faq .fine{border-top:1px solid var(--line);padding-top:15px;margin-top:0}
+.phone{display:none}
+@media(max-width:900px){
+ .brand span{display:none}
+ .feature p{max-width:64%}
+ .feature>svg{right:-13%;opacity:.77}
+ .get{gap:10px}
+ .get .download{padding-inline:14px}
+ .hand{padding:22px}
+ #faq{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:760px){
+ header{padding-block:calc(9px + env(safe-area-inset-top)) 9px}
+ .brand{gap:7px}.brand svg{width:36px;height:36px}
+ .brand b{font-size:21px}
+ nav{font-size:14px;gap:16px}
+ .computer,header .helpLink{display:none}
+ .phone{display:block}
+ nav .phone{display:inline-flex}
+ .feature{margin:15px 0 23px;padding:24px clamp(19px,5vw,32px) clamp(103px,33vw,174px);border-radius:20px}
+ .feature h1{font-size:clamp(30px,7.6vw,39px);margin:8px 0 12px;line-height:1.3}
+ .feature p{max-width:30em;font-size:16px;line-height:1.75}
+ .feature small{font-size:13px}
+ .feature>svg{right:0;width:100%;max-height:220px;opacity:1;mask-image:linear-gradient(180deg,transparent,#000 37%)}
+ .get.phone{display:flex;font-size:15px;margin-top:17px;gap:14px}
+ .get .download{padding-inline:16px;gap:7px}
+ main{display:flex;flex-direction:column}
+ .hand{order:1;margin:0;background:none;padding:0;display:block}
+ .hand h2{font-size:21px}
+ .hand a{padding:0;background:none;color:var(--jade);text-decoration:underline}
+ .hand a:hover{background:none;color:var(--deep)}
+ .start{order:2;border-top:1px solid var(--line);margin-top:16px;padding-top:21px}
+ .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+ .actions a{padding:12px 8px;justify-content:center;font-size:14px;white-space:normal;text-align:center;line-height:1.5}
+ ol{grid-template-columns:1fr;gap:0;margin:16px 0 0}
+ li{padding:15px 0;border-top:1px solid var(--line)}
+ li p{margin-top:5px}
+ .start .fine{margin:0}
+ #faq{order:3;margin-top:26px}
+ summary{font-size:16px}
+ .fine a,details a{display:inline-flex;align-items:center;min-height:44px}
+ footer{margin-top:18px;padding-top:16px}footer nav{gap:4px 15px}
+}
+@media(max-width:370px){
+ #app{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+ nav{font-size:13px;gap:11px}
+ .feature{padding:18px 16px 30vw}
+ .feature h1{font-size:27px}.feature p{font-size:15px}
+ .get.phone{gap:10px;font-size:14px}.get .download{padding:11px 12px}
+}
+@media print{header,footer,.phone,.get,.feature>svg,.actions{display:none!important}#app,main{display:block;padding:0}.feature{background:none;color:var(--ink);padding:0}.feature p,.feature small{color:var(--ink);max-width:none}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
   <a class="brand" href="kedu.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><b>課讀</b><span>TronClass Subscriber TW</span></a>
-  <nav aria-label="主要導覽"><a href="index.html">線上筆記庫</a><a href="privacy.html">隱私權政策</a></nav>
+  <nav aria-label="主要導覽"><a class="phone" href="#start">電腦版下載</a><a class="helpLink" href="#start">使用教學</a><a class="helpLink" href="#faq">常見問題</a><a href="index.html">線上筆記庫</a></nav>
 </header>
 <main>
 <section class="feature" aria-labelledby="intro">
@@ -83,36 +145,63 @@ aside p{margin-bottom:0}
 <use href="#wave"/><use href="#wave" y="5"/><use href="#wave" y="10"/><use href="#wave" y="15"/><use href="#wave" y="20"/><use href="#wave" y="25"/><use href="#wave" y="30"/><use href="#wave" y="35"/><use href="#wave" y="40"/><use href="#wave" y="45"/><use href="#wave" y="50"/><use href="#wave" y="55"/><use href="#wave" y="60"/><use href="#wave" y="65"/><use href="#wave" y="70"/><use href="#wave" y="75"/><use href="#wave" y="80"/>
 </g><use href="#spark" x="154" y="56"/><use href="#spark" x="284" y="40"/><use href="#spark" x="345" y="67"/><use href="#spark" x="91" y="76"/>
 </svg>
-  <small>輔大 TronClass　／　桌面版 v0.9</small>
-  <h1 id="intro">從課堂重點，<br>翻回老師的原話。</h1>
-  <p>課讀把講義、字幕和可保存的課堂影音整理成複習筆記。讀到不懂的地方，打開來源就能對照投影片頁碼和逐字稿時間。</p>
-  <div class="get"><a class="download" href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Mac.zip">下載 Mac 版</a><a class="download" href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Windows.zip">下載 Windows 版</a><a href="#start">第一次使用</a></div>
+  <small>輔大 TronClass　／　課讀 v0.9</small>
+  <h1 id="intro">把課堂重點，<br>帶著走。</h1>
+  <p>電腦自動整理講義和課堂影音。用手機讀重點、做自測，還能對照投影片頁碼和逐字稿時間。</p>
+  <div class="get computer">
+    <a class="download" href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Mac.zip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下載 Mac 版</a>
+    <a class="download" href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Windows.zip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下載 Windows 版</a>
+    <a class="sample" href="index.html#demo">先試讀範例 →</a>
+  </div>
+  <div class="get phone">
+    <a class="download" href="index.html#demo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 4 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-2-1-7-1-10 1v14"/></svg>試讀範例筆記</a>
+    <a href="index.html">打開筆記庫 →</a>
+  </div>
 </section>
 <section class="start" id="start" aria-labelledby="first">
-  <h2 id="first">登入、確認時間，開始整理</h2>
-  <p>支援 Apple 晶片 Mac（macOS 14 以上）與 Windows 10／11 x64。請先安裝 Google Chrome，建議預留 12 GiB 可用空間。使用本機功能不需要 GitHub 帳號、Python 或 AI 金鑰。</p>
+  <h2 id="first"><span class="computer">第一次使用課讀</span><span class="phone">在電腦上開始整理</span></h2>
+  <p>支援 Apple 晶片 Mac（macOS 14 以上）與 Windows 10／11 x64。請先安裝 Google Chrome，預留 12 GiB 空間。本機整理免申請 AI 金鑰或 GitHub 帳號。</p>
+  <div class="actions phone"><a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Mac.zip">下載 Mac 版</a><a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.0/Kedu-v0.9-Windows.zip">下載 Windows 版</a></div>
   <ol>
     <li><h3><strong>01</strong>登入輔大</h3>
-      <p>下載對應系統的 ZIP 並完整解壓縮。Mac 開啟「課讀」，Windows 開啟 Kedu.exe。按「登入 TronClass」，在專用 Chrome 視窗完成校方驗證，等待課程清單出現。</p></li>
-    <li><h3><strong>02</strong>確認複習時間</h3>
-      <p>課讀會預選這次清單中的課程，可取消不需要或無權處理的課程。預設每天晚上 8 點開始同步，也可選每週指定日。按「同意並開始整理」，立即整理第一份筆記。</p></li>
-    <li><h3><strong>03</strong>開啟複習筆記</h3>
-      <p>有新教材時，課讀自動準備本機 AI，約需下載 2.53 GB。準備失敗會先摘錄原文。完成後在首頁按「複習筆記」，就能讀重點、核對來源和練習自測題。只有投影片也能整理。</p></li>
+      <p>完整解壓縮 ZIP，打開「課讀」或 Kedu.exe。按「登入 TronClass」，在專用 Chrome 視窗完成校方驗證。</p></li>
+    <li><h3><strong>02</strong>選課與設定時間</h3>
+      <p>預設勾選這次清單上的課程。只保留已授權且想複習的課，確認每天晚上 8 點或改選每週指定日，再按「同意並開始整理」。</p></li>
+    <li><h3><strong>03</strong>打開複習筆記</h3>
+      <p>第一次整理會下載約 2.53 GB 的本機 AI，暫時無法使用時會先摘錄原文。完成後按「複習筆記」就能開始讀。只有投影片也可以。</p></li>
   </ol>
-  <p class="fine">這是預覽版。請到 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0">v0.9 下載頁</a>核對校驗值，也可下載<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0">上一版</a>。若系統出現安全性警告，請先查閱<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW#readme">安裝說明</a>，不要關閉系統保護。</p>
+  <p class="fine">預覽版可在 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0">GitHub 核對校驗值</a>。若遇到安全性警告，請查看<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW#readme">安裝說明</a>，保留系統防護。也可下載 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0">v0.8 舊版</a>。</p>
 </section>
-<aside aria-labelledby="post">
-  <h2 id="post">要把複習摘要寄給自己嗎？</h2>
-  <p>寄信是選用功能。在「進階設定」開啟「Email 推送」。如果有「授權 Google 寄信」，可在 Google 完成授權，再勾選摘要或登入失效提醒並儲存。課讀只會核對電子郵件地址、代表你寄信給自己，不讀取收件匣。</p>
-  <p>v0.9 的 Google 寄信目前限已配置私人桌面用戶端的測試環境。若顯示「Google 授權目前尚未開放」，可直接在本機閱讀，或自行選用需應用程式密碼的 SMTP。測試預設不寄信，另行勾選並確認才會寄一封給本人。</p>
-  <p><a href="privacy.html#google">查看寄信權限與資料用途</a>　<a href="privacy.html#revoke">解除 Google 授權</a></p>
-</aside>
-<section class="start" aria-labelledby="when">
-  <h2 id="when">老師更新教材後，什麼時候會同步？</h2>
-  <p>開啟「自動同步」，選每天或每週指定日和時間。電腦須開機、登入且連網。校方要求驗證時，請在本機重新登入。選用 GitHub Actions 可處理授權的公開來源，或已從電腦送出的單次教材，無法代替你登入學校。</p>
-  <p>只想在雲端工作失敗時收信，可從「設定 GitHub 失敗通知」開啟<a href="https://github.com/settings/notifications">通知偏好</a>。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save，並確認你有關注自己的私人倉庫。此設定會影響帳號下其他專案。GitHub 依觸發人與排程設定寄出執行狀態，不會附上課程筆記。</p>
-  <p>只處理你有權保存和使用的教材。啟用「自動開啟隱藏連結」可能留下活動瀏覽或完成紀錄。無法確認來源的影片會列在「待核對」。AI 和語音辨識可能出錯，考試與繳交日期請核對原始公告。</p>
-  <p class="fine">遇到問題可到 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/issues">GitHub Issues</a> 回報。請勿公開信箱、校方身分、課程內容、授權碼或金鑰。</p>
+<section class="hand" aria-labelledby="carry">
+  <div>
+    <h2 id="carry">如何在手機讀自己的筆記？</h2>
+    <p>在電腦版「進階設定」選「GitHub 雲端」，按「匯出本機筆記庫」，再按「顯示本機金鑰」。將 library.kedu 傳到手機，透過另一個安全方式取得金鑰。這一步免用 GitHub 帳號。</p>
+  </div>
+  <a href="index.html">開啟線上筆記庫 →</a>
+</section>
+<section id="faq" aria-labelledby="help">
+  <h2 id="help">常見問題</h2>
+  <div>
+    <details id="when">
+      <summary>老師更新教材後，什麼時候會同步？</summary>
+      <p>開啟「自動同步」，選每天或每週指定日和時間。電腦須開機、登入且連網。校方要求驗證時，請在電腦重新登入。選用 GitHub Actions 可處理授權的公開來源或已從電腦送出的單次教材，無法代替你登入學校。</p>
+    </details>
+    <details id="post">
+      <summary>如何把複習摘要寄給自己？</summary>
+      <p>在「進階設定」開啟「Email 推送」。若有「授權 Google 寄信」，可完成授權，再勾選摘要或登入失效提醒並儲存。課讀只會核對電子郵件地址、代表你寄信給自己，不讀取收件匣。</p>
+      <p>Google 寄信目前限已配置私人桌面用戶端的測試環境。若顯示「Google 授權目前尚未開放」，可直接在本機閱讀，或自行選用需應用程式密碼的 SMTP。測試預設不寄信，另外勾選並確認才會寄一封給本人。</p>
+      <p><a href="privacy.html#google">查看寄信權限與資料用途</a>　<a href="privacy.html#revoke">解除 Google 授權</a></p>
+    </details>
+    <details>
+      <summary>只想收到 GitHub 同步失敗通知呢？</summary>
+      <p>從「設定 GitHub 失敗通知」開啟<a href="https://github.com/settings/notifications">通知偏好</a>。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save，並確認你有關注自己的私人倉庫。此設定會影響帳號下其他專案。GitHub 依觸發人與排程設定寄出執行狀態，不會附上課程筆記。</p>
+    </details>
+    <details>
+      <summary>哪些影片需要手動核對？</summary>
+      <p>只處理你有權保存和使用的教材。啟用「自動開啟隱藏連結」可能留下活動瀏覽或完成紀錄。無法確認來源的影片會列在「待核對」。AI 和語音辨識可能出錯，考試與繳交日期請核對原始公告。</p>
+    </details>
+    <p class="fine">遇到問題可到 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/issues">GitHub Issues</a> 回報。請勿公開信箱、校方身分、課程內容、授權碼或金鑰。</p>
+  </div>
 </section>
 </main>
 <footer>

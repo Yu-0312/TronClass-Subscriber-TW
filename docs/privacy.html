@@ -6,11 +6,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f6f6ef">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-gGAjrYg6Yckzyq45pPDXOACKitdSNdkKds2yYtjCzxw='; img-src 'self' data:; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-cPdZTB2qCeyBTlIBecGGUbEcjcDCqC1si4lhYykD/Rg='; img-src 'self' data:; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'">
 <title>課讀隱私權政策 · TronClass Subscriber TW</title>
 <meta name="description" content="說明課讀在本機與線上處理的資料、使用 Gmail 寄信的權限及限制，以及如何停止寄信、撤銷授權與刪除資料。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="viewer.css?v=091">
 <style>
 a{color:var(--jade);text-underline-offset:4px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
@@ -28,8 +28,6 @@ h3{font-size:17px}
 p,li{line-height:1.85}
 p{margin:.6em 0}
 section{scroll-margin-top:20px}
-@media(max-width:740px){.brand span{display:none}nav{gap:12px;font-size:13px}header{padding:18px 0}}
-@media(max-width:360px){header nav{flex-basis:100%}}
 @media print{header,footer{display:none}#app{display:block;padding:0}}
 #app{max-width:1020px}
 main{padding-top:clamp(24px,4vw,40px)}
@@ -42,24 +40,111 @@ ul,ol{padding-left:1.4em;margin:10px 0}
 li{margin:8px 0}
 code{font:90% ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
 .note{background:#e8f4e8;padding:14px 18px;border-radius:12px}
-@media(max-width:560px){body{font-size:15px}main>nav{gap:6px 13px}}
+.privacyPage .compactNav,.privacyPage .returnLinks{display:none}
+@media screen{
+  .privacyPage nav a,.privacyPage .returnLinks a{
+    display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.5;
+    min-height:44px;min-width:44px;padding:9px 8px;border-radius:10px;text-decoration:none
+  }
+  .privacyPage .toc nav .deskBack{display:none}
+  body.privacyPage{font-size:1rem;overflow-wrap:anywhere}
+  .privacyPage :is(p,li){text-wrap:pretty}
+  .privacyPage li{white-space:break-spaces}
+  .privacyPage .note strong{display:block;text-wrap:balance;color:var(--deep);margin-bottom:.35em}
+  .privacyPage .tocLabel{display:block;font-size:1.0625rem;scroll-margin-top:14px;margin-bottom:10px}
+  .privacyPage .toc nav{margin:0;gap:4px}
+  .privacyPage :is(h1,h2,h3){text-wrap:balance;color:var(--deep)}
+  .privacyPage section:target h2{color:var(--jade)}
+  .privacyPage a:focus-visible{outline-color:var(--jade);outline-offset:2px}
+  .privacyPage :is(nav,.returnLinks) a:is(:hover,:active){background:var(--mint);color:var(--deep)}
+}
+@media screen and (min-width:821px){
+  .privacyPage #app{max-width:1150px}
+  .privacyPage main{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,24%,236px);
+    grid-template-rows:repeat(9,auto);column-gap:clamp(32px,5vw,66px)}
+  .privacyPage main>:not(.toc){grid-column:1;min-width:0}
+  .privacyPage .toc{grid-area:1 / 2 / -1 / 3;align-self:start;position:sticky;top:24px;
+    max-height:calc(100vh - 48px);overflow:auto;background:var(--white);border:1px solid var(--line);
+    border-radius:18px;padding:18px 14px}
+  .privacyPage .tocLabel{margin-inline:10px;letter-spacing:.03em}
+  .privacyPage .toc nav{display:grid;grid-template-columns:minmax(0,1fr);font-size:1rem}
+  .privacyPage .toc nav a{justify-content:flex-start;padding-inline:10px}
+  .privacyPage .toc nav .deskBack{display:flex;margin-top:7px;border-top:1px solid var(--line);border-radius:0}
+  .privacyPage .deskBack::after{content:"↑"}
+  .privacyPage main:has(#google:target) [href="#google"],
+  .privacyPage main:has(#revoke:target) [href="#revoke"],
+  .privacyPage main:has(#local:target) [href="#local"],
+  .privacyPage main:has(#services:target) [href="#services"],
+  .privacyPage main:has(#delete:target) .toc [href="#delete"]{color:var(--deep);background:var(--mint)}
+  .privacyPage .note{margin-top:16px;padding:18px 20px}
+  .privacyPage section p{margin:1em 0 0}
+  .privacyPage footer nav{gap:4px}
+  .privacyPage footer{font-size:.875rem}
+  .privacyPage code{font-size:1em}
+}
+@media print{.privacyPage .toc{display:none}}
+@media screen and (max-width:820px){
+  body.privacyPage{line-break:strict}
+  .privacyPage #app{padding-inline:clamp(16px,5vw,28px)}
+  .privacyPage :is(header,main,section,footer,nav,a,li){min-width:0}
+  .privacyPage header{gap:6px 10px;padding:12px 0}
+  .privacyPage .brand{gap:8px;min-height:44px}
+  .privacyPage .brand svg{width:36px;height:36px;flex:none}
+  .privacyPage .brand b{font-size:1.25rem;letter-spacing:.025em}
+  .privacyPage .brand span,.privacyPage header nav:not(.compactNav){display:none}
+  .privacyPage .compactNav{display:flex;margin-inline-start:auto;justify-content:flex-end;gap:8px}
+  .privacyPage nav,.privacyPage .returnLinks{font-size:1rem;font-weight:600}
+  .privacyPage .compactNav a:last-child{background:var(--deep);color:var(--white);padding-inline:14px}
+  .privacyPage main{padding-top:24px}
+  .privacyPage main small{display:block;font-size:.75rem;font-weight:600;letter-spacing:.07em}
+  .privacyPage h1{font-size:1.875rem;letter-spacing:.02em;margin:6px 0 12px}
+  .privacyPage h2{font-size:1.3125rem}
+  .privacyPage h3{font-size:1.125rem;margin-top:24px}
+  .privacyPage :is(p,li){line-height:1.8;margin-block:.8em 0}
+  .privacyPage li::marker{color:var(--jade);font-weight:600}
+  .privacyPage code{overflow-wrap:anywhere;font-size:1em}
+  .privacyPage .note{margin-top:18px;padding:14px 16px;background:var(--mint)}
+  .privacyPage .note strong span{display:block}
+  .privacyPage .tocLabel{margin-top:24px}
+  .privacyPage .toc nav{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+    gap:8px;align-items:stretch;margin:0 0 24px
+  }
+  .privacyPage .toc nav a{
+    justify-content:space-between;background:var(--white);border:1px solid var(--line);padding:11px 13px
+  }
+  .privacyPage .toc nav a:first-child{grid-column:1/-1}
+  .privacyPage .toc nav a::after,.privacyPage .returnLinks a:last-child::after{
+    content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+    transform:translateY(-2px) rotate(45deg)
+  }
+  .privacyPage section{margin:0;padding-top:22px;scroll-margin-top:0}
+  .privacyPage .returnLinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:12px 0}
+  .privacyPage .returnLinks a:last-child::after{transform:translateY(2px) rotate(-135deg)}
+  .privacyPage footer{font-size:1rem;margin-top:0;padding:20px 0 max(20px,env(safe-area-inset-bottom));gap:12px}
+  .privacyPage footer nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:4px}
+  .privacyPage footer nav a{justify-content:flex-start}
+}
 @media print{main>nav{display:none}h2,h3{break-after:avoid}}
 </style>
 </head>
-<body>
+<body class="privacyPage">
 <div id="app">
 <header>
   <a class="brand" href="kedu.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><b>課讀</b><span>TronClass Subscriber TW</span></a>
   <nav aria-label="主要導覽"><a href="index.html">線上筆記庫</a><a href="kedu.html">回到課讀首頁</a></nav>
+  <nav class="compactNav" aria-label="主要導覽"><a href="kedu.html">首頁</a><a href="index.html">筆記庫</a></nav>
 </header>
 <main>
 <small>TRONCLASS SUBSCRIBER TW　／　v0.9</small>
 <h1>課讀隱私權政策</h1>
 <p>本政策適用於課讀（TronClass Subscriber TW）桌面版與線上筆記庫。你可以只在自己的電腦整理教材。寄信、線上 AI 和 GitHub 雲端需另外設定。</p>
-<p class="note"><strong>使用 Google 授權時，課讀只寄信給授權的本人。</strong>課讀不會讀取你的 Gmail 收件匣。發行者不會收到你的 Google 信箱地址、授權憑證或寄出的信件。</p>
+<p class="note"><strong><span>使用 Google 授權時，</span>課讀只寄信給授權的本人。</strong>課讀不會讀取你的 Gmail 收件匣。發行者不會收到你的 Google 信箱地址、授權憑證或寄出的信件。</p>
+<div class="toc"><strong class="tocLabel" id="contents">快速前往</strong>
 <nav aria-label="快速前往">
   <a href="#google">Google 資料用途</a><a href="#revoke">解除授權</a><a href="#local">本機資料</a><a href="#services">其他服務</a><a href="#delete">刪除與聯絡</a>
-</nav>
+<a class="deskBack" href="#app">回到頁首</a>
+</nav></div>
 <section id="google">
   <h2>Google 寄信需要哪些資料？</h2>
   <p>Google 授權是桌面版的選用功能。若安裝的版本未提供授權設定，按鈕會顯示暫未開放。下載課讀、登入學校或使用本機模型都不需要連結 Google 帳戶。</p>
@@ -74,6 +159,7 @@ code{font:90% ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
   <p>寄信時，Google 會收到寄件人、收件人、主旨與信件內容。摘要可能包含課名、講義摘錄、課堂重點和複習題。郵件會留在你的 Gmail 帳戶，依 Google 的設定和政策保存。課讀不把透過 Google 授權取得的帳戶資料或權杖交給發行者、GitHub Actions 或 AI 服務。</p>
   <p>課讀使用及傳送從 Google API 取得的資訊，均遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服務使用者資料政策</a>，包括其中的「有限使用」（Limited Use）要求。這些資料僅用於你選擇的帳戶核對及寄信功能，不出售、不用於廣告，也不用來訓練 AI 模型。</p>
 </section>
+<div class="returnLinks"><a href="#contents">回到目錄</a><a href="#app">回到頁首</a></div>
 <section id="revoke">
   <h2>如何停止寄信或解除 Google 授權？</h2>
   <ol>
@@ -83,12 +169,14 @@ code{font:90% ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
   </ol>
   <p>停止寄信或解除授權不會刪除已寄出的郵件、筆記或備份。請到 Gmail 自行管理信件。本機資料的移除方法見<a href="#delete">下方說明</a>。</p>
 </section>
+<div class="returnLinks"><a href="#contents">回到目錄</a><a href="#app">回到頁首</a></div>
 <section id="local">
   <h2>課程與筆記留在哪裡？</h2>
   <p>你在專用 Chrome 視窗完成校方登入，瀏覽器在本機保留登入狀態。課讀會讀取課程清單、所選活動和可用教材，並在電腦保存選課與排程、課程資料、逐字稿、筆記和同步紀錄。課讀不把學校帳密或 Cookie 交給發行者或 GitHub Actions。</p>
   <p>學校及影音來源仍會收到正常的網頁或下載請求。開啟活動可能留下瀏覽與完成紀錄。請僅處理有權取得及保存的教材。本機摘錄、Whisper 轉錄與下載的 Qwen 模型在電腦上執行。新安裝會預選本次清單的課程，可先取消勾選。只有在按下「同意並開始整理」後才會啟用快速設定。有可用教材時，課讀會從 Hugging Face 與 GitHub 下載約 2.53 GB 的本機 AI 檔案，下載時不會把教材交給這兩個網站。</p>
   <p>進階設定有加密保護。一般筆記、逐字稿、教材、郵件預覽和匯出的 PDF 可能是可直接閱讀的檔案，請妥善保管裝置與備份。</p>
 </section>
+<div class="returnLinks"><a href="#contents">回到目錄</a><a href="#app">回到頁首</a></div>
 <section id="services">
   <h2>選用其他服務時，會送出什麼？</h2>
   <ul>
@@ -98,6 +186,7 @@ code{font:90% ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
     <li><strong>線上筆記庫</strong>　GitHub Pages 代管公開網頁，會依其政策處理網站連線紀錄。閱讀器在瀏覽器解密筆記，不上傳閱讀金鑰。選用「GitHub 讀取」時，瀏覽器會將指定的倉庫資訊及存取權杖送往 GitHub API，取得加密檔。用完請鎖定並清除剪貼簿。</li>
   </ul>
 </section>
+<div class="returnLinks"><a href="#contents">回到目錄</a><a href="#app">回到頁首</a></div>
 <section id="delete">
   <h2>保存期限、刪除與聯絡</h2>
   <p>本機筆記及進階設定由你管理，登出學校後仍會保留。要完整移除，請先停止本機排程、解除 Google 授權，並備份需要的筆記和閱讀金鑰。退出程式後，依系統移除課讀的本機資料夾。</p>
@@ -108,6 +197,7 @@ code{font:90% ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
   <p>如果另有雲端排程，請先在課讀「停用雲端」或移除校園倉庫設定密鑰，再從 GitHub 管理工作、私人倉庫、歷史與權杖。本機操作不會刪除第三方持有的紀錄、已匯出的檔案或備份。</p>
   <p>如有疑問，請到<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW">課讀專案</a>查看原始碼，或透過 <a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/issues">GitHub Issues</a> 聯絡維護者。留言是公開的，請勿貼出信箱、學號、校方資訊、課名、教材、密碼、Cookie、金鑰或權杖。</p>
 </section>
+<div class="returnLinks"><a href="#contents">回到目錄</a><a href="#app">回到頁首</a></div>
 </main>
 <footer>
   <span>課讀為獨立開發的學習工具，與輔仁大學及 TronClass 無隸屬關係。</span>
