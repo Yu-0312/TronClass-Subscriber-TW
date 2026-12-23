@@ -48,7 +48,19 @@ class Client:
     def api(self,method,path,body=None,raw=False):
         data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None
         accept="application/vnd.github.raw+json" if raw else "application/vnd.github+json"
-        limit=26*1024**2
+        limit=36*1024**2
+        if not self.token and raw:
+            # gh may translate the raw byte stream according to the terminal locale.
+            # Request JSON/base64 instead. Above 1 MiB use the Git blob endpoint.
+            meta=self.api("GET",path)
+            if not 0<meta["size"]<=24*1024**2:raise Problem("超出雲端筆記讀取限制。")
+            if meta.get("encoding")!="base64":
+                sha=meta["sha"]
+                if not re.fullmatch("[0-9a-f]{40}",sha):raise Problem("無法確認加密檔案。")
+                meta=self.api("GET",path.split("/contents/")[0]+"/git/blobs/"+sha)
+            data=base64.b64decode("".join(meta["content"].split()),validate=True)
+            if len(data)!=meta["size"]:raise Problem("下載不完整，請稍後重試。")
+            return data
         if self.token:
             c=http.client.HTTPSConnection("api.github.com",timeout=60)
             try:
