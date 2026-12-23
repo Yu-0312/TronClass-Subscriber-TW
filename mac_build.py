@@ -97,7 +97,11 @@ def pack(rt):
     call("codesign","--sign","-","--force","--timestamp=none",app)
     call("codesign","--verify","--deep","--strict",app)
     out=directory/"Kedu-v0.6-Mac.zip"
-    call("/usr/bin/ditto","-c","-k","--keepParent","--norsrc","--noextattr","--zlibCompressionLevel","0",app,out)
+    # Write the UTF-8 flag for non-ASCII filenames, preserving the native executable mode.
+    with zipfile.ZipFile(out,"w",zipfile.ZIP_STORED) as archive:
+        for f in [app,*sorted(app.rglob("*"))]:
+            assert not f.is_symlink()
+            archive.write(f,f.relative_to(directory))
     with zipfile.ZipFile(out) as z:
         assert z.testzip() is None
         assert all(i.startswith("課讀.app/") for i in z.namelist())
