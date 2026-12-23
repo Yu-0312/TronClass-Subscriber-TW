@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>課讀 v0.9.0 預覽版使用說明</title>
+<title>課讀 v0.9.1 預覽版使用說明</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:800px;padding:42px 6% 56px;font:17px/1.78 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#1c3931;background:#fafaf5;overflow-wrap:anywhere}
@@ -21,6 +21,14 @@ li::marker{font-weight:700;color:#007656}
 strong{color:#064638}
 nav,footer{font-size:15px}
 nav{margin:18px 0 14px}
+nav a,footer a{display:inline-flex;min-height:44px;align-items:center}
+nav a{padding:8px 14px;border-radius:11px;background:#e0f2e6;font-weight:600;text-decoration:none}
+nav a:hover{background:#cee9d9}
+summary{min-height:44px;padding:10px 0}
+details{padding-block:6px}
+section{scroll-margin-top:16px}
+@media(max-width:510px){main nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{justify-content:center}}
+
 aside{background:#e9f2e8;border-radius:16px;padding:16px 21px}
 aside p:last-child,details p:last-child{margin-bottom:4px}
 details{border-top:1px solid #cadad1;padding:17px 0}
@@ -31,14 +39,14 @@ code{font-size:.92em}
 </style>
 </head>
 <body>
-<header><strong>課讀 · 輔大 TronClass</strong><span>v0.9.0 預覽版</span></header>
+<header><strong>課讀 · 輔大 TronClass</strong><span>v0.9.1 預覽版</span></header>
 <main>
 <h1>從登入到第一份複習筆記</h1>
 <p>準備好 Google Chrome 和輔大帳號就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
 <nav aria-label="說明目錄"><a href="#start">第一次使用</a><a href="#update">舊版升級</a><a href="#sources">教材範圍</a><a href="#settings">進階設定</a></nav>
 <aside>
 <strong>下載與安裝</strong>
-<p>請使用 Apple 晶片 Mac（macOS 14 以上）或 Windows 10／11 x64，建議預留 12 GiB。從<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0">官方發布頁</a>下載對應的 ZIP，核對來源與 SHA-256，再完整解壓縮。</p>
+<p>請使用 Apple 晶片 Mac（macOS 14 以上）或 Windows 10／11 x64，建議預留 12 GiB。從<a href="https://github.com/Yu-0312/TronClass-Subscriber-TW/releases">官方發布頁</a>下載對應的 ZIP，核對來源與 SHA-256，再完整解壓縮。</p>
 <p>Mac 請把「課讀.app」移到「應用程式」。Windows 請保留整個 Kedu 資料夾，雙擊 Kedu.exe。Mac 版尚未經 Apple 公證，Windows 版未簽章。遇到系統警告時，請勿關閉安全保護。</p>
 </aside>
 <h2 id="start">第一次使用</h2>
@@ -75,6 +83,7 @@ code{font-size:.92em}
 </details>
 <details><summary>在瀏覽器開啟加密筆記庫</summary>
 <p>到「進階設定 → GitHub 雲端」按「匯出本機筆記庫」、「下載校園筆記庫」或「下載雲端筆記庫」，再顯示對應的閱讀金鑰。在<a href="https://yu-0312.github.io/TronClass-Subscriber-TW/">線上筆記庫</a>選擇 <code>library.kedu</code>，貼上該金鑰即可搜尋與自測。整批匯出會包含本機所有已整理的筆記。請分開保管檔案及金鑰，閱讀後鎖定。</p>
+<p>想先看閱讀效果，可以<a href="https://yu-0312.github.io/TronClass-Subscriber-TW/index.html#demo">試讀兩篇示範筆記</a>。手機點「目錄」就能搜尋或切換課程。電腦按 <kbd>/</kbd> 可直接搜尋。選「大字」放大內文，按「列印」可另存 PDF。</p>
 </details>
 <details><summary>停止排程或移除課讀</summary>
 <p>先停止本機排程。若有部署，另按「停用雲端」並撤銷 GitHub 權杖。若已連結 Google，在「Email 推送」按「解除 Google 授權」。需要清除本機 AI 金鑰與 SMTP 密碼時，按「移除金鑰與密碼」，最後登出。</p>

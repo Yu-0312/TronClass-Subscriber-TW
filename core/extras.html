@@ -93,11 +93,28 @@
  #kPrefs section{max-height:none}
  #kPrefs #kResult{max-height:none}
 }
+#kPrefs section :is(input:not([type=checkbox]),select){min-height:44px}
+#kPrefs section select{height:46px}
+#kPrefs section{scrollbar-color:#b4c9be transparent;scrollbar-width:thin;scroll-padding-block:12px}
+#kPrefs input[type=checkbox]{width:18px;height:18px}
+#kPrefs :is(.kb button,#kClose):focus-visible{outline:3px solid #087c60;outline-offset:2px}
+@media(min-width:800px){
+ #kPrefs{width:min(800px,94vw)}
+ #kPrefs section{max-height:min(62vh,670px);padding-inline:28px}
+ #kPrefs :is(.head,.bottom){padding-inline:28px}
+ #kPrefs :is(p,.kb button,.bottom label){font-size:14px}
+ #kPrefs .assist{padding:16px 19px}
+ #kPrefs .pair{gap:16px}
+}
+@media(max-height:620px){
+ #kPrefs[open]{display:block;overflow:auto}
+ #kPrefs section{max-height:none}
+}
 </style>
 <dialog id="kPrefs" aria-labelledby="kTitle">
 <div class="head"><div><small>KEDU　/　09</small><h2 id="kTitle">複習與推送</h2></div><button id="kClose" aria-label="關閉">×</button></div>
-<nav role="tablist"><button data-tab="notes" aria-selected="true" role="tab">AI 筆記</button><button data-tab="mail" role="tab">Email 推送</button><button data-tab="checks" role="tab">一鍵測試</button><button data-tab="cloud" role="tab">GitHub 雲端</button></nav>
-<section data-view="notes">
+<nav role="tablist" aria-label="進階設定"><button data-tab="notes" id="tab-notes" aria-controls="view-notes" aria-selected="true" role="tab">AI 筆記</button><button data-tab="mail" id="tab-mail" aria-controls="view-mail" role="tab">Email 推送</button><button data-tab="checks" id="tab-checks" aria-controls="view-checks" role="tab">一鍵測試</button><button data-tab="cloud" id="tab-cloud" aria-controls="view-cloud" role="tab">GitHub 雲端</button></nav>
+<section data-view="notes" id="view-notes" role="tabpanel" aria-labelledby="tab-notes">
 <div id="kModel" class="assist">
 <strong><svg class="i" aria-hidden="true"><use href="#book"/></svg><span id="kModelTitle">在這台電腦整理筆記</span></strong>
 <p id="kModelDetails">正在確認可用模型…</p>
@@ -115,7 +132,7 @@
 <p>第一次會整理已選課程的現有教材。先儲存設定，再按「立即整理已同步教材」即可更新舊版 AI 筆記。若已開啟摘要寄送，更新後的筆記可能會再次寄出。</p>
 <div class="kb"><button data-op="run">立即整理已同步教材</button><button data-op="smart">開啟筆記與列印 PDF</button></div>
 </section>
-<section data-view="mail" hidden>
+<section data-view="mail" id="view-mail" role="tabpanel" aria-labelledby="tab-mail" hidden>
 <div id="kGoogle" class="assist">
 <strong><svg class="i" aria-hidden="true"><use href="#shield"/></svg><span id="kGoogleTitle">用 Google 帳戶寄信</span></strong>
 <p id="kGoogleEmail" hidden></p>
@@ -140,7 +157,7 @@
 <label>收件信箱<input type="email" id="x-receiver" autocomplete="off"></label>
 <div class="kb"><button data-op="preview">建立預覽，不寄信</button><button data-op="previewfile">打開預覽郵件</button></div>
 </section>
-<section data-view="checks" hidden>
+<section data-view="checks" id="view-checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
 <div class="assist">
 <strong><svg class="i" aria-hidden="true"><use href="#check"/></svg>檢查這台電腦的設定</strong>
 <p>使用已儲存的選課與設定檢查課程連線、排程、筆記和寄信功能。測試不會改動課程或排程，也不會呼叫付費雲端 AI。</p>
@@ -151,7 +168,7 @@
 <p id="kCheckSummary" role="status">測試結果會顯示在這裡。</p>
 <ul id="kCheckRows"></ul>
 </section>
-<section data-view="cloud" hidden>
+<section data-view="cloud" id="view-cloud" role="tabpanel" aria-labelledby="tab-cloud" hidden>
 <div class="kb jump" aria-label="前往雲端設定區段"><button data-jump="kCampusHead">單次處理 TronClass</button><button data-jump="kSourcesHead">直連教材排程</button><button data-jump="kToken">GitHub 授權</button></div>
 <div class="readerTitle"><strong>線上筆記庫</strong><button id="kReader" data-op="reader">開啟 GitHub Pages 閱讀器 ↗</button></div>
 <p>匯出所有已整理的本機筆記和可用逐字稿。檔案只會存到這台電腦，再次匯出會更新檔案。到閱讀器選取 library.kedu，貼上對應的筆記庫金鑰即可閱讀。</p>
@@ -332,7 +349,11 @@ function tell(txt,error=false){status.className=error?'bad':loading?'running':''
 function tab(name){
  hideKey();
  dlg.querySelectorAll('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==name;if(!s.hidden)s.scrollTop=0});
- dlg.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
+ dlg.querySelectorAll('[data-tab]').forEach(t=>{
+  const active=t.dataset.tab===name;
+  t.tabIndex=active?0:-1;
+  t.setAttribute('aria-selected',String(active));
+ });
  $('kSaveControls').hidden=name==='checks'&&!dirty;
  dlg.scrollTop=0;
 }
@@ -458,6 +479,16 @@ async function call(op,source){
  }
  finally{loading=false;running='';controls();status.classList.remove('running')}
 }
+// Keep the reading and keyboard order the same, including the optional dialog.
+dlg.addEventListener('keydown',e=>{
+  if(!e.target.matches('#kPrefs [role=tab]')||e.altKey||e.ctrlKey||e.metaKey)return;
+  const tabs=[...document.querySelectorAll('#kPrefs [role=tab]:enabled')],index=tabs.indexOf(e.target);
+  if(index<0)return;
+  const next={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:tabs.length-1}[e.key];
+  if(!Number.isInteger(next))return;
+  e.preventDefault();
+  const tab=tabs[(next+tabs.length)%tabs.length];tab.focus();tab.click();
+});
 dlg.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 dlg.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>tab(b.dataset.quick));
 dlg.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>call(b.dataset.op,b.dataset.source));

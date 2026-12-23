@@ -177,45 +177,62 @@ def _card(cid, aid, row, docs):
         out.append('<p>保留現有資料，先核對活動名稱、來源和檔案版本。</p>')
     if candidates and not direct:
         out.append('<p>開啟課程活動，比對原始連結中的影片 ID。片名相同仍需核對。</p>')
-        vid = candidates[0] if len(candidates)==1 else "〈影片 ID〉"
-        out.append(f'<p>核對後可在本聊天說「活動 {aid} 是候選 {vid}」。</p>')
+        out.append('<p>若連結不一致，請向授課老師確認。請勿將課程的私人連結公開。</p>')
     elif verified and not conflict:
         out.append('<p>已核對來源，仍需取得可保存的字幕或影音。</p>')
         if aid.isdigit():
             out.append(f'<p>若已有授權檔案，可放入 <code>inbox/{cid}/</code>，例如 <code>{aid}.srt</code> 或 <code>{aid}.mp4</code>。</p>')
     elif not conflict:
-        out.append(f'<p>請先查看課程活動。可在本聊天提供活動 {aid} 的原始連結，以便核對來源。</p>')
+        out.append(f'<p>請查閱活動 {aid} 的原始教材。若活動需登入，請在課讀重新登入後再同步。</p>')
     out.append('</div>')
     preview, matched = _preview(row,docs)
-    out.append(preview + '</article>')
+    out.append(preview + '<a class="return" href="#overview">回到清單 ↑</a></article>')
     return "".join(out), matched
 
 _HEAD = """<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>待核對與預習 · TronClass Subscriber TW</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#193730;font:16px/1.68 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
-header{background:#163f38;color:white;padding:34px 0}main,.wrap{width:min(94%,940px);margin:auto}
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#193730;font:16px/1.68 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+header{background:linear-gradient(115deg,#073d33,#0a614c);color:white;padding:30px 0}
+main,.wrap{width:min(calc(100% - 36px),940px);margin:auto}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,37px);letter-spacing:.02em;margin:4px 0 8px}
-header p{color:#d6eee5}header .brand{letter-spacing:.08em;font-size:13px;font-weight:600}
-.stats{margin:20px 0;font-size:17px}article,.message{background:white;border:1px solid #d4e1da;border-radius:17px;padding:clamp(16px,4vw,28px);margin:16px 0}
+header p{color:#d6eee5}header .brand{display:flex;align-items:center;gap:10px;color:#b8efd3;font-size:15px;font-weight:600}
+.stats{margin:20px 0;font-size:17px}article,.message{background:#fffefa;border:1px solid #d4e1da;border-radius:17px;padding:clamp(16px,4vw,28px);margin:16px 0}
 .meta,.module,.quiet{color:#4e6862;font-size:14px}.meta{font-weight:650;font-variant-numeric:tabular-nums}
 h2{font-size:22px;margin:4px 0 0}h3{font-size:16px;margin:12px 0 4px}
 .status{display:inline-block;color:#754012;background:#fff0d8;font-weight:650;border-radius:6px;font-size:14px;padding:4px 10px;margin:10px 0}
 a,summary{color:#006355;font-weight:600;text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #9e570a;outline-offset:3px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.links:empty{display:none}
-.links a{padding:7px 12px;border-radius:8px;border:1px solid #bed8ce;font-size:15px;text-decoration:none}
+.links a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px 14px;border-radius:11px;border:1px solid #bed8ce;font-size:15px;text-decoration:none}
 .links a:hover{background:#ecf7f1}.next{background:#f1f7f5;padding:14px 16px;border-radius:10px}
-code{font-size:14px}summary{cursor:pointer;padding:12px 0 2px}details[open] summary{margin-bottom:6px}
+code{font-size:14px}summary{cursor:pointer;padding:10px 0;min-height:44px}details[open] summary{margin-bottom:6px}
 ul{margin:0;padding-left:20px}li+li{margin-top:8px}li b{color:#405a55;font-size:14px}main{padding-bottom:24px}
+.queue{border-block:1px solid #c8d8cd;margin:0 0 20px}
+.queue summary{font-size:16px;padding:13px 3px}
+.queue nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:7px 14px;padding:4px 4px 16px;max-height:42vh;overflow:auto}
+.queue a,.return{font-size:15px;display:flex;min-height:44px;align-items:center;text-decoration:none}
+.queue a{gap:12px;background:#e3f1e7;border-radius:11px;padding:10px 13px}
+.queue a small{display:block;color:#47665a;font-size:14px;font-weight:450}
+.queue a b{font:italic 600 17px Georgia,serif}
+.queue a:hover{background:#d0ead9}
+.return{width:fit-content;margin:7px 0 -7px auto}
+.return:hover{text-decoration:underline}
+.entry,#overview{scroll-margin-top:16px}
+.entry:target article{border-color:#389174;box-shadow:inset 4px 0 #12805f}
+.next strong{color:#11553e}
+.quiet{margin-top:14px}
+.links a:first-child[href^="https://elearn2.fju.edu.tw/"]{color:white;background:#085642;border-color:#085642}
+.links a:first-child[href^="https://elearn2.fju.edu.tw/"]:hover{background:#087357}
+@media print{header{padding:0}header,header p,header .brand{color:inherit;background:none}.queue,.return{display:none}article{break-inside:avoid}}
 @media(max-width:520px){.links a{width:100%;text-align:center}header{padding:24px 0}h2{font-size:20px}}
 </style></head><body>
-<header><div class="wrap"><p class="brand">TronClass Subscriber TW　／　本機清單</p>
+<header><div class="wrap"><p class="brand"><svg width="28" height="28" viewBox="0 0 42 42" aria-hidden="true"><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg>課讀　／　本機清單</p>
 <h1>待核對與預習</h1>
-<p>核對來源和保存授權是兩件事。預習僅節錄講義，不能代表影片已聽校或完成轉錄。</p>
+<p>請先比對課程連結，再確認是否允許保存。預習內容取自講義，影片仍待核對。</p>
 </div></header><main>"""
 
 
@@ -227,6 +244,7 @@ def build(root):
     absent = not (path.exists() or path.is_symlink())
     pending = {} if absent else _read(path, warnings, "待核對清單")
     matched = 0
+    menu = []
     for key, row in pending.items():
         parts = _KEY.fullmatch(key)
         if not parts or not isinstance(row, dict):
@@ -236,11 +254,18 @@ def build(root):
         if cid not in by_course:
             by_course[cid] = _documents(root, cid, warnings)
         card, preview = _card(cid, aid, row, by_course[cid])
-        cards.append(card)
+        number = len(cards) + 1
+        course = _e(row.get("course")) or "課程 " + cid
+        title = _e(row.get("title")) or "未命名活動"
+        menu.append(f'<a href="#item-{number}"><b>{number:02d}</b><span><small>{course}</small>{title}</span></a>')
+        cards.append(f'<div class="entry" id="item-{number}" tabindex="-1">{card}</div>')
         matched += int(preview)
     warnings = list(dict.fromkeys(warnings))
-    body = [f'<p class="stats"><strong>{len(cards)}</strong> 筆待核對　·　{matched} 筆可先讀講義</p>']
+    body = [f'<p class="stats" id="overview" tabindex="-1"><strong>{len(cards)}</strong> 筆待核對　·　{matched} 筆可先讀講義</p>']
     body.extend('<p class="message">'+_e(w)+'</p>' for w in warnings)
+    if len(menu) > 1:
+        body.append('<details class="queue"><summary>依課程和活動名稱快速前往</summary>'
+                    '<nav aria-label="待核對活動">' + "".join(menu) + '</nav></details>')
     if not cards and not warnings:
         empty = "尚未收到同步清單。同步後可在這裡查看待核對活動。" if absent else "目前沒有待核對的活動。下次同步後，新的待核對項目會列在這裡。"
         body.append('<p class="message">'+empty+'</p>')
