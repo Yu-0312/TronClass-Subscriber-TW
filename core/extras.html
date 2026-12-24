@@ -145,7 +145,7 @@
 <label><input type="checkbox" id="x-email_enabled"> 整理完成後寄出新增或更新的摘要</label>
 <p>自動寄送摘要需同時開啟「每次本機同步後整理」。按「立即整理已同步教材」更新舊版 AI 筆記時，可能會重新寄出更新內容。</p>
 <label><input type="checkbox" id="x-login_alert_enabled"> TronClass 登入失效時寄信提醒我</label>
-<p>可單獨啟用。電腦開機並同步或檢查課程時，若輔大要求重新登入，課讀會寄一次提醒。登入成功後，下次失效才會再寄。</p>
+<p>可單獨啟用。電腦開機並同步或檢查課程時，若校方要求重新登入，課讀會寄一次提醒。登入成功後，下次失效才會再寄。</p>
 <div class="kb"><button data-op="alertpreview" aria-controls="kAlertPreview">預覽登入提醒</button></div>
 <div id="kAlertPreview" hidden class="tip" style="white-space:pre-line;font-size:14px;line-height:1.65;margin-bottom:14px" aria-live="polite"></div>
 <div id="kSmtp">
@@ -187,7 +187,7 @@
 <div class="kb"><button id="kCopyKey">複製金鑰</button><button id="kHideKey">隱藏</button></div>
 </div>
 <div class="readerTitle divider"><strong>連接 GitHub Actions</strong></div>
-<p class="tip">電腦關機時，Actions 仍可讀取已授權的直連教材。輔大 TronClass 目前會要求圖形驗證，雲端遇到校方驗證就會停止讀取受保護課程。請保留本機排程，並在本機完成登入。</p>
+<p class="tip">電腦關機時，Actions 仍可讀取已授權的直連教材。雲端無法沿用本機的校方登入狀態。請保留本機排程，並在本機完成登入。</p>
 <label>GitHub 授權碼（本次操作使用）<input id="kToken" type="password" autocomplete="new-password" placeholder="若本機已登入 GitHub CLI 可留白"></label>
 <p>部署需要 repo 與 workflow 權限，建議短效、使用後撤銷。課讀不儲存此授權碼，請勿輸入學校帳密。</p>
 <div class="kb"><button data-op="token">前往 GitHub 建立授權碼 ↗</button><button data-op="notifications">設定 GitHub 失敗通知 ↗</button></div>
@@ -373,7 +373,7 @@ async function call(op,source){
  else if(!loaded)return tell('請關閉視窗後重新開啟，載入設定後再試。',true);
  hideKey();
  const epoch=keyEpoch;
- const r={action:'extra.'+op};
+ const r={action:'extra.'+op,expected_campus:state?.campus};
  if(dirty&&!['get','token','notifications','install','gmail','unlink','erase','save','smart','previewfile','alertpreview','reader','export','reveal','library','campusremove','campusstatus'].includes(op))return tell('請先儲存進階設定。',true);
  if(op==='install'){
   if(!cfg.model?.supported||cfg.model?.ready)return;

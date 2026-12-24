@@ -315,7 +315,7 @@ def campus_once(app,req,cfg,prefs):
         persist()
     except portal.LoginRequired:
         import login_alert_tw
-        msg="輔大需要本人驗證，請在主畫面重新登入 TronClass。"+login_alert_tw.expire(app)
+        msg="校方需要本人驗證，請在主畫面重新登入 TronClass。"+login_alert_tw.expire(app)
         raise Problem(msg) from None
     except ValueError:
         raise Problem("無法確認指定章節的教材，請核對章節編號與活動權限。") from None

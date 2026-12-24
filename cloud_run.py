@@ -416,9 +416,7 @@ _stage='configuration'
 def campus_job(db,root,original,packet):
     global _stage
     import campus_packet_tw
-    import campus_media_tw
-    import notes_tw
-    import smart_tw
+    import campus_tw
 
     sha=packet['sha']
     branch='heads/kedu-input-'+sha[:12]
@@ -427,9 +425,13 @@ def campus_job(db,root,original,packet):
     _stage='input_verification'
     snap=campus_packet_tw.open_packet(data,packet['key'],root)
     del data
+    # Both markers are authenticated inside their respective encrypted archives.
+    # An unmarked v0.9.1 archive is tied to the legacy campus, never to the new one.
+    site=snap.get('origin',campus_tw.LEGACY)
     cid=snap['course_id']
     check(re.fullmatch('[0-9]{1,12}',cid))
     if original:
+        check(original.get('campus-origin.txt',campus_tw.LEGACY.encode())==site.encode())
         check('cloud.json' not in original and
               {name.split('/')[1] for name in original if name.startswith('data/')}=={cid})
         # Preserve older lessons. A packet cannot supply any prior transcript.
@@ -438,6 +440,17 @@ def campus_job(db,root,original,packet):
     ref=db._call('/git/ref/'+branch)
     check(ref['object']['sha']==sha)
     db._call('/git/refs/'+branch,delete=True)
+    (root/'campus-origin.txt').write_bytes(site.encode())
+    with campus_tw.use(site):
+        return _campus_notes(root,snap,cid)
+
+
+def _campus_notes(root,snap,cid):
+    global _stage
+    import campus_media_tw
+    import notes_tw
+    import smart_tw
+
     _stage='media'
     counts=campus_media_tw.consume(root,allow_public_media=True)
     result={k:int(counts[k]) for k in ('created','cached','failed','activities','visits',

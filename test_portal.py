@@ -1,4 +1,4 @@
-"""Offline FJU UI fixtures. No user profile, credentials, external traffic or media."""
+"""Offline TronClass UI fixtures. No user profile, credentials, external traffic or media."""
 import json
 from pathlib import Path
 import sys
@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
+import campus_tw as campus
 import portal
 import subscriber as s
 
@@ -70,15 +71,17 @@ class PortalFixtures(unittest.TestCase):
         self.page = self.ctx.new_page()
         self.calls, self.cards = [], ""
         self.expired = False
+        self.school = "elearn2.fju.edu.tw"
+        self.course_page = listing()
 
     def serve(self, route):
         u = urlsplit(route.request.url)
         self.calls.append((u.netloc, u.path))
-        if u.netloc == "elearn2.fju.edu.tw":
+        if u.netloc == self.school:
             if self.expired:
                 html = '<form class="login-form">登入</form>'
             elif u.path == "/user/courses":
-                html = listing()
+                html = self.course_page
             elif u.path == CONTENT:
                 html = f'<div id="module-1"><h2>{SECTION}</h2>{self.cards}</div>'
             elif u.path == f"/course/{CID}/learning-activity/full-screen":
@@ -189,6 +192,67 @@ class PortalFixtures(unittest.TestCase):
         self.assertNotIn(("invalid.example", "/intro.pdf"), self.calls)
         receipt = s.load(self.root / "cache" / f"receipt-{CID}-2.srt.json")
         self.assertEqual(receipt["key"], s.source_key(inbox / "2.srt"))
+
+
+    def test_table_layout_uses_only_visible_titles_from_selected_school(self):
+        self.school = "courses.example.edu.tw"
+        self.course_page = f"""
+        <main class="user-courses">
+          <table class="course-list"><tbody id="items"><tr>
+            <td><a class="course-title" href="/course/42">  Course A  </a></td>
+            <td><a href="/course/12/content">Teacher</a></td>
+          </tr></tbody></table>
+          <div class="course-card"><a class="course-name" href="/course/43/content/">Course B</a></div>
+          <div class="course-card" hidden><a class="course-name" href="/course/45">hidden</a></div>
+          <div class="sidebar"><div class="course-card"><a class="course-name" href="/course/99">other</a></div></div>
+          <div class="course-card"><a class="course-name" href="{campus.LEGACY}/course/7/content">other school</a></div>
+          <div class="course-card"><a class="course-name" href="https://user@{self.school}/course/8">credential</a></div>
+          <ul class="pagination">
+            <li class="active"><span id="active">1</span></li>
+            <li><button onclick="advance(this)">Next ›</button></li>
+          </ul>
+        </main>
+        <script>
+          function advance(button) {{
+            button.disabled = true;
+            document.querySelector('#active').textContent = '2';
+            document.querySelector('#items').innerHTML =
+              '<tr><td class="course-name"><a href="/course/44/content">Course C</a></td></tr>';
+          }}
+        </script>"""
+        with campus.use(self.school):
+            self.page.goto(portal.COURSES_URL)
+            self.assertEqual(portal.discover(self.page, timeout=6), [
+                {"id": "42", "name": "Course A"}, {"id": "43", "name": "Course B"},
+                {"id": "44", "name": "Course C"}])
+        with self.assertRaises(RuntimeError):
+            portal.discover(self.page, timeout=2)
+        self.assertEqual(self.calls, [(self.school, "/user/courses")])
+
+    def test_foreign_pager_is_rejected_before_navigation(self):
+        self.school = "courses.example.edu.tw"
+        self.course_page = listing().replace('id="p2"', f'id="p2" href="{campus.LEGACY}/user/courses"')
+        with campus.use(self.school):
+            self.page.goto(portal.COURSES_URL)
+            with self.assertRaisesRegex(RuntimeError, "分頁"):
+                portal.discover(self.page, timeout=3)
+        self.assertEqual(self.calls, [(self.school, "/user/courses")])
+
+    def test_selected_school_cannot_download_legacy_attachments(self):
+        self.school = "courses.example.edu.tw"
+        def attachment(aid, url):
+            control = f'<div class="attachment-operations"><a href="{url}">Download file</a></div>'
+            return card(aid, "Lecture PDF", "參考檔案", extra=control)
+        self.cards = attachment("1", "/intro.pdf")
+        self.cards += attachment("2", campus.LEGACY + "/intro.pdf")
+        self.cards += attachment("3", "https://mediaelearn2.fju.edu.tw/intro.pdf")
+        self.cards += attachment("4", f"https://{self.school}.elsewhere.example/intro.pdf")
+        with campus.use(self.school):
+            self.scan()
+            receipt = s.load(self.root / "cache" / f"receipt-{CID}-1.pdf.json")
+            self.assertEqual(receipt["url"], f"{campus.origin()}/course/{CID}/learning-activity#/1")
+        self.assertEqual(self.calls, [(self.school, CONTENT), (self.school, "/intro.pdf")])
+        self.assertEqual([p.name for p in (self.root / "inbox" / CID).iterdir()], ["1.pdf"])
 
 
 if __name__ == "__main__":

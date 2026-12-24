@@ -1,5 +1,6 @@
 """課讀. Local-only state, dedicated Chrome profile and per-user macOS scheduler."""
-import contextlib, datetime, json, os, plistlib, re, shutil, subprocess, sys
+import campus_tw as campus
+import contextlib, datetime, hashlib, json, os, plistlib, re, shutil, subprocess, sys
 import tempfile, threading, time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -164,19 +165,21 @@ def courses_page(page,interactive,cancel,progress=None):
         return [p for p in (opened if isinstance(opened,list) else [page]) if not p.is_closed()]
     def school_path(tab):
         u=urlsplit(tab.url)
-        if u.scheme=="https" and u.netloc=="elearn2.fju.edu.tw":
+        if campus.matches(tab.url):
             return u.path.rstrip("/") or "/"
         return None
     def notify(text):
         if progress:progress(text)
     try:
-        response=page.goto(portal.COURSES_URL,wait_until="domcontentloaded",timeout=45000)
+        response=page.goto(campus.courses_url(),wait_until="domcontentloaded",timeout=45000)
         if not interactive and response and isinstance(response.status, int) and response.status>=400:
             if response.status==401 and school_path(page)=="/user/courses":
-                raise portal.LoginRequired("輔大需要重新驗證。")
+                raise portal.LoginRequired("校方需要重新驗證。")
             raise RuntimeError("課程清單暫時無法使用。")
-    except Error:
+    except Error as exc:
         if not interactive:raise
+        if "net::ERR_" in str(exc) and "ERR_ABORTED" not in str(exc):
+            raise Problem("開啟失敗，請確認學校的 TronClass 網址、網路和安全憑證。") from None
     if not interactive:return portal.discover(page,timeout=50)
     deadline=time.monotonic()+600
     next_try=0
@@ -216,7 +219,7 @@ def courses_page(page,interactive,cancel,progress=None):
                 attempts+=1
                 notify("校方已跳轉，正在開啟「我的課程」…")
                 last_hint="landing"
-                tab.goto(portal.COURSES_URL,wait_until="domcontentloaded",timeout=35000)
+                tab.goto(campus.courses_url(),wait_until="domcontentloaded",timeout=35000)
                 break
             else:
                 if last_hint!="waiting":
@@ -229,26 +232,82 @@ def courses_page(page,interactive,cancel,progress=None):
 
 class Service:
     def __init__(self,root=HOME,schedule=None,connect=browser):
-        self.root=Path(root)
-        self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
-        if self.root.is_symlink():raise Problem("資料夾路徑異常。")
-        self.config=self.root/"preferences.json"
-        self.status=self.root/"sync.json"
-        self.scheduler=schedule or (windows_tw.WinSchedule(self.root) if os.name=="nt" else Schedule(self.root))
+        # The OS task and the worker lock keep one stable path across upgrades.
+        self.base=Path(root)
+        self.base.mkdir(parents=True,exist_ok=True,mode=0o700)
+        if self.base.is_symlink():raise Problem("資料夾路徑異常。")
+        self.picker=self.base/"school.json"
+        self._view=threading.RLock()
+        self.campus=self._saved_campus()
+        self.root=self._directory(self.campus)
+        self.scheduler=schedule or (windows_tw.WinSchedule(self.base) if os.name=="nt" else Schedule(self.base))
         self.connect=connect
         self.cancel=threading.Event()
-        self.mutex=threading.Lock()
+        self.mutex=threading.RLock()
         self.worker=None
+
+    @property
+    def config(self):
+        return self.root/"preferences.json"
+
+    @property
+    def status(self):
+        return self.root/"sync.json"
+
+    def _saved_campus(self):
+        saved=read(self.picker)
+        if not saved and not self.picker.exists():
+            # Old versions placed all files at the root. Do not move any of them.
+            return campus.LEGACY if any((self.base/p).exists() for p in
+                ("preferences.json","profile","data","index.html")) else ""
+        try:
+            if campus.normalize(saved["origin"])==saved["origin"]:
+                return saved["origin"]
+        except (ValueError,TypeError,KeyError):
+            pass
+        raise Problem("學校網址設定異常，已停止讀取課程。")
+
+    def _directory(self,site):
+        if not site or site==campus.LEGACY:
+            return self.base
+        parent=self.base/"schools"
+        target=parent/hashlib.sha256(site.encode("ascii")).hexdigest()
+        for folder in (parent,target):
+            if folder.is_symlink():raise Problem("學校資料夾路徑異常。")
+            folder.mkdir(mode=0o700,exist_ok=True)
+        return target
+
+    def check_campus(self,payload):
+        if "expected_campus" in payload and payload["expected_campus"]!=self.campus:
+            raise Problem("學校已變更，請重新整理畫面後再操作。")
+        if (self.campus or self.picker.exists()) and self._saved_campus()!=self.campus:
+            raise Problem("另一個視窗已切換學校，請重新開啟課讀。")
+
+    def _select(self,value):
+        try:site=campus.normalize(value)
+        except ValueError as exc:raise Problem(str(exc)) from None
+        with self._view:
+            if site==self.campus:return
+            if self.prefs()["enabled"]:
+                raise Problem("請先暫停原學校的自動同步，再切換學校。")
+            root=self._directory(site)
+            if read(root/"preferences.json").get("enabled"):
+                raise Problem("目標學校仍有排程，請先確認排程設定。")
+            store(self.picker,{"origin":site})
+            self.root,self.campus=root,site
 
     def prefs(self):return {**DEFAULT,**read(self.config)}
     @contextlib.contextmanager
     def claim(self):
-        if (self.root/"worker.lock").is_symlink():raise Problem("工作鎖路徑異常。")
-        handle=os.fdopen(os.open(self.root/"worker.lock",os.O_RDWR|getattr(os,"O_NOFOLLOW",0)|os.O_CREAT,0o600),"r+")
+        if (self.base/"worker.lock").is_symlink():raise Problem("工作鎖路徑異常。")
+        handle=os.fdopen(os.open(self.base/"worker.lock",os.O_RDWR|getattr(os,"O_NOFOLLOW",0)|os.O_CREAT,0o600),"r+")
         with handle:
             try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise Problem("正在處理另一項工作，請稍後再試。")
-            yield
+            self.check_campus({})
+            # Each worker, including advanced settings, gets its own task-local origin.
+            with campus.use(self.campus or campus.LEGACY):
+                yield
     def busy(self):
         try:
             with self.claim():return False
@@ -265,6 +324,10 @@ class Service:
                     and not private.exists() and not private.is_symlink())
 
     def state(self):
+        with self._view:
+            return self._state()
+
+    def _state(self):
         cfg=self.prefs()
         data=dict(phase="idle",message="",error="",last_run="",created=0,cached=0,pending=0,failed=0)
         data.update(read(self.status))
@@ -273,11 +336,11 @@ class Service:
             data.update(phase="idle",message="",error="上一次工作已中斷，請重試。")
         data["guide_dismissed"]=(self.root/"guide-complete").is_file()
         data["can_start"]=self.can_start(cfg)
-        data["upgrade_schedule"]=bool(cfg["enabled"] and cfg.get("schedule_version")!="0.9")
+        data["upgrade_schedule"]=bool(cfg["enabled"] and cfg.get("schedule_version")!="0.9.2")
         data["has_smart"]=(self.root/"smart.html").is_file() and not (self.root/"smart.html").is_symlink()
         data["has_notes"]=(self.root/OUTPUTS["notes"]).is_file()
         data["has_review"]=(self.root/OUTPUTS["review"]).is_file()
-        return {**cfg,**data}
+        return {**cfg,**data,"campus":self.campus}
     def settings(self,cfg,payload):
         ids=payload.get("selected")
         hour=payload.get("time")
@@ -299,7 +362,7 @@ class Service:
         if payload.get("frequency")=="weekly" and "weekdays" not in payload:
             raise Problem("每週同步需要選擇星期。")
         frequency,weekdays=cadence({**cfg,**payload})
-        return {**cfg,"frequency":frequency,"weekdays":weekdays,"schedule_version":"0.9",
+        return {**cfg,"frequency":frequency,"weekdays":weekdays,"schedule_version":"0.9.2",
                 "selected":list(dict.fromkeys(ids)),"time":hour,
                 "enabled":payload["enabled"],"visits":payload["visits"]}
     def commit(self,cfg,old):
@@ -309,6 +372,11 @@ class Service:
             self.scheduler.apply(old)
             raise
     def execute(self,payload):
+        with self.mutex:
+            self.check_campus(payload)
+            return self._execute(payload)
+
+    def _execute(self,payload):
         action=payload.get("action")
         if action in OUTPUTS:
             dest=self.root/OUTPUTS[action]
@@ -321,40 +389,41 @@ class Service:
                 self.cancel.set()
             else:raise Problem("目前沒有可取消的登入。")
             return
-        with self.mutex:
-            if action in ("save","logout","pause"):
-                with self.claim():
-                    old=self.prefs()
-                    if action=="pause":
-                        cfg={**old,"enabled":False}
-                        msg="已停止自動同步，保留選課設定。"
-                    elif action=="save":
-                        cfg=self.settings(old,payload)
-                        msg=("已儲存，"+cadence_text(cfg)+" "+cfg["time"]+" 自動更新。" if cfg["enabled"] else "已儲存，背景排程已關閉。")
-                    else:
-                        cfg={**DEFAULT,"time":old["time"]}
-                        msg="已清除課讀的登入資料並關閉排程，筆記仍在這台電腦。"
-                    first=action=="save" and payload.get("quick_start") is True
-                    if first and self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
-                    self.commit(cfg,old)
-                    if action=="logout" and (self.root/"profile").exists():shutil.rmtree(self.root/"profile")
-                    self.update(phase="idle",message=msg,error="")
-                if not first:return
-                # The schedule and consent have been persisted. Use the normal
-                # worker for the first pass. Never start one for an ordinary edit.
-                action="sync"
-            if action not in {"login","sync","refresh"}: raise Problem("無效的操作。")
-            if self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
+        if action in ("save","logout","pause"):
             with self.claim():
-                cfg=self.prefs()
-                if action!="login" and not cfg["logged_in"]:raise Problem("請先登入 TronClass。")
-                if action=="sync" and not cfg["selected"]:raise Problem("請先儲存想同步的課程。")
-                self.cancel.clear()
-                self.update(phase=action,error="",message="正在啟動…")
-            started=threading.Event()
-            self.worker=threading.Thread(target=self.run,args=(action,started),daemon=False)
-            self.worker.start()
-            started.wait(2)
+                old=self.prefs()
+                if action=="pause":
+                    cfg={**old,"enabled":False}
+                    msg="已停止自動同步，保留選課設定。"
+                elif action=="save":
+                    cfg=self.settings(old,payload)
+                    msg=("已儲存，"+cadence_text(cfg)+" "+cfg["time"]+" 自動更新。" if cfg["enabled"] else "已儲存，背景排程已關閉。")
+                else:
+                    cfg={**DEFAULT,"time":old["time"]}
+                    msg="已清除課讀的登入資料並關閉排程，筆記仍在這台電腦。"
+                first=action=="save" and payload.get("quick_start") is True
+                if first and self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
+                self.commit(cfg,old)
+                if action=="logout" and (self.root/"profile").exists():shutil.rmtree(self.root/"profile")
+                self.update(phase="idle",message=msg,error="")
+            if not first:return
+            # The schedule and consent have been persisted. Use the normal
+            # worker for the first pass. Never start one for an ordinary edit.
+            action="sync"
+        if action not in {"login","sync","refresh"}: raise Problem("無效的操作。")
+        if self.worker and self.worker.is_alive():raise Problem("請等目前的工作完成。")
+        with self.claim():
+            if action=="login":
+                self._select(payload.get("campus",self.campus))
+            cfg=self.prefs()
+            if action!="login" and not cfg["logged_in"]:raise Problem("請先登入 TronClass。")
+            if action=="sync" and not cfg["selected"]:raise Problem("請先儲存想同步的課程。")
+            self.cancel.clear()
+            self.update(phase=action,error="",message="正在啟動…")
+        started=threading.Event()
+        self.worker=threading.Thread(target=self.run,args=(action,started),daemon=False)
+        self.worker.start()
+        started.wait(2)
     def run(self,action,started=None):
         import portal
         try:
@@ -370,13 +439,13 @@ class Service:
                         return
                     action="sync"
                 try:
-                    self.update(phase=action,error="",message="請在 Google Chrome 完成輔大登入，回到「我的課程」。" if action=="login" else "正在核對目前的課程…")
+                    self.update(phase=action,error="",message="請在 Google Chrome 完成學校登入，回到「我的課程」。" if action=="login" else "正在核對目前的課程…")
                     self.collect(action,cfg,portal)
                 except Cancelled:self.update(message="已取消登入。",error="")
                 except portal.LoginRequired:
                     import login_alert_tw
                     note=login_alert_tw.expire(self) if action!="login" else ""
-                    self.update(message="",error="請重新登入輔大 TronClass，原有筆記與設定都已保留。"+note)
+                    self.update(message="",error="請重新登入 TronClass，原有筆記與設定都已保留。"+note)
                 except Problem as e:self.update(message="",error=str(e))
                 except Exception as exc:
                     self.update(message="",error="未能完成。請確認 Chrome、網路與校方登入後重試（"+type(exc).__name__+"）。")

@@ -305,6 +305,26 @@ dialog p{margin-top:12px;color:#38544c;line-height:1.75}dialog .actions{justify-
  .hero .results{padding:12px 8px}
 }
 body:has(dialog[open]){overflow:hidden}
+.top .account{min-width:0;flex:0 1 auto}
+#identity{min-width:0;max-width:220px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#switchCampus{color:var(--jade);margin-left:0}
+.schoolField{display:block;font-size:14px;font-weight:620;margin-top:16px}
+.schoolField input{display:block;background:var(--white);border:1px solid #b7cfc1;border-radius:10px;padding:10px 13px;color:var(--ink);font-size:16px;font-weight:450;margin-top:6px;width:100%;min-height:46px}
+.schoolField input::placeholder{color:#61746e}
+.schoolField input:read-only{background:#e0ede7}
+#campusField{width:min(100%,460px);color:#e9fff1}
+#campusField input:focus-visible{outline-color:var(--mint)}
+#campusField:not([hidden])+.actions{margin-top:12px}
+#campusDialog{width:min(460px,92%)}
+#campusDialog p{overflow-wrap:anywhere}
+#campusDialog .primary{color:white;background:var(--jade)}
+#campusDialog .primary:hover:not(:disabled){background:#055a49}
+#campusError{color:#a13e22}
+#campusError:empty{display:none}
+@media(max-width:595px){
+ .top .account{max-width:100%}#campusDialog{padding:20px}
+ #campusDialog .actions button{padding-inline:11px}
+}
 body #kPrefs :is(button,input,select,textarea):focus-visible{outline:3px solid #087c60;outline-offset:2px}
 body #kPrefs nav button:focus-visible{outline-offset:-3px}
 body #kPrefs #kClose{width:44px;height:44px}
@@ -343,7 +363,7 @@ body #kPrefs nav button{min-height:46px}
 </defs></svg>
 <header class="wrap top">
 <div class="identity"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#084a3b"/><path d="M6 15q8 0 14 6v14Q14 29 6 29Z" fill="#f2f6df"/><path d="M36 15q-8 0-14 6v14q6-6 14-6Z" fill="#7be6b4"/><path d="M21 18c-7-5-4-10 2-13 3 7 1 10-2 13" fill="#a5f0c1"/></svg><span class="brand">課讀</span><span class="product">TronClass Subscriber TW</span></div>
-<div class="quick"><button id="guideOpen" class="subtle" aria-controls="intro" hidden>新手引導</button><button id="kOpen" aria-haspopup="dialog" aria-controls="kPrefs"><svg class="i" aria-hidden="true"><use href="#tune"/></svg>進階設定</button></div><div class="account" id="account"><span class="dot"></span><span id="identity">輔仁大學</span><button id="logout" aria-haspopup="dialog" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
+<div class="quick"><button id="guideOpen" class="subtle" aria-controls="intro" hidden>新手引導</button><button id="kOpen" aria-haspopup="dialog" aria-controls="kPrefs"><svg class="i" aria-hidden="true"><use href="#tune"/></svg>進階設定</button></div><div class="account" id="account"><span class="dot"></span><span id="identity">TronClass</span><button id="switchCampus" class="sign" aria-haspopup="dialog" aria-controls="campusDialog" hidden>切換學校</button><button id="logout" aria-haspopup="dialog" class="sign" hidden><svg class="i"><use href="#exit"/></svg>登出</button></div>
 </header>
 <main class="wrap">
 <section class="hero welcome" id="hero">
@@ -372,6 +392,9 @@ body #kPrefs nav button{min-height:46px}
 <div class="eyebrow"><svg class="i" id="phaseIcon"><use id="phaseSymbol" href="#syncIcon"/></svg><span id="phase">本機控制台</span></div>
 <h1 id="headline">正在讀取設定</h1>
 <p id="message" role="status" aria-live="polite"></p>
+<label id="campusField" class="schoolField" hidden>學校的 TronClass 網址
+<input id="campus" aria-describedby="message" type="text" inputmode="url" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="2048" placeholder="https://learn.example.edu.tw" required>
+</label>
 <div class="actions">
 <button class="primary" id="login" hidden>登入 TronClass<svg class="i"><use href="#go"/></svg></button>
 <button class="ghost" id="pause" hidden><svg class="i"><use href="#pauseIcon"/></svg>停止排程</button>
@@ -399,7 +422,7 @@ body #kPrefs nav button{min-height:46px}
 <button id="guideDismiss" class="subtle" aria-label="收起新手引導">收起引導<svg class="i"><use href="#cross"/></svg></button>
 </div>
 <ol class="steps">
-<li><button id="guideCourse" class="step" aria-describedby="guideCourseText"><span>01</span><b>用學校帳號登入</b><small id="guideCourseText">在專用的 Google Chrome 視窗完成輔大驗證。</small></button></li>
+<li><button id="guideCourse" class="step" aria-describedby="guideCourseText"><span>01</span><b>用學校帳號登入</b><small id="guideCourseText">在專用的 Google Chrome 視窗完成校方驗證。</small></button></li>
 <li><div class="step"><span>02</span><b>決定幾點開始整理</b><small>預設晚上 8 點。可選每天或每週指定日更新。按下同意後，立即整理第一份筆記。</small></div></li>
 </ol>
 <p class="hint" id="guideTip"><svg class="i" aria-hidden="true"><use href="#clock"/></svg>電腦開機、登入且連網時，課讀會在指定時間整理教材。你可以直接在這裡看複習筆記。</p>
@@ -439,8 +462,18 @@ body #kPrefs nav button{min-height:46px}
 <div class="foot"><span id="total"></span><div class="tools"><button class="subtle" id="selected">只看已選</button><button id="backSchedule" class="subtle" aria-controls="scheduleSettings">回到設定<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div></div>
 </section>
 </div>
-<footer><span><svg class="i"><use href="#shield"/></svg>筆記預設保存在這台電腦</span><span>課讀　·　TronClass Subscriber TW　v0.9.1</span></footer>
+<footer><span><svg class="i"><use href="#shield"/></svg>筆記預設保存在這台電腦</span><span>課讀　·　TronClass Subscriber TW　v0.9.2</span></footer>
 </main>
+<dialog id="campusDialog" aria-labelledby="campusTitle" aria-describedby="campusDetails">
+<h2 id="campusTitle">切換學校</h2>
+<p id="campusDetails">目前使用 <strong id="currentCampus"></strong>。各校的選課、筆記和進階設定分開保存。切換後未儲存的變更會捨棄。</p>
+<p id="pauseHint">請先停止目前的本機排程。回到這所學校時，可再開啟自動同步。</p>
+<label id="nextCampusField" class="schoolField">另一所學校的 TronClass 網址
+<input id="nextCampus" type="text" inputmode="url" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="2048" placeholder="https://learn.example.edu.tw" required>
+</label>
+<p id="campusError" role="alert"></p>
+<div class="actions"><button id="keepCampus">取消</button><button class="primary" id="pauseCampus">停止原排程</button><button class="primary" id="confirmCampus">切換並登入</button></div>
+</dialog>
 <dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutDetails">
 <h2 id="logoutTitle">登出課讀？</h2>
 <p id="logoutDetails">登出會清除課讀專用瀏覽器資料並停止本機排程。進階設定和雲端排程仍保留，請在「進階設定」中另行管理。<strong>已儲存的筆記會保留。</strong></p>
@@ -477,6 +510,9 @@ function edit(key,value){
   actionError='';render();
 }
 function apply(s){
+  // Reset course drafts and all advanced settings even when two schools share course IDs.
+  if(state&&state.campus!==s.campus){location.reload();return}
+  if(!state||state.logged_in&&!s.logged_in)$('campus').value=s.campus||'';
   const fields=saved(s), initial=s.can_start&&!state?.can_start;
   if(state?.can_start&&!s.can_start)touched.clear();
   if(s.logged_in&&!state?.logged_in)guideOverride=null;
@@ -552,14 +588,14 @@ $('guideDismiss').onclick=async()=>{
   checkingGuide=true;guideOverride=false;render();$('guideOpen').focus({preventScroll:true});
   if(!state?.guide_dismissed&&$('kPrefs')){
     try{
-      const response=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify({action:'extra.dismiss',confirm:true})});
+      const response=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify({action:'extra.dismiss',confirm:true,expected_campus:state?.campus})});
       if(!response.ok||!(await response.json()).ok)throw Error();
     }catch(e){actionError='引導已收起，未能儲存偏好。下次開啟時可能會再次顯示。';render()}
   }
   checkingGuide=false;
 };
 $('guideCourse').onclick=()=>{
-  if(!state?.logged_in){$('login').click();return}
+  if(!state?.logged_in){$('campus').focus();return}
   const field=state.can_start&&draft.enabled?$('time'):touched.size&&draft.selected.size?($('save').disabled?$('weekly'):$('save')):$('search');
   field.scrollIntoView({block:'center'});field.focus({preventScroll:true});
 };
@@ -570,7 +606,18 @@ function render(){
   const error=offline?'暫時無法連上本機控制台，正在重新連線。':actionError||s.error||'';
   const isReady=logged&&hasCourses;
   $('account').classList.toggle('online',logged&&!offline);
-  write('identity','輔仁大學'+(logged?' · 已登入':''));
+  const school=(s.campus||'').replace(/^https:\/\//,'');
+  write('identity',school||(logged?'已登入':'TronClass'));
+  $('identity').title=s.campus||'';
+  hide('switchCampus',!school||(!logged&&!s.enabled));
+  $('switchCampus').disabled=locked;
+  hide('campusField',logged||progress||!loaded);
+  $('campus').readOnly=!!(s.enabled&&school);
+  $('campus').disabled=locked;
+  hide('pauseHint',!s.enabled);hide('pauseCampus',!s.enabled);
+  hide('nextCampusField',s.enabled);hide('confirmCampus',s.enabled);
+  for(const id of ['pauseCampus','confirmCampus','nextCampus'])$(id).disabled=locked;
+  if($('campusDialog').open)write('campusError',actionError);
   const first=logged&&s.can_start===true, renew=logged&&s.upgrade_schedule===true;
   const guideVisible=loaded&&(guideOverride??(!logged&&!s.guide_dismissed&&!s.enabled));
   $('dashboard').classList.toggle('firstSetup',first);
@@ -585,7 +632,7 @@ function render(){
   hide('dashboard',!logged);hide('library',!logged);hide('results',!logged||first);
   $('guideCourse').disabled=locked;
   $('guideCourse').classList.toggle('complete',isReady&&!dirty);
-  write('guideCourseText',!logged?'在專用的 Google Chrome 視窗登入。課程會預先勾選，可取消不需要的課。':
+  write('guideCourseText',!logged?'確認網址後，在專用的 Google Chrome 視窗登入。課程會預先勾選，可取消不需要的課。':
     dirty?'有尚未儲存的變更。請在下方確認課程與時間，再按「儲存設定」。':
     hasCourses?'已訂閱 '+s.selected.length+' 門。'+(s.enabled?frequencyLabel(s)+' '+s.time+' 更新。':'目前為手動更新。'):
     '請勾選一門課程，設定更新時間，按「儲存設定」。');
@@ -601,11 +648,11 @@ function render(){
   hide('notice',!error);write('error',error);hide('retry',!offline);
   $('phaseIcon').classList.toggle('spin',progress||!loaded);
   $('phaseSymbol').setAttribute('href','#'+(progress||!loaded?'syncIcon':logged?'clock':'book'));
-  write('phase',offline?'連線中斷':progress?'進行中':first?'已登入輔大 TronClass':s.enabled?'自動同步已開啟':logged?'手動同步':'輔大 TronClass');
+  write('phase',offline?'連線中斷':progress?'進行中':first?'已登入 TronClass':s.enabled?'自動同步已開啟':logged?'手動同步':'TronClass');
   const title=progress?(phases[phase]||'處理中'):!loaded?'正在讀取設定':!logged?(s.enabled?frequencyLabel(s)+' '+s.time+' 排程已設定':'讓課堂影片和講義變成複習筆記'):first?'你想幾點開始整理？':!hasCourses?'選擇你的第一門課':s.enabled?frequencyLabel(s)+' '+s.time+' 自動同步':'準備好同步課程';
   write('headline',title);
   const message=progress?(s.message|| (phase==='login'?'請在新開啟的 Google Chrome 視窗完成登入，課程會自動載入。':'請稍候，完成後這裡會自動更新。')):
-    !loaded?'':!logged?(s.enabled?'請在 Google Chrome 登入以繼續同步。也可先停止排程，保留目前設定。':'用學校帳號登入，再選時間。課讀會在這台電腦上自動整理。'):
+    !loaded?'':!logged?(s.enabled?'請在 Google Chrome 登入以繼續同步。也可先停止排程，保留目前設定。':'貼上學校「我的課程」網址或輸入網域。請只在校方登入頁輸入帳密。'):
     first?'目前清單已預選，可自行調整。排程執行時電腦須開機、登入且連網。':
     dirty?'先儲存變更，再開始同步。':s.message|| (hasCourses?'已訂閱 '+s.selected.length+' 門課程。':'勾選下方課程，儲存後即可同步。');
   write('message',message);
@@ -651,9 +698,10 @@ async function poll(force=false){
   }catch(e){if(token===generation){offline=true;render()}}
   finally{clearTimeout(timer);if(polling===token)polling=0}
 }
-async function send(action){
+async function send(action,schoolURL){
   if(sending&&action!=='cancel')return;
-  const data={action};
+  const data={action,expected_campus:state?.campus};
+  if(action==='login')data.campus=schoolURL;
   if(action==='save'){
     Object.assign(data,{...draft,selected:[...draft.selected]});
     if(state.can_start)data.quick_start=true;
@@ -678,7 +726,41 @@ $('adjustCourses').onclick=()=>{
 $('logout').addEventListener('click',()=>$('logoutDialog').showModal());
 $('stay').addEventListener('click',()=>$('logoutDialog').close());
 $('leave').addEventListener('click',()=>{$('logoutDialog').close();if(!$('logout').disabled)send('logout')});
-for(const id of ['login','refresh','save','sync','cancel','notes','review','pause'])$(id).addEventListener('click',()=>send(id));
+function schoolInput(id){
+  const field=$(id),value=field.value.trim();
+  field.setCustomValidity(value?'':'請填入學校的 TronClass 網址。');
+  if(!value){field.focus();field.reportValidity()}
+  return value;
+}
+function showCampus(value=''){
+  actionError='';write('campusError','');write('currentCampus',state.campus);
+  $('nextCampus').value=value;
+  $('campusDialog').showModal();
+  if(!state.enabled)$('nextCampus').focus();
+}
+$('login').onclick=()=>{
+  const value=schoolInput('campus');
+  if(!value)return;
+  if(state.campus&&value!==state.campus){showCampus(value);return}
+  send('login',value);
+};
+$('switchCampus').onclick=()=>showCampus();
+$('keepCampus').onclick=()=>$('campusDialog').close();
+$('pauseCampus').onclick=async()=>{
+  await send('pause');
+  if(!state.enabled)$('nextCampus').focus();
+};
+$('confirmCampus').onclick=async()=>{
+  const value=schoolInput('nextCampus');
+  if(!value)return;
+  await send('login',value);
+  if(!actionError)$('campusDialog').close();
+};
+for(const [id,button] of [['campus','login'],['nextCampus','confirmCampus']]){
+  $(id).oninput=()=>$(id).setCustomValidity('');
+  $(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$(button).click()};
+}
+for(const id of ['refresh','save','sync','cancel','notes','review','pause'])$(id).addEventListener('click',()=>send(id));
 function restoreDays(){
   if(!draft.weekdays.length)edit('weekdays',savedDays(state||{}));
 }

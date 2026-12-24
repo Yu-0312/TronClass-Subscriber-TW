@@ -8,7 +8,7 @@ import time
 import smart_tw
 from service import store
 
-SUBJECT = "課讀｜請重新登入輔大 TronClass"
+SUBJECT = "課讀｜請重新登入 TronClass"
 INTRO = "課讀已暫停讀取新教材。你的選課、更新時間和既有筆記都已保留。"
 STEPS = (
     "在設定同步的電腦上開啟「課讀」，按「登入 TronClass」。",
@@ -37,7 +37,7 @@ def compose(sender, receiver):
         '<div style="max-width:520px;margin:auto;background:#fff;border:1px solid #dae6de;'
         'border-radius:16px;padding:24px;color:#163b31;font:16px/1.7 sans-serif">'
         '<strong style="color:#087354">課讀　同步提醒</strong>'
-        '<h1 style="font-size:23px;margin:10px 0">請重新登入輔大 TronClass</h1>'
+        '<h1 style="font-size:23px;margin:10px 0">請重新登入 TronClass</h1>'
         '<p>' + escape(INTRO) + '</p><ol style="padding-left:1.4em">' + steps + '</ol>'
         '<p style="border-top:1px solid #dae6de;padding-top:12px;font-size:13px;color:#526d62">'
         + escape(SAFETY) + '</p></div></body></html>', subtype="html")

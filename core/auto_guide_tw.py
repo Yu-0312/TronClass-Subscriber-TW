@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from collections import Counter
 
+import campus_tw as campus
 import notes_tw as notes
 import study_tw
 
@@ -38,12 +39,11 @@ def _handouts(folder, video):
         url = _clean(source.get("url"))
         if not title or re.search(r"聽校|逐字稿|字幕|口述筆記|補充筆記", title):
             continue
-        activity = re.fullmatch(r"https://elearn2\.fju\.edu\.tw/course/" + video["cid"] +
-                                r"/learning-activity(?:/full-screen)?#/([0-9]{1,12})", url)
-        if url and not activity:
+        activity = campus.activity_match(url)
+        if url and (not activity or activity[1] != video["cid"]):
             continue
         doc = dict(id=len(docs), title=title, module=module, rows=[],
-                   aid=activity[1] if activity else "")
+                   aid=activity[2] if activity else "")
         chapter = notes._lesson_scope(doc)
         if chapter and scope and chapter != scope:
             continue

@@ -78,7 +78,7 @@ def verify(folder):
     exe=folder/"runtime/python.exe"
     subprocess.run([str(folder/"Kedu.exe"),"--check"],cwd=folder,check=True,timeout=120)
     subprocess.run([str(exe),"-X","utf8","-B",str(ROOT/"windows/smoke.py")],cwd=folder,check=True,timeout=420)
-    tests=["test_windows","test_auto_ai","test_quick_start","test_model_install","test_managed_ai","test_gmail","test_checkup",
+    tests=["test_windows","test_campus","test_auto_ai","test_quick_start","test_model_install","test_managed_ai","test_gmail","test_checkup",
            "test_engine.EngineTests.test_isolation_receipts_pdf_and_preservation",
            "test_deck_flow.DeckFlow.test_local_deck_and_html_safety"]
     subprocess.run([str(exe),"-X","utf8","-B","-c",

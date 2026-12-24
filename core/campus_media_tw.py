@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import tempfile
 
+import campus_tw as campus
 import handout_tw
 import media_tw
 import portal
@@ -99,7 +100,7 @@ def capture(page, root, course_id, lesson="", *, allow_visits, course_name=None)
             video = None
         if video:
             row.append(s.video_id(video))
-        if page.url.rstrip("/") != portal.HOST + path:
+        if page.url.rstrip("/") != campus.origin() + path:
             restored = portal._content(page, cid, max(1, len(rows) * .75))
             _check([r[:4] for r in restored] == [r[:4] for r in rows])
     portal._school(page, path)
@@ -125,7 +126,7 @@ def capture(page, root, course_id, lesson="", *, allow_visits, course_name=None)
             receipt.unlink(missing_ok=True)
     state.update(seen=sorted(seen | set(items)), items=items, checked=s.now())
     s.save(journal, state)
-    snap = dict(course_id=cid, course_name=course_name or "課程 " + cid,
+    snap = dict(origin=campus.origin(), course_id=cid, course_name=course_name or "課程 " + cid,
                 lesson=lesson, items=items, started=started, attachments=hashes,
                 activities=len(rows), visits=visit_count)
     s.save(root/"campus.json", snap)
@@ -162,7 +163,7 @@ def _bridge_audio(audio, source, video, row, course_name, dest, started):
 
 def _ingest(root, cid, aid, row, path):
     args = (root, cid, path, aid, row["title"], row["module"],
-            f"{portal.HOST}/course/{cid}/learning-activity#/{aid}")
+            f"{campus.origin()}/course/{cid}/learning-activity#/{aid}")
     if path.suffix != ".pdf":
         return powerpoint_tw.ingest(*args)
     if sys.platform != "linux":
@@ -183,6 +184,7 @@ def consume(root, *, allow_public_media):
     """Consume a verified job from capture(). Raw staged inputs never enter notes."""
     root = Path(root)
     snap = s.load(root/"campus.json")
+    _check(snap.get("origin", campus.LEGACY) == campus.origin())
     _check(yt.fresh_snapshot({"checked": snap["started"]}))
     cid, course = snap["course_id"], snap["course_name"]
     s.catalog_file(root, cid)

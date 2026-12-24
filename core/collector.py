@@ -1,10 +1,11 @@
 """Validate explicit download buttons and save eligible attachments."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin
 import json, os, re, tempfile, time
 from media_tw import EXTENSIONS, youtube_url, MediaError
 
-URL="https://elearn2.fju.edu.tw/"
+import campus_tw as campus
+
 def file_kind(name,kind):
     suffix=Path(name).suffix.lower()
     if suffix in ('.srt','.vtt','.webvtt'):return suffix
@@ -38,12 +39,10 @@ def save_download(d,folder,aid,kind):
 
 def explicit_download(href,label,has_download=False):
     """Only a normal, explicit download action on the school's own attachment."""
-    from urllib.parse import urljoin
     try:
-        dest=urlsplit(urljoin(URL,href))
-        on_site=(href and dest.scheme=="https" and dest.hostname in
-                 {"elearn2.fju.edu.tw","mediaelearn2.fju.edu.tw"}
-                 and not dest.username and not dest.password and dest.port in (None,443))
+        if not isinstance(href, str) or not href or "\\" in href or re.search(r"\s", href):
+            return False
+        on_site=campus.download_allowed(urljoin(campus.origin()+"/", href))
         return bool(on_site and (has_download or re.fullmatch(
             r"下載(?:檔案|附件|字幕|影片)?|Download(?: file| attachment| captions| video)?",label.strip(),re.I)))
     except ValueError:return False

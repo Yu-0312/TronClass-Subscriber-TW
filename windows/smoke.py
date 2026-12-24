@@ -75,10 +75,12 @@ def smoke():
                     page=browser.new_page()
                     page.goto(url)
                     page.locator("#login").first.wait_for(state="visible",timeout=15000)
+                    page.locator("#campus:enabled").wait_for(state="visible",timeout=15000)
+                    assert page.input_value("#campus")==""
                     # Verify the beginner path using the bundled UI. The fake
                     # state never logs in, registers a task or starts a download.
                     courses=[dict(id="101",name="普通心理學"),dict(id="102",name="統計學")]
-                    first={**app.state(),"courses":courses,"logged_in":True,"can_start":True}
+                    first={**app.state(),"campus":"https://learn.example.edu.tw","courses":courses,"logged_in":True,"can_start":True}
                     page.route(url+"state",lambda r:r.fulfill(json=first))
                     page.reload()
                     page.locator("#save:enabled").wait_for(state="visible",timeout=15000)
@@ -102,6 +104,7 @@ def smoke():
                         page.locator("#save").click()
                     assert len(requests)==1
                     req=requests[0]
+                    assert req["expected_campus"]==first["campus"]
                     assert req["action"]=="save" and req["quick_start"] is True
                     assert req["time"]=="19:30" and req["enabled"] is True
                     assert req["selected"]==["101"] and req["visits"] is False

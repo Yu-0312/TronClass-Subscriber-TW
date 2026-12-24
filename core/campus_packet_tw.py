@@ -6,6 +6,7 @@ import json
 import os
 import re
 import zipfile
+import campus_tw as campus
 
 LIMIT=24*1024**2
 MAGIC=b"KEDUCLASS1"
@@ -24,7 +25,11 @@ def _key(value):
 def _names(snap):
     cid=snap["course_id"]
     _check(re.fullmatch(r"[0-9]{1,12}",cid) and re.fullmatch(r"[0-9]{1,4}-[0-9]{1,4}",snap["lesson"]))
-    _check(set(snap)=={"course_id","course_name","lesson","items","attachments","activities","visits","started"})
+    _check(set(snap)-{"origin"}=={"course_id","course_name","lesson","items","attachments","activities","visits","started"})
+    # Older packets came exclusively from the original campus. Do not permit
+    # a path, authentication parameter or alias in the encrypted origin field.
+    site=snap.get("origin",campus.LEGACY)
+    _check(campus.normalize(site)==site)
     names={"campus.json"}
     videos=0
     for aid,item in snap["items"].items():

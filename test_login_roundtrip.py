@@ -35,6 +35,7 @@ class CourseRoundtrip(unittest.TestCase):
                     p=b.new_page(viewport={"width":1000,"height":800})
                     p.set_default_timeout(25000)
                     p.goto(url)
+                    p.locator('#campus').fill(portal.COURSES_URL)
                     p.locator('#login').click()
                     p.locator('#library').wait_for()
                     self.assertEqual(p.locator('#courses input').count(),14)

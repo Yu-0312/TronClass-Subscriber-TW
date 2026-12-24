@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>課讀 v0.9.1 預覽版使用說明</title>
+<title>課讀 v0.9.2 預覽版使用說明</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:800px;padding:42px 6% 56px;font:17px/1.78 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#1c3931;background:#fafaf5;overflow-wrap:anywhere}
@@ -39,10 +39,10 @@ code{font-size:.92em}
 </style>
 </head>
 <body>
-<header><strong>課讀 · 輔大 TronClass</strong><span>v0.9.1 預覽版</span></header>
+<header><strong>課讀 · TronClass</strong><span>v0.9.2 預覽版</span></header>
 <main>
 <h1>從登入到第一份複習筆記</h1>
-<p>準備好 Google Chrome 和輔大帳號就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
+<p>準備好 Google Chrome、學校的 TronClass 網址和帳號就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
 <nav aria-label="說明目錄"><a href="#start">第一次使用</a><a href="#update">舊版升級</a><a href="#sources">教材範圍</a><a href="#settings">進階設定</a></nav>
 <aside>
 <strong>下載與安裝</strong>
@@ -51,7 +51,7 @@ code{font-size:.92em}
 </aside>
 <h2 id="start">第一次使用</h2>
 <ol>
-<li><strong>按「登入 TronClass」。</strong>在專用 Chrome 視窗完成輔大驗證，保留視窗直到課讀載入課程清單。</li>
+<li><strong>填入學校的 TronClass 網址。</strong>從「我的課程」複製網址，按「登入 TronClass」，在專用 Chrome 視窗完成校方驗證。等課讀自動載入課程清單再關閉視窗。請先確認網址屬於學校，勿貼上單一登入或驗證連結。切換學校前先暫停排程，各校筆記與選課分開保存。</li>
 <li><strong>確認要整理的課程。</strong>新安裝會預先勾選這次清單中的所有課程。按「調整課程」，取消勾選不需要或無權處理的課程。想先試用，可以只留一門。</li>
 <li><strong>設定同步時間。</strong>預設每天 20:00 同步。可以改時間，也可以選每週指定日，例如週一和週四。勾選的課程共用同一個排程。</li>
 <li><strong>按「同意並開始整理」。</strong>請先讀完教材處理範圍和約 2.53 GB 的下載說明。按一次就會儲存排程，立即開始第一輪同步並自動準備本機 AI。第一次下載、轉錄及整理需時較久，請保持程式開啟並連網。若準備失敗，課讀會先從原文摘錄重點。</li>
@@ -76,7 +76,7 @@ code{font-size:.92em}
 <p>若只想收到登入提醒，可另勾選「TronClass 登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機執行同步並確認需要登入時才會寄出，重新登入後恢復偵測。課讀不會請你用 Email 回傳密碼或驗證碼。</p>
 </details>
 <details><summary>GitHub Actions 能在關機後處理什麼？</summary>
-<p>輔大需要互動驗證。GitHub 不能沿用本機登入去找新活動。要處理單一章節，先在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端」填入課次，確認有權交給 GitHub 處理後送出。收到成功訊息後才可關機。</p>
+<p>校方可能要求互動驗證。GitHub 不能沿用本機登入去找新活動。要處理單一章節，先在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端」填入課次，確認有權交給 GitHub 處理後送出。收到成功訊息後才可關機。</p>
 <p>單次任務只處理可直接保存的公開影音與同章講義。每個校園倉庫綁定一門課，封包上限 24 MiB。任務使用 Whisper、講義文字辨識和原文摘錄，不寄信。開啟活動可能留下瀏覽或完成紀錄。完成後可移除校園倉庫設定密鑰。</p>
 <p>雲端定時同步只接受授權且不需登入的 HTTPS 教材直連或同來源 RSS、Atom、JSON 清單。於「GitHub 雲端」儲存來源，確認額度後可先以合成字幕試跑，再正式部署。雲端使用私有倉庫，依台灣時間獨立排程。Actions 可能計費，執行時可讀取所需資料和密鑰，請勿公開倉庫或加入不明協作者。</p>
 <p>若只要雲端失敗通知，按「設定 GitHub 失敗通知」。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save 並確認已關注該倉庫。這項帳戶偏好也會影響其他專案。GitHub 只通知工作狀態，沒有課程摘要和本機登入提醒。</p>

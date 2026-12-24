@@ -194,6 +194,7 @@ def _section_pages(title, pages):
 
 
 def _sources(root, allowed, names):
+    import campus_tw as campus
     data = root/"data"
     if not data.is_dir() or data.is_symlink():
         return
@@ -210,7 +211,7 @@ def _sources(root, allowed, names):
                     continue  # No listening notes, private corrections or hand-edited notes.
                 doc = _read(path)
                 link = _text(doc.get("url"))
-                if link and not re.fullmatch(r"https://elearn2\.fju\.edu\.tw/course/"+cid+r"/[^?]*",link):
+                if link and not re.fullmatch(re.escape(campus.origin())+r"/course/"+cid+r"/[^?]*",link):
                     continue
                 title = _text(doc.get("title"))[:200] or path.stem
                 if any(_pages(doc)):

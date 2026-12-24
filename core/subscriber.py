@@ -5,7 +5,7 @@ import media_tw, notes_tw, captions_tw
 
 ROOT = Path(__file__).resolve().parent
 TW = dt.timezone(dt.timedelta(hours=8))
-HOST = "https://elearn2.fju.edu.tw"
+import campus_tw as campus
 YOUTUBE = "https://www.youtube.com/watch?v="
 KINDS = {"線上連結","影音教材","錄播教材","錄播","互動教材","參考檔案","影音","線上影片"}
 def now():
@@ -93,11 +93,12 @@ def inbox(root,cid,course,items,issues,changes=None):
         aid=ident if ident in items else "file-"+hashlib.sha256(f.name.encode()).hexdigest()[:14]
         row=items.get(aid,{"title":f.stem.split("--")[-1],"module":"本機教材","type":"本機檔案"})
         key=source_key(f)
-        display=HOST+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else ""
+        display=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else ""
         direct=resolve(aid,row,course,{})
         if receipt:
             if (receipt.get("key")!=key or receipt.get("title")!=row["title"] or
-                receipt.get("module")!=row["module"] or receipt.get("video")!=(direct[0] if direct else "") or ident!=aid):
+                receipt.get("module")!=row["module"] or receipt.get("video")!=(direct[0] if direct else "") or ident!=aid
+                or receipt.get("url") not in ("",display)):
                 changes.setdefault("conflicts",set()).add((cid,ident))
                 issues.append("教材來源或版本已改變，暫緩處理 "+ident)
                 continue
@@ -160,7 +161,7 @@ def queue(root,settings,refresh=False,changes=None):
                     continue
                 pending[cid+"/"+aid]=dict(course=cfg["name"],title=row["title"],type=row["type"],
                     module=row["module"],source_verified=False,candidates=[],url="",
-                    course_url=HOST+"/course/"+cid+"/learning-activity#/"+aid,
+                    course_url=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid,
                     status="講義版本變更，請核對" if mismatch else "講義讀取失敗" if reason else "待提供可下載的簡報",
                     detail=reason or "請確認教師是否開放附件下載，原有資料會保留。")
                 continue
@@ -208,7 +209,7 @@ def queue(root,settings,refresh=False,changes=None):
             links=[YOUTUBE+vid for vid in ids]
             pending[cid+"/"+aid]=dict(course=cfg["name"],title=row["title"],type=row["type"],module=row["module"],
                 source_verified=bool(direct and ids==[direct[0]] and not previous),detail="",
-                status=label,course_url=HOST+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else "",
+                status=label,course_url=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else "",
                 candidates=links,url=links[0] if len(links)==1 else "")
     changes["pending"]=len(pending)
     # Retrying a permanently unavailable item should not starve new material.

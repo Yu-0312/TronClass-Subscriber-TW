@@ -1,6 +1,7 @@
 """TronClass Subscriber TW · 逐字稿、投影片與講義的離線對照、檢索。
 API: build(project_directory). Uses only standard-library modules. No network calls.
 """
+import campus_tw as campus
 import base64
 from collections import Counter
 from datetime import datetime
@@ -52,7 +53,7 @@ def _url(raw, seconds=None):
             if re.fullmatch("[A-Za-z0-9_-]{11}", vid):
                 return "https://www.youtube.com/watch?v=" + vid + (
                     f"&t={int(seconds)}s" if seconds is not None else "")
-        if host and (host == "fju.edu.tw" or host.endswith(".fju.edu.tw")):
+        if host and campus.matches(u.geturl()):
             if re.fullmatch(r"[a-z0-9.-]+", host) and re.fullmatch(r"/[\w/.-]*", u.path):
                 frag = "#" + u.fragment if re.fullmatch(r"/?[\w/.-]+", u.fragment) else ""
                 return "https://" + host + u.path + frag

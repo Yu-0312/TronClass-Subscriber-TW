@@ -8,10 +8,9 @@ from pathlib import Path
 from notes_tw import _write
 
 OUTPUT = "待核對與預習.html"
-_FJU = "https://elearn2.fju.edu.tw"
+import campus_tw as campus
 _YT = "https://www.youtube.com/watch?v="
 _KEY = re.compile(r"([0-9]{1,12})/([0-9]{1,12}|file-[a-f0-9]{14})")
-_ACTIVITY = re.compile(r"https://elearn2\.fju\.edu\.tw/course/([0-9]{1,12})/learning-activity(?:/full-screen)?#/([0-9]{1,12})")
 _MOVIE = re.compile(r"https://(?:(?:www\.)?youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&][^\s#]*)?")
 _PAGE = re.compile(r"(?:pp?\.\s*)?([0-9]{1,5}(?:\s*[-–—~～、,]\s*[0-9]{1,5})*)", re.I)
 
@@ -91,7 +90,7 @@ def _documents(root, cid, warnings):
         if not title or not ctx or re.search("聽校|逐字稿|字幕", title):
             continue
         url = _text(doc.get("url"))
-        link = _ACTIVITY.fullmatch(url)
+        link = campus.activity_match(url)
         if link and link[1] != cid:
             continue
         if not isinstance(doc.get("pages"), list):
@@ -165,9 +164,9 @@ def _card(cid, aid, row, docs):
     out.append('<div class="links">')
     if aid.isdigit():
         url = _text(row.get("course_url"))
-        link = _ACTIVITY.fullmatch(url)
+        link = campus.activity_match(url)
         if not link or link.groups() != (cid, aid):
-            url = f"{_FJU}/course/{cid}/learning-activity#/{aid}"
+            url = f"{campus.origin()}/course/{cid}/learning-activity#/{aid}"
         out.append(_link(url, "TronClass 活動"))
     for n, vid in enumerate(candidates, 1):
         label = "已核對來源" if direct else f"候選 {n}"
@@ -225,8 +224,8 @@ ul{margin:0;padding-left:20px}li+li{margin-top:8px}li b{color:#405a55;font-size:
 .entry:target article{border-color:#389174;box-shadow:inset 4px 0 #12805f}
 .next strong{color:#11553e}
 .quiet{margin-top:14px}
-.links a:first-child[href^="https://elearn2.fju.edu.tw/"]{color:white;background:#085642;border-color:#085642}
-.links a:first-child[href^="https://elearn2.fju.edu.tw/"]:hover{background:#087357}
+.links a:first-child[href*="/learning-activity"]{color:white;background:#085642;border-color:#085642}
+.links a:first-child[href*="/learning-activity"]:hover{background:#087357}
 @media print{header{padding:0}header,header p,header .brand{color:inherit;background:none}.queue,.return{display:none}article{break-inside:avoid}}
 @media(max-width:520px){.links a{width:100%;text-align:center}header{padding:24px 0}h2{font-size:20px}}
 </style></head><body>

@@ -26,7 +26,7 @@ class QuickStart(unittest.TestCase):
         self.data=dict(action="save",selected=["101"],enabled=True,time="20:00",
                        frequency="daily",weekdays=[1],visits=False,quick_start=True)
         self.assertFalse(self.app.state()["can_start"])
-        self.app.execute({"action":"login"})
+        self.app.execute({"action":"login","campus":portal.HOST})
         self.wait()
         self.assertTrue(self.app.state()["can_start"])
         self.assertFalse(self.app.prefs()["enabled"])

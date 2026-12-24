@@ -8,7 +8,9 @@ PAGE = (ROOT/"core/panel.html").read_text(encoding='utf8')
 courses = [dict(id=str(400000+i), name=n) for i,n in enumerate([
     "普通心理學", "心理與教育統計學", "社會心理學", "認知心理學", "實驗設計與研究方法",
     "英文閱讀與寫作", "哲學概論", "健康與生活", "<img src=x onerror=alert(1)>"])]
-state=dict(logged_in=False, busy=False, phase="idle", message="", error="", courses=[],
+CAMPUS='https://course.example.edu.tw'
+SECOND='https://'+('a'*55)+'.example.edu.tw'
+state=dict(campus=CAMPUS,logged_in=False, busy=False, phase="idle", message="", error="", courses=[],
            selected=[], time="21:00", enabled=True, visits=False, last_run="",created=0,
            cached=0,pending=0,failed=0,has_notes=False,has_review=False)
 calls=[]; errors=[]
@@ -22,14 +24,20 @@ def route(req):
         assert req.request.method=='POST' and req.request.headers['x-panel']=='1'
         data=req.request.post_data_json
         action=data.pop('action')
+        assert data.pop('expected_campus')==state['campus']
         calls.append(action)
         if action=='save':state.update(data)
-        elif action=='login':state.update(busy=True,phase='login')
+        elif action=='login':
+            assert data['campus'] in (CAMPUS,SECOND,SECOND+'/user/courses#/?pageIndex=1')
+            if state["campus"]!=data["campus"].split("/user/")[0]:
+                assert not state['enabled']
+                state.update(campus=data["campus"].split("/user/")[0],logged_in=False,courses=[],selected=[],has_notes=False,has_review=False)
+            state.update(busy=True,phase='login')
         elif action=='sync':state.update(busy=True,phase='sync',message='正在解析新教材')
         elif action=='cancel':state.update(busy=False,phase='idle',message='')
         elif action=='logout':state.update(logged_in=False,enabled=False,selected=[])
         elif action=='pause':
-            assert not data and not state['logged_in'] and state['enabled']
+            assert not data and state['enabled']
             state.update(enabled=False)
         req.fulfill(status=200,json={'ok':True})
     else:
@@ -44,6 +52,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(3500)
     p.goto('http://localhost.test/control/')
     p.wait_for_selector('#login:enabled')
+    assert p.input_value('#campus')==CAMPUS and p.locator('#campus').evaluate('el=>el.readOnly')
     intro=p.locator('#intro').inner_text()
     assert all(t in intro for t in ('專用的 Google Chrome','勾選','每天或每週指定日'))
     assert p.locator('#pause').is_enabled() and p.locator('#logout').is_visible()
@@ -116,6 +125,37 @@ with sync_playwright() as pw:
     p.click('#logout');p.click('#leave');p.wait_for_selector('#logout',state='hidden')
     assert calls.count('logout')==2 and not state['enabled']
     assert set(calls)==set(['login','refresh','save','sync','cancel','notes','review','logout','pause'])
+    # A fresh user must enter an address. The first page reloads with the
+    # canonical origin, and further polls must not reset an unfinished entry.
+    state.update(campus='',courses=[],selected=[],has_notes=False,has_review=False)
+    p.reload();p.wait_for_selector('#login:enabled')
+    before=len(calls)
+    p.click('#login')
+    assert len(calls)==before and p.locator('#campus:invalid').count()
+    url=SECOND+'/user/courses#/?pageIndex=1'
+    p.fill('#campus',url);p.evaluate('poll(true)')
+    assert p.input_value('#campus')==url
+    p.press('#campus','Enter');p.wait_for_selector('#cancel')
+    p.click('#cancel');p.wait_for_selector('#login:enabled')
+    assert p.input_value('#campus')==SECOND
+    state.update(logged_in=True,courses=courses,selected=['400000'],enabled=True,has_notes=True)
+    p.evaluate('poll(true)');p.wait_for_selector('#switchCampus:enabled')
+    p.fill('#search','普通心理學')
+    p.click('#switchCampus');p.wait_for_selector('#campusDialog')
+    assert p.locator('#nextCampus').is_hidden()
+    assert p.locator('#currentCampus').inner_text()==SECOND
+    p.click('#pauseCampus');p.wait_for_selector('#nextCampus:enabled')
+    assert not state['enabled']
+    p.click('#keepCampus')
+    assert state['campus']==SECOND and state['logged_in']
+    for size in [320,390,596,760,930,1010,1280]:
+        p.set_viewport_size({'width':size,'height':850})
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),size
+    p.click('#switchCampus');p.fill('#nextCampus',CAMPUS)
+    p.click('#confirmCampus');p.wait_for_selector('#cancel')
+    p.click('#cancel');p.wait_for_selector('#login:enabled')
+    assert p.input_value('#campus')==CAMPUS
+    assert p.input_value('#search')==''
     assert not errors,errors
     print("PASS",calls)
     browser.close()

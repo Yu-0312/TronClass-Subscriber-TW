@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 
+import campus_tw as campus
 import campus_media_tw as media
 import campus_packet_tw as packet
 import deploy_tw as gh
@@ -64,6 +65,9 @@ def dispatch(client,private,save,data,key):
 
 def sync(app,client,cfg,prefs,lesson,save_callback):
     private=cfg.setdefault("campus",{})
+    if ((private.get("repo") or private.get("course_id"))
+            and private.get("origin",campus.LEGACY)!=campus.origin()):
+        raise Problem("這個校園倉庫屬於其他學校，請切回原本的學校。")
     if private.get("course_id") and prefs.get("selected")!=[private["course_id"]]:
         raise Problem("校園倉庫已綁定原本的課程，請切回該課程後再試。")
     def progress(text):
@@ -74,6 +78,6 @@ def sync(app,client,cfg,prefs,lesson,save_callback):
         except ValueError as e:raise Problem(str(e)) from None
     if app.cancel.is_set():raise Problem("已停止。")
     progress("正在將加密教材送到私有倉庫，請等候確認…")
-    private["course_id"]=snap["course_id"]
+    private.update(course_id=snap["course_id"],origin=snap["origin"])
     dispatch(client,private,save_callback,data,key)
     return f"已交給 GitHub Actions，現在可以關機。影片 1 支，講義 {len(snap['attachments'])} 份。完成後可取回加密筆記庫。"

@@ -180,7 +180,7 @@ class SettingsTests(OfflineCase):
 
 class WorkerTests(OfflineCase):
     def test_login_then_selected_course_only_and_missing_course(self):
-        self.app.execute({"action": "login"})
+        self.app.execute({"action": "login", "campus": portal.HOST})
         self.wait_worker()
         self.assertTrue(self.app.prefs()["logged_in"])
         self.scan.assert_not_called()
@@ -260,7 +260,7 @@ class WorkerTests(OfflineCase):
             self.assertTrue(other.state()["busy"])
             self.assertEqual(other.state()["phase"], "sync")
             other.run("scheduled")
-            for action in (self.payload(), {"action": "login"}, {"action": "logout"}):
+            for action in (self.payload(), {"action": "login", "campus": portal.HOST}, {"action": "logout"}):
                 with self.assertRaises(service.Problem):
                     other.execute(action)
         self.connect.assert_not_called()
@@ -270,10 +270,10 @@ class WorkerTests(OfflineCase):
 
     def test_cancel_login_and_reject_overlapping_worker(self):
         self.page.url = "https://example.invalid/signin"
-        self.app.execute({"action": "login"})
+        self.app.execute({"action": "login", "campus": portal.HOST})
         self.assertTrue(self.app.busy())
         with self.assertRaises(service.Problem):
-            self.app.execute({"action": "login"})
+            self.app.execute({"action": "login", "campus": portal.HOST})
         self.app.execute({"action": "cancel"})
         self.wait_worker()
         self.assertIn("取消", self.app.state()["message"])

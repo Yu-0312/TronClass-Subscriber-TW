@@ -1,4 +1,4 @@
-"""Read the signed-in FJU student UI with synchronous Playwright.
+"""Read the signed-in TronClass student UI with synchronous Playwright.
 
 The caller owns the dedicated profile, login and catalog commit. Only a newly
 listed lecture may be opened, with explicit opt-in and a durable pre-click claim.
@@ -18,22 +18,30 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Error as BrowserError, Page
 
 import activity_link_tw as links
+import campus_tw as campus
 import collector
 import subscriber as s
 
-HOST = "https://elearn2.fju.edu.tw"
-COURSES_URL = HOST + "/user/courses#/?pageIndex=1"
-_PAGER = ".list-pager .pager-button"
+_PAGER = ".list-pager .pager-button, .user-courses .pagination :is(a,button,li.active > span)"
 _SCANNER = Path(__file__).with_name("scan_sources.js")
-_LOGIN = "請在 App 登入輔大 TronClass 後重試。"
+_LOGIN = "請在課讀登入學校的 TronClass 後重試。"
+
+
+def __getattr__(name):
+    """Compatibility for callers using portal.HOST or portal.COURSES_URL."""
+    if name == "HOST":
+        return campus.origin()
+    if name == "COURSES_URL":
+        return campus.courses_url()
+    raise AttributeError(name)
 
 
 class LoginRequired(RuntimeError):
     """The app should return to its interactive sign-in flow."""
 
 
-# FJU card view. Extract anchor text only, never instructor or profile fields.
-_COURSES = r"""() => {
+# Card and table views. Extract course title links only, never the entire row.
+_COURSES = r"""({origin, pager}) => {
   function visible(e) {
     const b = e.getBoundingClientRect();
     if (!b.width || !b.height) return false;
@@ -45,23 +53,27 @@ _COURSES = r"""() => {
     return true;
   }
   const rows = [], numbers = [];
-  for (const a of document.querySelectorAll('.user-courses .courses .course .course-name a[href], .user-courses .course-title .course-name a[href]')) {
-    if (!visible(a)) continue;
+  const titles = [
+    '.user-courses :is(.courses .course,.course-title,.course-card,.course-list tr,.course-list .course-item) :is(.course-name a[href],a.course-name[href])',
+    '.user-courses :is(.course-card,.courses .course,.course-list tr,.course-list .course-item) a.course-title[href]'
+  ];
+  for (const a of document.querySelectorAll(titles.join(','))) {
+    if (!visible(a) || a.closest('.recommend,.recommendations,.related,.description,.sidebar,.comment,.discussion,[contenteditable=true]')) continue;
     let u;
     try { u = new URL(a.href); } catch { continue; }
-    const m=u.pathname.match(/^\/course\/([0-9]{1,12})\/(?:content\/?)?$/);
+    const m=u.pathname.match(/^\/course\/([0-9]{1,12})(?:\/content)?\/?$/);
     const name=a.innerText.trim().replace(/\s+/g, ' ');
-    if (m && u.origin==='https://elearn2.fju.edu.tw' && !u.username && !u.password &&
+    if (m && u.origin===origin && !u.username && !u.password &&
         name && name.length<=480 && !name.includes('{{')) rows.push({id:m[1],name});
   }
   let active=1, next=false;
-  for (const e of document.querySelectorAll('.list-pager .pager-button')) {
+  for (const e of document.querySelectorAll(pager)) {
     if (!visible(e)) continue;
     const t=e.innerText.trim();
-    if (e.classList.contains('active') && /^\d+$/.test(t)) active=Number(t);
-    if (e.matches('.disabled,[disabled],[aria-disabled=true]')) continue;
+    if (e.closest('.active,[aria-current=page]') && /^\d+$/.test(t)) active=Number(t);
+    if (e.closest('.disabled,[disabled],[aria-disabled=true]')) continue;
     if (/^\d+$/.test(t)) numbers.push(Number(t));
-    if (/^(?:下一頁|Next)\s*[>›»]?$/i.test(t)) next=true;
+    if (/^(?:下一[頁页]|Next)\s*[>›»]?$/i.test(t)) next=true;
   }
   return {rows,active,numbers,next};
 }"""
@@ -69,8 +81,8 @@ _COURSES = r"""() => {
 
 def _school(page: Page, path: str) -> None:
     u = urlsplit(page.url)
-    if u.scheme != "https" or u.netloc != "elearn2.fju.edu.tw":
-        raise RuntimeError("頁面離開輔大平台，無法確認登入狀態。")
+    if not campus.matches(page.url):
+        raise RuntimeError("頁面已離開指定的 TronClass 站台，無法確認登入狀態。")
     if (re.search(r"/(?:login|signin|sign_in)(?:/|$)", u.path, re.I) or
             page.locator('form[action*="login"]:visible, input[type=password]:visible, '
                          '.login-form:visible, .login-page:visible').count()):
@@ -79,13 +91,13 @@ def _school(page: Page, path: str) -> None:
         raise RuntimeError("未停留在指定的 TronClass 頁面，請確認權限。")
 
 
-def _stable(page, path, expression, deadline, ready):
+def _stable(page, path, expression, deadline, ready, arg=None):
     """Wait for rendered data, ignoring old Angular rows during page switches."""
     previous, since = None, 0
     while time.monotonic() < deadline:
         try:
             _school(page, path)
-            value = page.evaluate(expression)
+            value = page.evaluate(expression, arg)
         except BrowserError as exc:
             if "context was destroyed" not in str(exc).lower():
                 raise
@@ -109,7 +121,7 @@ def discover(page: Page, timeout=30) -> list[dict]:
     for _ in range(100):
         state = _stable(page, "/user/courses", _COURSES, deadline,
                         lambda v: v["rows"] and (desired is None or v["active"] == desired)
-                        and v["rows"] != old)
+                        and v["rows"] != old, {"origin": campus.origin(), "pager": _PAGER})
         n = state["active"]
         # A restored app window can be on page 2 even after a successful login.
         if desired is None and n != 1:
@@ -127,9 +139,16 @@ def discover(page: Page, timeout=30) -> list[dict]:
                 return list(result.values())
         old = state["rows"]
         label = (re.compile(rf"^\s*{desired}\s*$") if desired in state["numbers"]
-                 else re.compile(r"^\s*(?:下一頁|Next)\s*[>›»]?\s*$", re.I))
-        control = page.locator(_PAGER + ":visible").filter(has_text=label)
-        if control.count() != 1:
+                 else re.compile(r"^\s*(?:下一[頁页]|Next)\s*[>›»]?\s*$", re.I))
+        control = page.locator(f":is({_PAGER}):visible").filter(has_text=label)
+        if control.count() != 1 or not control.evaluate(r"""e => {
+          if (e.closest('.disabled,[disabled],[aria-disabled=true]')) return false;
+          const a = e.closest('a[href]') || e.querySelector('a[href]');
+          if (!a || /^javascript:void\(0\);?$/.test(a.getAttribute('href'))) return true;
+          const u = new URL(a.href);
+          return !u.username && !u.password && u.origin === location.origin &&
+                 /^\/user\/courses\/?$/.test(u.pathname);
+        }"""):
             raise RuntimeError("無法確認課程分頁位置。")
         control.click(timeout=4000)
     raise RuntimeError("課程分頁數超出上限。")
@@ -137,8 +156,8 @@ def discover(page: Page, timeout=30) -> list[dict]:
 
 def _content(page, cid, minimum=1):
     path = f"/course/{cid}/content"
-    response = page.goto(HOST + path, wait_until="domcontentloaded", timeout=45000)
-    if response and response.status == 401 and urlsplit(page.url).netloc == "elearn2.fju.edu.tw" and urlsplit(page.url).scheme == "https":
+    response = page.goto(campus.origin() + path, wait_until="domcontentloaded", timeout=45000)
+    if response and response.status == 401 and campus.matches(page.url):
         raise LoginRequired(_LOGIN)
     if response and response.status >= 400:
         raise RuntimeError(f"課程清單目前無法使用（HTTP {response.status}）。")
@@ -149,7 +168,7 @@ def _content(page, cid, minimum=1):
 
 
 # A direct conflict in a card must not be resolved by clicking it. Only an
-# ordinary FJU title without a visible external destination is a visit candidate.
+# ordinary TronClass title without a visible external destination is a visit candidate.
 _SAFE_TITLE = r"""(a, args) => {
   const [cid, aid, title] = args;
   const card = a.closest('.learning-activity');
@@ -170,10 +189,10 @@ _SAFE_TITLE = r"""(a, args) => {
 
 
 def _destination(tab, cid, aid):
-    """Read only the direct browser destination or a scoped FJU resource."""
+    """Read only the direct browser destination or a scoped TronClass resource."""
     raw = tab.url
     u = urlsplit(raw)
-    if u.scheme != "https" or u.netloc != "elearn2.fju.edu.tw":
+    if not campus.matches(raw):
         try:
             return links.youtube(raw)
         except ValueError:
@@ -228,7 +247,7 @@ def _open_once(page, title, cid, aid):
                 if target.is_closed():
                     return None
                 vid = _destination(target, cid, aid)
-                if target != page and not page.is_closed() and page.url.rstrip("/") != HOST+f"/course/{cid}/content":
+                if target != page and not page.is_closed() and page.url.rstrip("/") != campus.origin()+f"/course/{cid}/content":
                     if _destination(page,cid,aid)!=vid:return None
                 if vid:
                     return vid
@@ -301,7 +320,7 @@ def _attachments(page, root, cid, row, previous, state, journal):
             video = prior.get("video", "")
         s.save(root / "cache" / f"receipt-{cid}-{file.name}.json", {
             "key": s.source_key(file), "title": title, "module": mod, "video": video,
-            "label": "TronClass 可下載附件", "url": f"{HOST}/course/{cid}/learning-activity#/{aid}"
+            "label": "TronClass 可下載附件", "url": f"{campus.origin()}/course/{cid}/learning-activity#/{aid}"
         })
         state["attachments"][aid] = [mod, title]
         s.save(journal, state)
@@ -344,7 +363,7 @@ def _scan(page, root, cid, allow_visits):
         else:
             state["issues"].append(f"{aid} 已開啟一次，無法確認影片來源。")
         s.save(journal, state)
-        if page.url.rstrip("/") != HOST + path:
+        if page.url.rstrip("/") != campus.origin() + path:
             restored = _content(page, cid, max(1, len(rows) * 0.75))
             if [r[:4] for r in restored] != [r[:4] for r in rows]:
                 raise RuntimeError("章節在掃描中變更，請重新同步。")

@@ -51,7 +51,10 @@ def make_server(app):
                 if not isinstance(req,dict):raise ValueError()
                 if str(req.get("action","")).startswith("extra."):
                     import extras_tw
-                    return self.write({"ok":True,**extras_tw.execute(app,req)})
+                    with app.mutex:
+                        app.check_campus(req)
+                        result=extras_tw.execute(app,req)
+                    return self.write({"ok":True,**result})
                 app.execute(req)
                 self.write({"ok":True})
             except Problem as e:self.write({"ok":False,"error":str(e)},400)

@@ -20,4 +20,4 @@ jobs:
       - name: Install private worker dependencies
         run: 'python -m pip install --only-binary=:all: -r requirements-cloud.txt pyyaml'
       - name: Synthetic lessons only, no account or secrets
-        run: python -B -m unittest -v test_smart test_extras test_cloud test_library test_login_alert test_digest_layout test_study test_gmail test_checkup test_model_install test_managed_ai test_quick_start test_auto_ai
+        run: python -B -m unittest -v test_smart test_extras test_cloud test_library test_login_alert test_digest_layout test_study test_gmail test_checkup test_model_install test_managed_ai test_quick_start test_auto_ai test_campus
