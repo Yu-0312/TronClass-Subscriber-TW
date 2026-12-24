@@ -1,52 +1,71 @@
 # 課讀 · TronClass Subscriber TW
 
-把 TronClass 講義、字幕和經授權的課堂影音整理成附來源的複習筆記。選好課程和時間，就能每天或每週自動同步。**本機整理不用選模型、申請 API 金鑰、註冊 GitHub 或安裝 Python。**
+選校登入、勾選課程和複習時間，課讀就會在電腦上把可下載的講義、授權字幕和影音整理成附來源的重點與自測題。**本機整理不用選模型、申請 API 金鑰、註冊 GitHub 或安裝 Python。**
 
-## 下載 v0.9.2 跨校預覽版
+## 下載 v1.0.0 多平台公開測試版
 
 | 你的電腦 | 直接下載 | 完整解壓縮後 |
 | --- | --- | --- |
-| Apple 晶片 Mac · macOS 14 以上 | [下載 Mac 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Mac.zip) | 把「課讀.app」移到「應用程式」再開啟。 |
-| Windows 10／11 x64 | [下載 Windows 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Windows.zip) | 保留整個 Kedu 資料夾，雙擊 `Kedu.exe`。[Windows 說明](windows/README.md) |
+| Apple 晶片 Mac · macOS 14 以上 | [下載 Mac 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v1.0.0/Kedu-v1.0-Mac.zip) | 把「課讀.app」移到「應用程式」再開啟。 |
+| Windows 10／11 x64 | [下載 Windows 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v1.0.0/Kedu-v1.0-Windows.zip) | 保留整個 Kedu 資料夾，雙擊 `Kedu.exe`。[Windows 說明](windows/README.md) |
 
-[發布說明](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.2) · [SHA-256 校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/SHA256SUMS.txt) · [圖解教學](USAGE.md) · [從舊版升級](#從舊版升級) · [手機試讀](https://yu-0312.github.io/TronClass-Subscriber-TW/index.html#demo)
+[發布說明](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v1.0.0) · [SHA-256 校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v1.0.0/SHA256SUMS.txt) · [圖解教學](USAGE.md) · [從舊版升級](#從舊版升級) · [手機試讀](https://yu-0312.github.io/TronClass-Subscriber-TW/index.html#demo)
 
-預覽版的 ZIP 檔名沿用 v0.9，內含 **v0.9.2**。不必登入 GitHub，也不用下載 Source code。建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。
+先安裝 [Google Chrome](https://www.google.com/chrome/)，建議預留 12 GiB 的磁碟空間。選擇上方對應的 ZIP 即可，不必登入 GitHub 或下載 Source code。
 
-> **第一次開啟前**　兩個 ZIP 都能免登入下載，請先核對 SHA-256。Mac 版使用臨時簽章，尚未經 Apple 公證。這次測試中，App 可在隔離環境啟動，但未通過 Gatekeeper 評估，從瀏覽器下載後可能被 macOS 阻擋。請參閱 [Apple 的安全開啟說明](https://support.apple.com/zh-tw/102445)。Windows 版尚未簽章，可能出現 SmartScreen 警告。請保留系統防護，來源或校驗值有疑問時請勿執行。
+> **第一次開啟前**　請核對 ZIP 的 [SHA-256 校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v1.0.0/SHA256SUMS.txt)。Mac 版採用臨時簽章，尚未經 Apple 公證，Gatekeeper 可能阻擋開啟。請參閱 [Apple 安全開啟說明](https://support.apple.com/zh-tw/102445)。Windows 版尚未簽章，可能出現 SmartScreen 警告。請保留系統防護，來源或校驗值有疑問時請勿執行。
 
-> **適用站台**　支援標準 HTTPS 網站和 `/user/courses` 課程頁。學校自訂的登入流程、網址路徑或不同課程版型可能影響辨識。
+## 我的學校怎麼選？
+
+| 學校 | 在「學校與教學平台」選擇 | 校方課程入口 |
+| --- | --- | --- |
+| 國立臺灣大學 | NTU COOL · Canvas | [cool.ntu.edu.tw](https://cool.ntu.edu.tw/courses) |
+| 國立清華大學 | eLearn · Moodle | [elearn.nthu.edu.tw](https://elearn.nthu.edu.tw/my/courses.php) |
+| 國立清華大學 | eeclass | [eeclass.nthu.edu.tw](https://eeclass.nthu.edu.tw/dashboard) |
+| 國立陽明交通大學 | E3 · Moodle | [e3p.nycu.edu.tw](https://e3p.nycu.edu.tw/my/courses.php) |
+| 國立成功大學 | Moodle | [moodle.ncku.edu.tw](https://moodle.ncku.edu.tw/my/) |
+| 國立政治大學 | Moodle | [moodle45.nccu.edu.tw](https://moodle45.nccu.edu.tw/my/courses.php) |
+| 輔仁大學 | TronClass | [elearn2.fju.edu.tw](https://elearn2.fju.edu.tw/user/courses#/?pageIndex=1) |
+| 國立中山大學 | TronClass | [elearn.nsysu.edu.tw](https://elearn.nsysu.edu.tw/user/courses#/?pageIndex=1) |
+
+**清大同學**請先看老師提供的課程網址，依網域選 eLearn 或 eeclass。兩邊的課程清單分開顯示。
+
+**其他使用 TronClass 的學校**可選「其他學校 · TronClass」，貼上「我的課程」網址，例如 `https://learn.example.edu.tw/user/courses`。請換成校方實際網址，使用 HTTPS，勿貼上含驗證碼的轉址。其他 Moodle、Canvas 或 eeclass 站台目前無法自訂。
+
+> **測試範圍**　已在未登入的 Chrome 檢查臺、清、交、成、政五校共六個公開入口。登入後的選課、下載和筆記流程使用模擬課程與合成教材測試，尚未以五校正式學生帳號驗收。實際可讀內容會受校方驗證、修課權限和課程版型影響。
 
 ## 第一次使用
 
-這學期修了三門課，想先把普通心理學整理好？下面用「每週一、三、五晚上 7 點半」示範。課讀會在指定時間檢查你勾選的課，把可用講義整理成重點。遇到可取得且獲准使用的影音，還能用 Whisper 轉逐字稿。
+### 1. 選學校並登入
 
-### 1. 貼上學校的網址
+1. 打開課讀，在「學校與教學平台」選學校，核對下方的校方網址。
+2. 按登入按鈕，例如 **登入 NTU COOL · Canvas**。在課讀開啟的 Google Chrome 視窗完成校方驗證。帳密和驗證碼只填在校方登入頁。
+3. 等課讀列出「訂閱課程」，再確認看得到你這學期的課。
 
-1. 從學校官網進入 TronClass，打開「我的課程」。等校方驗證完成後，從瀏覽器網址列複製這一頁的網址。
-2. 貼進課讀首頁的「學校的 TronClass 網址」。像 `https://learn.example.edu.tw/user/courses#/?pageIndex=1` 這種網址可以整串貼，也可以只填網域。請把範例換成自己學校的網址。
-3. 按 **登入 TronClass**，在課讀開啟的專用 Chrome 視窗完成驗證。只在校方頁面輸入帳密和驗證碼。等課讀列出「訂閱課程」，再關閉登入視窗。
-
-![課讀首頁的學校網址欄位和登入按鈕](docs/guide/login.png)
+![課讀首頁選擇國立臺灣大學，顯示 NTU COOL 校方網址與登入按鈕](docs/guide/school-1160.png)
 
 ### 2. 選課與設定時間
 
-第一次載入時，課程會預先勾選。按 **取消全選**，搜尋「普通心理學」，勾選後看一下上方是不是「已選 1 門」。
+首次使用 Moodle、Canvas 或 eeclass 時，請自行勾選想整理的課程。TronClass 首次會預選清單中的課程，可以先按「取消全選」。
 
-在「複習時間」開啟「自動同步」，選「每週」，讓「一、三、五」亮起來，再把開始時間設為 **19:30**。想每天讀也可以保留預設的每天 20:00。
+建議先試一門有 PDF 或 PPTX 的課。在「訂閱課程」搜尋課名或課程編號，例如「普通心理學」，勾選後確認上方顯示「已選 1 門」。
+
+在「複習時間」開啟「自動同步」，選「每週」，勾選「一、三、五」，將「開始整理」設為 **19:30**。也可以沿用預設的每天 20:00，或關閉自動同步，只在需要時手動更新。
 
 <details>
-<summary>看圖確認選課位置與時間設定</summary>
+<summary>查看選課和每週排程的示範畫面</summary>
 
-![訂閱課程、每週設定與開始整理按鈕](docs/guide/courses.png)
+![模擬課程清單，勾選普通心理學，每週一、三、五晚上 7 點半整理](docs/guide/school-courses.png)
 
 </details>
 
 ### 3. 開始整理
 
-確認有權處理這門課的教材，再按 **同意並開始整理**。第一輪會立即開始。首次遇到需要整理的教材，課讀會自動準備約 2.53 GB 的本機 AI。請保持電腦連網，模型暫時無法啟用時會先摘錄原文。
+確認有權保存和整理教材，再按 **同意並開始整理**。第一輪會立即開始。讀取課程和下載附件可能留下校方存取紀錄。
 
-本機排程需要電腦開機、登入系統且連網。校方驗證過期時，請重新登入。預設不寄信，也不會自動開啟隱藏活動。
+首次需要整理教材時，課讀會自動準備約 2.53 GB 的本機 AI。請保持連網。模型暫時無法使用時會先摘錄原文。筆記預設保存在這台電腦，寄信功能需另行設定。
+
+本機排程需要電腦開機、登入系統且連網。校方驗證過期時，請重新登入。
 
 ### 4. 打開筆記
 
@@ -58,7 +77,7 @@
 
 ![每週一、三、五 19:30 自動同步，示範課程已產生兩份筆記](docs/guide/weekly.png)
 
-[產品首頁](https://yu-0312.github.io/TronClass-Subscriber-TW/kedu.html) · [線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/) · [隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html) · [v0.9.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0) · [v0.8.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0)
+[產品首頁](https://yu-0312.github.io/TronClass-Subscriber-TW/kedu.html) · [線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/) · [隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html) · [v0.9.2](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.2) · [v0.9.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0) · [v0.8.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0)
 
 ## 用手機接著讀
 
@@ -68,21 +87,23 @@
 
 ## 切換學校與登入排錯
 
-- **切換學校**　按「切換學校」。若自動同步已開啟，先按「停止原排程」。填入另一校網址，再按「切換並登入」。一次只同步一個站台。登入狀態、選課、筆記和進階設定依網域分開保存。再次輸入原網域就能回到原本的資料，請自行確認是否要重開排程。
-- **登入後沒看到課程**　請在課讀開啟的 Chrome 視窗點「我的課程」，確認網址列顯示的網域與你填入的相同。請勿貼上校務入口、單一登入頁或含驗證碼的連結。課讀只保留你填入的 HTTPS 站台，會去掉路徑、查詢參數和片段。
-- **附件沒有自動下載**　課讀只接受可核對來源的明確下載按鈕。若學校使用另一個檔案網域，課讀會略過未確認的來源。請先核對校方的下載權限。
+- **切換學校**　先儲存變更，再按「切換學校」。若已開啟自動同步，先按「停止原排程」。選擇新平台，按「切換並登入」。各站台的登入狀態、選課和筆記分開保存，一次只有一個站台能啟用本機排程。切回原站台時，請再確認是否要開啟排程。
+- **登入後沒看到課程**　請在課讀開啟的 Chrome 完成校方驗證，確認「我的課程」或「所有課程」看得到這學期的課。清大請核對平台，自訂 TronClass 請檢查網域。若已登入，按「更新清單」。仍有問題時，可回報學校、平台、作業系統與卡住的步驟，請勿提供帳密、學號或私人課程連結。
+- **附件沒有自動下載**　請先確認課程頁是否提供可保存的附件。若檔案在未確認的網域，課讀會略過該來源。
 
 ## 從舊版升級
 
-原有課程、整理方式、時間與本機筆記都會保留。已開啟自動同步的人，更新程式後請在首頁按「更新本機排程」。若調整了課程或時間，請按「儲存設定」。原本使用手動同步的人仍可按「立即同步」。
+更新程式後請確認原有課程、時間與本機筆記。原本已開啟自動同步的人，請在首頁按「更新本機排程」以改用新版程式。若調整了課程或時間，請按「儲存設定」。原本使用手動同步的人可以直接按「立即同步」。
 
 ## 什麼會被整理？
+
+**Moodle、Canvas 和 eeclass** 會檢查課程頁上可見且允許下載的附件。只限預覽、巢狀資料夾裡的檔案、校外連結或限線上播放的影片，可能無法自動取得。新平台不會自動下載外部 YouTube 影片。沒有音訊或字幕時，仍可整理講義。
 
 | 教材 | 處理方式 |
 |---|---|
 | 老師提供的可下載講義 | 文字型 PDF、PPTX 和可解析的舊式 PPT。Mac 另有 Vision OCR。沒有聲音不生成口述內容。 |
 | 授權字幕和影音 | 可用字幕直接整理。授權且能直接取得的影音由本機 Whisper Base 轉錄。Mac 使用 MLX，Windows 使用 CPU。 |
-| 藏在活動中的影片 | 需勾選「自動開啟隱藏連結」。只嘗試新增的授課活動，可能留下瀏覽或完成紀錄。首次不逐一打開歷史活動。 |
+| 藏在 TronClass 活動中的影片 | 需勾選「自動開啟隱藏連結」。只嘗試新增的授課活動，可能留下瀏覽或完成紀錄。首次不逐一打開歷史活動。 |
 | 受限、失效或只有同名候選 | 保留待核對，不猜測影片 ID，不繞過登入或下載限制。 |
 
 ## AI 整理、Email 與列印
@@ -93,12 +114,12 @@
 
 - **一鍵測試** 可檢查登入、磁碟、排程、Whisper、本機 AI 和寄信設定。使用測試音訊與範例文字。只有勾選並確認寄測試信才會寄出。
 - **本機摘錄** 不需額外服務，依來源原文擷取重點。
-- **本機 AI** 新安裝按「同意並開始整理」後，有需要整理的教材時，課讀才會從 Hugging Face 和 GitHub 下載約 2.53 GB 的 Qwen3 4B 模型與 llama.cpp，驗證檔案完整性後才啟用。請至少預留 3 GB 的模型安裝空間。下載完成後可離線推論，取得 TronClass 新教材仍需網路。Whisper 已隨附，任何一種整理方式都能使用。
+- **本機 AI** 新安裝按「同意並開始整理」後，有需要整理的教材時，課讀才會從 Hugging Face 和 GitHub 下載約 2.53 GB 的 Qwen3 4B 模型與 llama.cpp，驗證檔案完整性後才啟用。請至少預留 3 GB 的模型安裝空間。下載完成後可離線推論，取得校內新教材仍需網路。Whisper 已隨附，任何一種整理方式都能使用。
 - **其他本機選項** 包括 macOS 26 已啟用的 Apple Intelligence、已安裝模型的 Ollama、在本機 18081 連接埠執行的 llama.cpp。舊版 Mac 的 Qwen2.5 3B 仍可使用，安裝新版後優先使用 Qwen3。
 - **線上 AI** 填入自己的 Gemini 或 DeepSeek API 金鑰，兩者都有時依序嘗試。這會將已選教材文字傳給供應商，可能產生費用。請先確認有權傳送。
 - **Google 寄信** 目前限已配置私人桌面用戶端的測試環境。一般下載版會顯示尚未開放。綁定時只要求確認信箱與代寄郵件，摘要與登入提醒都由授權帳戶寄給本人。連結後另勾選所需通知並儲存，首次推送可能包含已選課程的舊筆記。測試授權可能在七天後失效，請重新連結。此功能只在本機執行，不會把 Google 授權交給 GitHub Actions。詳見[隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html)。
 - **SMTP 寄信** 可自行設定寄件人、收件人、主機與應用程式密碼。Gmail 通常使用 smtp.gmail.com 與 SSL 465 或 STARTTLS 587。可先按「建立預覽，不寄信」。請勿使用學校密碼。
-- **登入失效提醒** 和摘要推送可以分開使用。設定寄信方式，勾選「TronClass 登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機同步確認登入失效後，成功寄出一次就停止重複通知，直到下次登入恢復。網路中斷或頁面尚未載入不會觸發提醒。收到提醒時，請在課讀按「登入 TronClass」，於校方頁面完成驗證，再按「立即同步」。電腦關機或本機沒有執行同步時無法偵測失效。此提醒不會把校方登入狀態交給 GitHub。
+- **登入失效提醒** 和摘要推送可以分開使用。設定寄信方式，勾選「教學平台登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機同步確認登入失效後，成功寄出一次就停止重複通知，直到下次登入恢復。網路中斷或頁面尚未載入不會觸發提醒。收到提醒時，請在課讀重新登入教學平台，於校方頁面完成驗證，再按「立即同步」。電腦關機或本機沒有執行同步時無法偵測失效。此提醒不會把校方登入狀態交給 GitHub。
 - 若要替舊版設定啟用自動整理，勾選「每次本機同步後整理複習筆記」並儲存進階設定。第一次會處理已選課程的既有內容。寄信會彙整新筆記與更新，重複同步不重寄相同版本。若寄送中途斷線，請先確認信箱再重試。
 - 按「開啟筆記與列印 PDF」可搜尋、看自測題、展開來源或用瀏覽器另存 PDF。AI 可能誤讀授課內容，作業與考試提示應回到課程公告核對。
 
@@ -122,6 +143,8 @@ GitHub 依帳戶通知設定與觸發身分寄出執行狀態。點進失敗的�
 
 ### 從 TronClass 交給 GitHub Actions
 
+單次交付章節僅限 TronClass。Moodle、Canvas 和 eeclass 的校內課程需由已登入的電腦同步。
+
 [公開的登入檢查](.github/workflows/login-check.yml) 只檢查固定示範站台的登入畫面，不會提交表單，也無法判斷你的學校是否支援自動登入。課讀不會把本機登入狀態移到雲端，也不會代解驗證碼。
 
 1. 在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端 → 單次處理 TronClass 章節」，填課次編號（例如 7-1）。使用已登入的 GitHub CLI 或一次性輸入部署權杖。
@@ -131,7 +154,7 @@ GitHub 依帳戶通知設定與觸發身分寄出執行狀態。點進失敗的�
 
 ### 不需學校登入的教材排程
 
-GitHub Actions 是選用功能，只能在你的私有倉庫處理你有權交給雲端的教材。**GitHub Actions 無法沿用你電腦上的校方登入狀態，也無法代你開啟需要登入的 TronClass 活動。** 本機與雲端不會互相匯出校方帳密、Cookie 或全部筆記。
+GitHub Actions 是選用功能，只能在你的私有倉庫處理你有權交給雲端的教材。**GitHub Actions 無法沿用你電腦上的校方登入狀態，也無法代你開啟需要登入的校內活動。** 本機與雲端不會互相匯出校方帳密、Cookie 或全部筆記。
 
 1. 在「進階設定 → GitHub 雲端」貼上已授權的 HTTPS 直連，或定期更新的 RSS、Atom、JSON URL 清單，每行一個。清單中的檔案必須是同一主機的絕對網址。不能有查詢參數、重新導向或登入要求。若只提供固定連結，更新範圍限於該檔案。
 2. 雲端請選摘錄或線上 AI，在主畫面儲存星期與時間（雲端以台灣時間解讀）。儲存進階設定後，使用登入的 GitHub CLI 或短效個人授權碼。建立倉庫和更新工作流程需 repo、workflow 權限。授權碼僅供本次操作，權限廣，建議使用後撤銷。
@@ -146,8 +169,8 @@ GitHub Actions 是選用功能，只能在你的私有倉庫處理你有權交�
 
 ## 開發與驗證
 
-- Python 3.12。於已安裝平台所需套件與 Playwright Chromium 的 Mac 執行 `python -B -m unittest discover -v` 和 `python -B test_panel.py`。離線測試使用合成課程與暫存資料夾。
+- Python 3.12。於已安裝平台所需套件與 Playwright Chromium 的 Mac 執行 `python -B -m unittest discover -v` 和 `python -B test_panel.py`。離線測試使用合成課程與暫存資料夾。可用 `python -B -m unittest -v test_school_ui test_lms_portal test_lms_flow` 單獨驗證新平台。
 - Apple 晶片 Mac 使用 uv、支援 macOS 26 SDK 的 Swift 工具鏈與 Python 3.12 執行 `python3 mac_build.py`。首次準備需網路取得執行環境和已釘選的模型。建置產物在 dist。Apple 模型只在符合系統條件時執行。
 - [Windows 打包與驗收](.github/workflows/windows.yml) 使用 GitHub Windows runner。[跨平台整合驗證](.github/workflows/checks.yml) 不含真實學校帳號或教材。[私有同步範本](.github/workflows/sync.yml) 在公開倉庫不會執行校務工作。
 
-課讀是獨立開發的學習工具，與 TronClass 及各校均無隸屬關係。限有權處理的教材供個人學習。請遵守校規、平台條款及教師授權。回報問題前請遮蔽帳號、課名、課程網址、逐字稿和各種授權資訊。[第三方元件說明](NOTICE.md)
+課讀是獨立開發的學習工具，與各教學平台及學校均無隸屬關係。限有權處理的教材供個人學習。請遵守校規、平台條款及教師授權。回報問題前請遮蔽帳號、課名、課程網址、逐字稿和各種授權資訊。[第三方元件說明](NOTICE.md)
