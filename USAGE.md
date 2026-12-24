@@ -11,7 +11,9 @@
 - **Apple 晶片 Mac，macOS 14 以上**　選 [Kedu-v0.9-Mac.zip](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Mac.zip)，把「課讀.app」移到「應用程式」再打開。
 - **Windows 10 或 11，x64**　選 [Kedu-v0.9-Windows.zip](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Windows.zip)。把整個 Kedu 資料夾放在固定位置，保留 runtime 資料夾，雙擊 `Kedu.exe`。
 
-建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。Mac 預覽版尚未經 Apple 公證，Windows 版尚未簽章。請核對發布來源及 SHA-256，遇到安全警告時請保留系統防護。
+建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。
+
+> **第一次開啟前**　兩個 ZIP 都能免登入下載，請先核對 SHA-256。Mac 版使用臨時簽章，尚未經 Apple 公證。這次測試中，App 可在隔離環境啟動，但未通過 Gatekeeper 評估，從瀏覽器下載後可能被 macOS 阻擋。請參閱 [Apple 的安全開啟說明](https://support.apple.com/zh-tw/102445)。Windows 版尚未簽章，可能出現 SmartScreen 警告。請保留系統防護，來源或校驗值有疑問時請勿執行。
 
 ## 2. 貼上自己學校的網址
 

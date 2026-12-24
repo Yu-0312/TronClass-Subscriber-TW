@@ -11,7 +11,9 @@
 
 [發布說明](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.2) · [SHA-256 校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/SHA256SUMS.txt) · [圖解教學](USAGE.md) · [從舊版升級](#從舊版升級) · [手機試讀](https://yu-0312.github.io/TronClass-Subscriber-TW/index.html#demo)
 
-預覽版的 ZIP 檔名沿用 v0.9，內含 **v0.9.2**。不必登入 GitHub，也不用下載 Source code。建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。Mac 預覽版尚未經 Apple 公證，Windows 版尚未簽章。請核對發布來源及 SHA-256，遇到安全警告時請保留系統防護。
+預覽版的 ZIP 檔名沿用 v0.9，內含 **v0.9.2**。不必登入 GitHub，也不用下載 Source code。建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。
+
+> **第一次開啟前**　兩個 ZIP 都能免登入下載，請先核對 SHA-256。Mac 版使用臨時簽章，尚未經 Apple 公證。這次測試中，App 可在隔離環境啟動，但未通過 Gatekeeper 評估，從瀏覽器下載後可能被 macOS 阻擋。請參閱 [Apple 的安全開啟說明](https://support.apple.com/zh-tw/102445)。Windows 版尚未簽章，可能出現 SmartScreen 警告。請保留系統防護，來源或校驗值有疑問時請勿執行。
 
 > **適用站台**　支援標準 HTTPS 網站和 `/user/courses` 課程頁。學校自訂的登入流程、網址路徑或不同課程版型可能影響辨識。
 
