@@ -1,26 +1,62 @@
 # 課讀 · TronClass Subscriber TW
 
-課讀會把 TronClass 上的講義、字幕和經授權的課堂影音整理成複習筆記。選好課程和時間，就能每天或每週自動同步。**在電腦上整理筆記，不用選模型、申請 API 金鑰、註冊 GitHub 或安裝 Python。**
+把 TronClass 講義、字幕和經授權的課堂影音整理成附來源的複習筆記。選好課程和時間，就能每天或每週自動同步。**本機整理不用選模型、申請 API 金鑰、註冊 GitHub 或安裝 Python。**
 
-> **適用站台**　v0.9.2 可自行填入學校的 TronClass 網址，支援使用標準 `/user/courses` 路徑的 HTTPS 站台。自訂路徑、特殊登入流程或不同課程版型可能無法自動讀取。
+## 下載 v0.9.2 跨校預覽版
 
-**[查看 Mac 與 Windows 下載](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases)**　跨校功能請選 v0.9.2 或更新版本。v0.9.0 與更早的版本只支援原站台。
+| 你的電腦 | 直接下載 | 完整解壓縮後 |
+| --- | --- | --- |
+| Apple 晶片 Mac · macOS 14 以上 | [下載 Mac 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Mac.zip) | 把「課讀.app」移到「應用程式」再開啟。 |
+| Windows 10／11 x64 | [下載 Windows 版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/Kedu-v0.9-Windows.zip) | 保留整個 Kedu 資料夾，雙擊 `Kedu.exe`。[Windows 說明](windows/README.md) |
 
-[從舊版升級](#從舊版升級) · [v0.8.0 預覽版](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0) · [產品首頁](https://yu-0312.github.io/TronClass-Subscriber-TW/kedu.html) · [線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/) · [隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html)
+[發布說明](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.2) · [SHA-256 校驗值](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/download/v0.9.2/SHA256SUMS.txt) · [圖解教學](USAGE.md) · [從舊版升級](#從舊版升級) · [手機試讀](https://yu-0312.github.io/TronClass-Subscriber-TW/index.html#demo)
+
+預覽版的 ZIP 檔名沿用 v0.9，內含 **v0.9.2**。不必登入 GitHub，也不用下載 Source code。建議預留 12 GiB 空間，並先裝好 [Google Chrome](https://www.google.com/chrome/)。Mac 預覽版尚未經 Apple 公證，Windows 版尚未簽章。請核對發布來源及 SHA-256，遇到安全警告時請保留系統防護。
+
+> **適用站台**　支援標準 HTTPS 網站和 `/user/courses` 課程頁。學校自訂的登入流程、網址路徑或不同課程版型可能影響辨識。
 
 ## 第一次使用
 
-1. **下載並解壓縮。** 先安裝 Google Chrome，建議預留 12 GiB 可用空間。從上方選擇適合電腦的 ZIP 並完整解壓縮。GitHub 的 Source code 只有原始碼。
-   - **Mac** 需要 Apple 晶片與 macOS 14 以上。把「課讀.app」移至「應用程式」再開啟。
-   - **Windows** 需要 Windows 10 或 11 x64。把整個 Kedu 資料夾放在本機固定位置，保留 runtime 資料夾，再雙擊 Kedu.exe。[Windows 說明](windows/README.md)
-2. **填入學校網址並登入。** 貼上「我的課程」網址，或輸入學校的 TronClass 網域，例如 `learn.example.edu.tw`。確認是校方公布的網址，再按「登入 TronClass」。只在專用 Chrome 視窗的校方頁面輸入帳密與驗證碼。課讀會自動讀取各頁課程，請等清單出現再關閉視窗。
-3. **確認課程和時間。** 新安裝會預先勾選這次清單中的所有課程。按「調整課程」，取消勾選不需要或無權處理的課程，想先試用也可以只留一門。所有勾選的課程共用一個時間，預設每天 20:00 同步，也能改成每週指定日和時間。
-4. **按「同意並開始整理」。** 先讀完教材處理範圍和約 2.53 GB 的下載說明。確認有權使用後，按一次就會儲存排程、開始同步，並有新教材時自動準備本機 AI。第一次下載、轉錄及整理較久，請保持程式開啟並連網。若本機 AI 準備失敗，課讀會先從原文摘錄重點。
-5. **在首頁按「複習筆記」。** 整理完成後可以看重點、例子和自測題，展開來源核對時間碼和講義頁碼。「教材與逐字稿」可查逐字稿和講義，「待核對」列出仍缺來源的項目。
+這學期修了三門課，想先把普通心理學整理好？下面用「每週一、三、五晚上 7 點半」示範。課讀會在指定時間檢查你勾選的課，把可用講義整理成重點。遇到可取得且獲准使用的影音，還能用 Whisper 轉逐字稿。
 
-本機排程執行時，電腦須開機、已登入系統且連網。校方驗證過期時，請重新登入。新安裝預設不打開隱藏活動、不寄信，也不需要啟用雲端。
+### 1. 貼上學校的網址
 
-> **下載安全**　Mac 版採臨時簽章，尚未經 Apple 公證。Windows 版尚未取得程式碼簽章。請先核對發布來源與 ZIP 的 SHA-256。若系統阻擋開啟，請勿關閉系統安全保護。
+1. 從學校官網進入 TronClass，打開「我的課程」。等校方驗證完成後，從瀏覽器網址列複製這一頁的網址。
+2. 貼進課讀首頁的「學校的 TronClass 網址」。像 `https://learn.example.edu.tw/user/courses#/?pageIndex=1` 這種網址可以整串貼，也可以只填網域。請把範例換成自己學校的網址。
+3. 按 **登入 TronClass**，在課讀開啟的專用 Chrome 視窗完成驗證。只在校方頁面輸入帳密和驗證碼。等課讀列出「訂閱課程」，再關閉登入視窗。
+
+![課讀首頁的學校網址欄位和登入按鈕](docs/guide/login.png)
+
+### 2. 選課與設定時間
+
+第一次載入時，課程會預先勾選。按 **取消全選**，搜尋「普通心理學」，勾選後看一下上方是不是「已選 1 門」。
+
+在「複習時間」開啟「自動同步」，選「每週」，讓「一、三、五」亮起來，再把開始時間設為 **19:30**。想每天讀也可以保留預設的每天 20:00。
+
+<details>
+<summary>看圖確認選課位置與時間設定</summary>
+
+![訂閱課程、每週設定與開始整理按鈕](docs/guide/courses.png)
+
+</details>
+
+### 3. 開始整理
+
+確認有權處理這門課的教材，再按 **同意並開始整理**。第一輪會立即開始。首次遇到需要整理的教材，課讀會自動準備約 2.53 GB 的本機 AI。請保持電腦連網，模型暫時無法啟用時會先摘錄原文。
+
+本機排程需要電腦開機、登入系統且連網。校方驗證過期時，請重新登入。預設不寄信，也不會自動開啟隱藏活動。
+
+### 4. 打開筆記
+
+首頁出現「每週一、三、五 19:30 自動同步」後，可以看上次同步結果。想在考前提早整理，按 **立即同步** 就好。
+
+- **複習筆記**　先讀重點和例子，再做自測。遇到不確定的地方，從來源回查投影片頁碼或逐字稿時間。
+- **教材與逐字稿**　回看可用的講義和老師的口述內容。只有 PPT 時也能整理，沒有音訊就不會產生逐字稿。
+- **待核對**　檢查還缺哪些來源。若平台只允許線上播放，或附件來自無法核對的網域，課讀可能無法自動處理。
+
+![每週一、三、五 19:30 自動同步，示範課程已產生兩份筆記](docs/guide/weekly.png)
+
+[產品首頁](https://yu-0312.github.io/TronClass-Subscriber-TW/kedu.html) · [線上筆記庫](https://yu-0312.github.io/TronClass-Subscriber-TW/) · [隱私權政策](https://yu-0312.github.io/TronClass-Subscriber-TW/privacy.html) · [v0.9.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.9.0) · [v0.8.0](https://github.com/Yu-0312/TronClass-Subscriber-TW/releases/tag/v0.8.0)
 
 ## 用手機接著讀
 
