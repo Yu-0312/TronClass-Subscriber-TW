@@ -158,6 +158,9 @@ def courses_page(page,interactive,cancel,progress=None):
     """Use the dedicated browser's event loop while waiting for the user to finish SSO."""
     import portal
     from playwright.sync_api import Error
+    if campus.platform() != "tronclass":
+        from lms_sync import courses_page as school_courses
+        return school_courses(page, interactive, cancel, progress)
     ctx=page.context
     def pages():
         # Each Chrome profile belongs to this app instance. Never attach to other browsers.
@@ -336,20 +339,22 @@ class Service:
             data.update(phase="idle",message="",error="上一次工作已中斷，請重試。")
         data["guide_dismissed"]=(self.root/"guide-complete").is_file()
         data["can_start"]=self.can_start(cfg)
-        data["upgrade_schedule"]=bool(cfg["enabled"] and cfg.get("schedule_version")!="0.9.2")
+        data["upgrade_schedule"]=bool(cfg["enabled"] and cfg.get("schedule_version")!="1.0.0")
         data["has_smart"]=(self.root/"smart.html").is_file() and not (self.root/"smart.html").is_symlink()
         data["has_notes"]=(self.root/OUTPUTS["notes"]).is_file()
         data["has_review"]=(self.root/OUTPUTS["review"]).is_file()
-        return {**cfg,**data,"campus":self.campus}
+        return {**cfg,**data,"campus":self.campus,"schools":campus.schools()}
     def settings(self,cfg,payload):
         ids=payload.get("selected")
         hour=payload.get("time")
-        if not cfg["logged_in"]: raise Problem("請先登入 TronClass。")
+        if not cfg["logged_in"]: raise Problem("請先登入學校的教學平台。")
         if (not isinstance(ids,list) or any(not isinstance(i,str) or not re.fullmatch("[0-9]{1,12}",i)
              for i in ids) or not set(ids)<={c["id"] for c in cfg["courses"]}):
             raise Problem("課程已更新，請重新勾選。")
         if any(type(payload.get(k)) is not bool for k in ("enabled","visits")):
             raise Problem("請確認排程與連結選項。")
+        if payload["visits"] and campus.platform() != "tronclass":
+            raise Problem("只有 TronClass 可選擇開啟新活動。")
         if not ids and payload["enabled"]: raise Problem("請先勾選至少一門課。")
         if not isinstance(hour,str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]",hour):
             raise Problem("請選擇有效的時間。")
@@ -362,7 +367,7 @@ class Service:
         if payload.get("frequency")=="weekly" and "weekdays" not in payload:
             raise Problem("每週同步需要選擇星期。")
         frequency,weekdays=cadence({**cfg,**payload})
-        return {**cfg,"frequency":frequency,"weekdays":weekdays,"schedule_version":"0.9.2",
+        return {**cfg,"frequency":frequency,"weekdays":weekdays,"schedule_version":"1.0.0",
                 "selected":list(dict.fromkeys(ids)),"time":hour,
                 "enabled":payload["enabled"],"visits":payload["visits"]}
     def commit(self,cfg,old):
@@ -416,7 +421,7 @@ class Service:
             if action=="login":
                 self._select(payload.get("campus",self.campus))
             cfg=self.prefs()
-            if action!="login" and not cfg["logged_in"]:raise Problem("請先登入 TronClass。")
+            if action!="login" and not cfg["logged_in"]:raise Problem("請先登入學校的教學平台。")
             if action=="sync" and not cfg["selected"]:raise Problem("請先儲存想同步的課程。")
             self.cancel.clear()
             self.update(phase=action,error="",message="正在啟動…")
@@ -445,7 +450,7 @@ class Service:
                 except portal.LoginRequired:
                     import login_alert_tw
                     note=login_alert_tw.expire(self) if action!="login" else ""
-                    self.update(message="",error="請重新登入 TronClass，原有筆記與設定都已保留。"+note)
+                    self.update(message="",error="請重新登入 "+campus.label()+"，原有筆記與設定都已保留。"+note)
                 except Problem as e:self.update(message="",error=str(e))
                 except Exception as exc:
                     self.update(message="",error="未能完成。請確認 Chrome、網路與校方登入後重試（"+type(exc).__name__+"）。")
@@ -479,6 +484,7 @@ class Service:
                     issues=read(self.root/"cache"/("portal-"+cid+".json")).get("issues",[])
                     if issues:errors.append(row["name"]+" · "+issues[0])
                 except portal.LoginRequired: raise
+                except Problem as exc: errors.append(row["name"]+" · "+str(exc))
                 except Exception as exc: errors.append(row["name"]+" · 教材讀取失敗（"+type(exc).__name__+"）")
         result=dict(created=0,cached=0,pending=0,failed=0,errors=[])
         if snapshots:

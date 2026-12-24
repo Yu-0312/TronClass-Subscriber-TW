@@ -53,7 +53,9 @@ def _url(raw, seconds=None):
             if re.fullmatch("[A-Za-z0-9_-]{11}", vid):
                 return "https://www.youtube.com/watch?v=" + vid + (
                     f"&t={int(seconds)}s" if seconds is not None else "")
-        if host and campus.matches(u.geturl()):
+        if campus.course_source(u.geturl()):
+            return u.geturl()
+        if host and campus.matches(u.geturl()) and campus.platform()=="tronclass":
             if re.fullmatch(r"[a-z0-9.-]+", host) and re.fullmatch(r"/[\w/.-]*", u.path):
                 frag = "#" + u.fragment if re.fullmatch(r"/?[\w/.-]+", u.fragment) else ""
                 return "https://" + host + u.path + frag
@@ -508,6 +510,9 @@ def build(root, *, preserve_existing=False, update_ids=(), course_names=None, ac
                 rows.append({"p": _label(p.get("page")) or "無頁碼", "t": text, "_terms": tokens})
             if rows:
                 match = re.search(r"/course/([0-9]+)/", _clean(doc.get("url")))
+                if (campus.platform()!="tronclass" and doc.get("url") and
+                        not campus.course_source(doc.get("url"),base.name)):
+                    continue
                 if match and match[1] != base.name:
                     continue
                 course = (course_names or {}).get(base.name) or _clean(doc.get("course")) or course

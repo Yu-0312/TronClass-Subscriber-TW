@@ -292,6 +292,9 @@ def download_library(root,cfg,source,client):
 
 
 def campus_once(app,req,cfg,prefs):
+    import campus_tw
+    if campus_tw.platform() != "tronclass":
+        raise Problem("單次雲端章節僅適用於 TronClass。請用主畫面的「立即同步」整理這門課。")
     if req.get("campus_consent") is not True:raise Problem("請確認本次活動瀏覽、教材處理及 Actions 額度。")
     course=campus_course(prefs)
     if not course:raise Problem("請先在主畫面登入，只勾選一門課並儲存。")

@@ -6,12 +6,13 @@ import smtplib
 import time
 
 import smart_tw
+import campus_tw as campus
 from service import store
 
 SUBJECT = "課讀｜請重新登入 TronClass"
 INTRO = "課讀已暫停讀取新教材。你的選課、更新時間和既有筆記都已保留。"
 STEPS = (
-    "在設定同步的電腦上開啟「課讀」，按「登入 TronClass」。",
+    "在設定同步的電腦上開啟「課讀」，按下該校的登入按鈕。",
     "在課讀開啟的 Chrome 視窗完成校方驗證，等候「我的課程」載入。",
     "回到課讀確認選課，按「立即同步」補抓新教材，或等下次已排定的同步。"
 )
@@ -21,12 +22,12 @@ MAX_ATTEMPTS = 3
 
 def preview():
     steps = "\n".join(f"{i}. {s}" for i, s in enumerate(STEPS, 1))
-    return dict(subject=SUBJECT, body=f"{INTRO}\n\n{steps}\n\n{SAFETY}")
+    return dict(subject=SUBJECT.replace("TronClass", campus.label()), body=f"{INTRO}\n\n{steps}\n\n{SAFETY}")
 
 
 def compose(sender, receiver):
     mail = EmailMessage()
-    mail["Subject"] = SUBJECT
+    mail["Subject"] = preview()["subject"]
     mail["From"], mail["To"] = sender, receiver
     mail["Date"] = formatdate(localtime=True)
     mail["Message-ID"] = make_msgid(domain=sender.rsplit("@", 1)[-1])
@@ -37,7 +38,7 @@ def compose(sender, receiver):
         '<div style="max-width:520px;margin:auto;background:#fff;border:1px solid #dae6de;'
         'border-radius:16px;padding:24px;color:#163b31;font:16px/1.7 sans-serif">'
         '<strong style="color:#087354">課讀　同步提醒</strong>'
-        '<h1 style="font-size:23px;margin:10px 0">請重新登入 TronClass</h1>'
+        '<h1 style="font-size:23px;margin:10px 0">請重新登入 ' + escape(campus.label()) + '</h1>'
         '<p>' + escape(INTRO) + '</p><ol style="padding-left:1.4em">' + steps + '</ol>'
         '<p style="border-top:1px solid #dae6de;padding-top:12px;font-size:13px;color:#526d62">'
         + escape(SAFETY) + '</p></div></body></html>', subtype="html")

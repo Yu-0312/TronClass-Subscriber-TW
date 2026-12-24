@@ -104,7 +104,7 @@ def _documents(root, cid, warnings):
             if pg and text:
                 pages.append((pg[1], text))
         if pages:
-            docs.append((ctx, title, url if link else "", pages))
+            docs.append((ctx, title, url if link or campus.course_source(url, cid) else "", pages))
     return docs
 
 
@@ -165,9 +165,9 @@ def _card(cid, aid, row, docs):
     if aid.isdigit():
         url = _text(row.get("course_url"))
         link = campus.activity_match(url)
-        if not link or link.groups() != (cid, aid):
-            url = f"{campus.origin()}/course/{cid}/learning-activity#/{aid}"
-        out.append(_link(url, "TronClass 活動"))
+        if not campus.course_source(url, cid) and (not link or link.groups() != (cid, aid)):
+            url = campus.activity_url(cid, aid, {})
+        out.append(_link(url, campus.label()+" 教材"))
     for n, vid in enumerate(candidates, 1):
         label = "已核對來源" if direct else f"候選 {n}"
         out.append(_link(_YT + vid, f"{label} · {vid}"))

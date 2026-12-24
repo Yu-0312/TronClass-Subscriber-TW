@@ -7,6 +7,7 @@ except ImportError:
 import os
 import re
 import subscriber as s
+import campus_tw as campus
 
 
 def process(root: Path, courses: list[dict], snapshots: dict, progress=print, count_handouts=False) -> dict:
@@ -51,7 +52,7 @@ def process(root: Path, courses: list[dict], snapshots: dict, progress=print, co
                                                    root/"inbox"/cid)):
                         raise ValueError()
                     s.sync(root,cid,snapshots[cid],full=True)
-                    active[cid] = {"name":name,"youtube_whisper":True}
+                    active[cid] = {"name":name,"youtube_whisper":campus.platform()=="tronclass"}
                     report(name+" · 已同步 "+str(len(snapshots[cid]))+" 筆教材")
                 except Exception:
                     errors.append(name[:50]+" · 課程清單或路徑無效，已略過。")

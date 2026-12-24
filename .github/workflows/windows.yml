@@ -6,6 +6,7 @@ on:
       - 'core/**'
       - 'windows/**'
       - 'test_windows.py'
+      - 'test_lms_flow.py'
       - 'test_auto_ai.py'
       - 'test_quick_start.py'
       - 'test_model_install.py'
@@ -16,6 +17,11 @@ on:
       - '.github/workflows/windows.yml'
   workflow_dispatch:
     inputs:
+      verify_sha256:
+        description: SHA-256 of the published v1.0.0 Windows ZIP (empty to build instead)
+        type: string
+        required: false
+        default: ''
       test_model:
         description: Install Qwen3 into a temporary directory and verify Windows CPU inference
         type: boolean
@@ -24,16 +30,17 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'push' || inputs.verify_sha256 == ''
     runs-on: windows-latest
     timeout-minutes: 40
     env:
       PYTHONUTF8: "1"
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
           architecture: x64
@@ -41,10 +48,65 @@ jobs:
         env:
           KEDU_VERIFY_LOCAL_AI: ${{ (github.event_name == 'push' || inputs.test_model) && '1' || '0' }}
         run: python -B windows/build.py "$env:RUNNER_TEMP/kedu-release"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kedu-windows
-          path: ${{ runner.temp }}/kedu-release/Kedu-v0.9-Windows.zip
+          path: ${{ runner.temp }}/kedu-release/Kedu-v1.0-Windows.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+  check-public-package:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_sha256 != '' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /windows/
+            /test_*.py
+          sparse-checkout-cone-mode: false
+      - name: Download the public v1.0.0 ZIP without credentials and verify SHA-256
+        env:
+          EXPECTED_SHA256: ${{ inputs.verify_sha256 }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:EXPECTED_SHA256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'Expected a SHA-256 hex digest' }
+          Set-Location $env:RUNNER_TEMP
+          function Get-VerifiedContent([string]$url, [string]$file, [string]$digest) {
+            $status = curl.exe -q --silent --show-error --fail --location --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 20 --max-time 360 --output $file --write-out '%{http_code}' $url
+            if ($LASTEXITCODE -ne 0 -or $status -ne '200') { throw "Anonymous download failed for $file (HTTP $status)" }
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $digest) { throw "Unexpected SHA-256 for $file" }
+            Write-Host "Anonymous HTTP $status $file verified SHA-256 $hash"
+          }
+          Get-VerifiedContent "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v1.0.0/Kedu-v1.0-Windows.zip" 'Kedu-v1.0-Windows.zip' $env:EXPECTED_SHA256
+      - name: Extract and start the downloaded Windows launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'Kedu-v1.0-Windows.zip'
+          $folder = Join-Path $env:RUNNER_TEMP 'release'
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $folder)
+          $app = Join-Path $folder 'Kedu'
+          $exe = Join-Path $app 'Kedu.exe'
+          $version = [System.Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString()
+          if ($version -ne '1.0.0.0') { throw "Unexpected Windows version $version" }
+          $process = Start-Process -FilePath $exe -WorkingDirectory $app -ArgumentList '--check' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Kedu.exe --check failed' }
+          Write-Host "Kedu.exe $version --check passed"
+      - name: Test the bundled UI, course setup, CPU Whisper and PDF with offline fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:RUNNER_TEMP 'release\Kedu')
+          & '.\runtime\python.exe' -X utf8 -B (Join-Path $env:GITHUB_WORKSPACE 'windows/smoke.py')
+          if ($LASTEXITCODE -ne 0) { throw 'Windows smoke test failed' }
+          & '.\runtime\python.exe' -X utf8 -B -c 'import sys,unittest;sys.path.append(sys.argv.pop(1));unittest.main(module=None)' $env:GITHUB_WORKSPACE -v test_lms_flow
+          if ($LASTEXITCODE -ne 0) { throw 'School attachment and repeat sync test failed' }

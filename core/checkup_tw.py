@@ -8,6 +8,7 @@ import tempfile
 import wave
 import service
 import smart_tw
+import campus_tw as campus
 
 
 def whisper():
@@ -63,7 +64,7 @@ def run(app,prefs,cfg,progress,send_test=False):
     except OSError:check("本機儲存","fail","請檢查磁碟空間及資料夾寫入權限。")
     progress("正在檢查課程清單…")
     if not prefs.get("logged_in"):
-        check("TronClass","warn","請按「登入 TronClass」，在 Chrome 完成學校驗證。")
+        check(campus.label(),"warn","請按登入按鈕，在 Chrome 完成學校驗證。")
     else:
         try:
             with app.connect(app.root,False) as page:
@@ -72,11 +73,11 @@ def run(app,prefs,cfg,progress,send_test=False):
             seen={c["id"] for c in courses}
             missing=selected-seen
             if missing:
-                check("TronClass","warn",f"有 {len(missing)} 門已選課程未出現，請重新確認選課。")
-            elif not selected:check("TronClass","warn","登入有效。請勾選課程並儲存設定。")
-            else:check("TronClass","pass",f"已讀到 {len(seen)} 門課程，已選 {len(selected)} 門。")
-        except portal.LoginRequired:check("TronClass","fail","學校需要重新驗證，請重新登入。")
-        except Exception:check("TronClass","fail","無法讀取課程，請檢查網路、Chrome 和校方服務。")
+                check(campus.label(),"warn",f"有 {len(missing)} 門已選課程未出現，請重新確認選課。")
+            elif not selected:check(campus.label(),"warn","登入有效。請勾選課程並儲存設定。")
+            else:check(campus.label(),"pass",f"已讀到 {len(seen)} 門課程，已選 {len(selected)} 門。")
+        except portal.LoginRequired:check(campus.label(),"fail","學校需要重新驗證，請重新登入。")
+        except Exception:check(campus.label(),"fail","無法讀取課程，請檢查網路、Chrome 和校方服務。")
     if not prefs.get("enabled"):
         check("同步排程","warn","目前為手動同步。要定時執行，請在主畫面開啟自動同步並儲存。")
     else:

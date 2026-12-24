@@ -40,7 +40,7 @@ def _handouts(folder, video):
         if not title or re.search(r"聽校|逐字稿|字幕|口述筆記|補充筆記", title):
             continue
         activity = campus.activity_match(url)
-        if url and (not activity or activity[1] != video["cid"]):
+        if url and not campus.course_source(url, video["cid"]) and (not activity or activity[1] != video["cid"]):
             continue
         doc = dict(id=len(docs), title=title, module=module, rows=[],
                    aid=activity[2] if activity else "")

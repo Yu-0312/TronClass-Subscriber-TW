@@ -16,13 +16,64 @@ from keyring.backends.Windows import WinVaultKeyring
 from playwright.sync_api import sync_playwright
 
 
+def check_schools(app,browser,page):
+    """Use the installed UI and parsers. Intercept all traffic on the separate fixture page."""
+    import campus_tw, lms_portal, login_alert_tw
+    options=page.locator("#school")
+    options.wait_for(state="visible",timeout=15000)
+    platforms=set()
+    schools=app.state()["schools"]
+    assert len(schools)>=6
+    fixtures={
+        "canvas":'<div id="my_courses_table">',
+        "moodle":'<div class="course-card">',
+        "eeclass":'<div class="my-courses">',
+    }
+    fixture=browser.new_page(service_workers="block")
+    # Playwright runs callbacks in a separate context; capture fixture
+    # URLs while still inside campus_tw.use(), before issuing navigation.
+    pages={}
+    def local_only(route):
+        html=pages.get(route.request.url)
+        if html is None:
+            route.abort()
+            return
+        route.fulfill(status=200,content_type="text/html",body=html)
+    fixture.route("**/*",local_only)
+    try:
+        for school in schools:
+            origin=school["origin"]
+            options.select_option(value=origin,timeout=5000)
+            assert page.input_value("#campus")==origin
+            with campus_tw.use(origin):
+                kind=campus_tw.platform()
+                platforms.add(kind)
+                assert school["platform"] in login_alert_tw.preview()["subject"]
+                assert campus_tw.matches(campus_tw.courses_url())
+                if kind in fixtures:
+                    pages[campus_tw.courses_url()]=(
+                        fixtures[kind]+
+                        '<a class="coursename" href="'+campus_tw.course_url("101")+'">Course A</a>'+
+                        '<a class="coursename" href="https://invalid.example/course/102">Other</a>'+
+                        '<a hidden href="'+campus_tw.course_url("103")+'">Hidden</a></div>')
+                    fixture.goto(campus_tw.courses_url(),timeout=6000)
+                    assert lms_portal.discover(fixture,timeout=6)==[{"id":"101","name":"Course A"}]
+    finally:
+        fixture.close()
+    assert {"moodle","canvas","eeclass","tronclass"} <= platforms
+    options.select_option(value="")
+    assert page.locator("#campus").is_editable()
+    print("Bundled schools and offline LMS course discovery passed:",len(schools))
+
+
 def smoke():
     import login_alert_tw, managed_ai_tw, model_install_tw, gmail_tw, checkup_tw
+    import campus_tw, lms_portal
     assert "TronClass" in login_alert_tw.preview()["subject"] and not managed_ai_tw.available()
     rt=Path(sys.executable).parent
     assert sys.flags.isolated and Path(service.__file__).is_relative_to(rt)
     assert all(Path(mod.__file__).is_relative_to(rt) for mod in
-               (managed_ai_tw,model_install_tw,gmail_tw,checkup_tw))
+               (managed_ai_tw,model_install_tw,gmail_tw,checkup_tw,campus_tw,lms_portal))
     assert model_install_tw.status()["supported"] and not model_install_tw.status()["ready"]
     assert (rt/".github/workflows/sync.yml").is_file()
     assert windows_tw.find_chrome(), "Chrome missing on runner"
@@ -77,6 +128,7 @@ def smoke():
                     page.locator("#login").first.wait_for(state="visible",timeout=15000)
                     page.locator("#campus:enabled").wait_for(state="visible",timeout=15000)
                     assert page.input_value("#campus")==""
+                    check_schools(app,browser,page)
                     # Verify the beginner path using the bundled UI. The fake
                     # state never logs in, registers a task or starts a download.
                     courses=[dict(id="101",name="普通心理學"),dict(id="102",name="統計學")]

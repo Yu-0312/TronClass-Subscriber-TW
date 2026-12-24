@@ -50,6 +50,12 @@ def sync(root,cid,rows,full=False):
     file=catalog_file(root,cid)
     old=load(file,{}).get("items",{})
     delta=cleanrows(rows)
+    if full and campus.platform() != "tronclass":
+        sources=load(root/"cache"/f"portal-{cid}.json",{}).get("sources",{})
+        for aid, entry in delta.items():
+            source=sources.get(aid)
+            if campus.course_source(source, cid):
+                entry["source"]=source
     # Preserve provenance separately from cached IDs used for comparison/display.
     observed={k:r["video"] for k,r in delta.items() if r.get("video")} if full else {}
     items={} if full else old.copy()
@@ -93,7 +99,7 @@ def inbox(root,cid,course,items,issues,changes=None):
         aid=ident if ident in items else "file-"+hashlib.sha256(f.name.encode()).hexdigest()[:14]
         row=items.get(aid,{"title":f.stem.split("--")[-1],"module":"本機教材","type":"本機檔案"})
         key=source_key(f)
-        display=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else ""
+        display=campus.activity_url(cid,aid,row) if aid.isdigit() else ""
         direct=resolve(aid,row,course,{})
         if receipt:
             if (receipt.get("key")!=key or receipt.get("title")!=row["title"] or
@@ -157,12 +163,12 @@ def queue(root,settings,refresh=False,changes=None):
                 reason=changes.get("doc_errors",{}).get((cid,aid))
                 mismatch=(cid,aid) in changes["conflicts"]
                 if not reason and not mismatch and ((cid,aid) in changes.get("available_docs",set()) or
-                        not re.search(r"pptx?|powerpoint|簡報|投影片",row["title"],re.I)):
+                        (campus.platform()=="tronclass" and not re.search(r"pptx?|powerpoint|簡報|投影片",row["title"],re.I))):
                     continue
                 pending[cid+"/"+aid]=dict(course=cfg["name"],title=row["title"],type=row["type"],
                     module=row["module"],source_verified=False,candidates=[],url="",
-                    course_url=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid,
-                    status="講義版本變更，請核對" if mismatch else "講義讀取失敗" if reason else "待提供可下載的簡報",
+                    course_url=campus.activity_url(cid,aid,row),
+                    status="講義版本變更，請核對" if mismatch else "講義讀取失敗" if reason else "待提供可下載的簡報" if campus.platform()=="tronclass" else "待提供可下載的講義",
                     detail=reason or "請確認教師是否開放附件下載，原有資料會保留。")
                 continue
             if not job and (
@@ -209,7 +215,7 @@ def queue(root,settings,refresh=False,changes=None):
             links=[YOUTUBE+vid for vid in ids]
             pending[cid+"/"+aid]=dict(course=cfg["name"],title=row["title"],type=row["type"],module=row["module"],
                 source_verified=bool(direct and ids==[direct[0]] and not previous),detail="",
-                status=label,course_url=campus.origin()+"/course/"+cid+"/learning-activity#/"+aid if aid.isdigit() else "",
+                status=label,course_url=campus.activity_url(cid,aid,row) if aid.isdigit() else "",
                 candidates=links,url=links[0] if len(links)==1 else "")
     changes["pending"]=len(pending)
     # Retrying a permanently unavailable item should not starve new material.
@@ -299,7 +305,7 @@ def run(root,settings,refresh=False,limit=None,force_build=False):
                 continue
             if valid(folder) and not auto_guide_tw.build(root,cid,folder.name):
                 result["errors"].append(cfg["name"]+" · 本機重點待補 "+folder.name)
-    issues[:0]=[f"v0.9 · {now()} · 新增影片 {len(result['created'])} · 新增講義 {result['docs_created']} · 已有 {result['cached']+result['docs_cached']} · 待核對 {result['pending']} · 失敗 {len(result['failed'])+len(result['errors'])}",
+    issues[:0]=[f"v1.0 · {now()} · 新增影片 {len(result['created'])} · 新增講義 {result['docs_created']} · 已有 {result['cached']+result['docs_cached']} · 待核對 {result['pending']} · 失敗 {len(result['failed'])+len(result['errors'])}",
                 "已匯入的字幕優先。授權影片在本機轉錄。詳見「待核對與預習.html」。",
                 *result["errors"]]
     save(root/"status.json",issues)

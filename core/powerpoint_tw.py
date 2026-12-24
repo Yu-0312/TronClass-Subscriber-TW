@@ -169,8 +169,9 @@ def ingest(root: Path, course: str, ppt: Path, aid: str, title: str, module: str
     if not re.fullmatch(r"[0-9]{1,20}", course) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", aid):
         raise ValueError("課程或活動編號格式錯誤")
     if url:
+        import campus_tw as campus
         parts = urlsplit(url)
-        if parts.scheme != "https" or not parts.hostname or parts.username is not None or parts.query:
+        if parts.scheme != "https" or not parts.hostname or parts.username is not None or (parts.query and not campus.course_source(url,course)):
             raise ValueError("請使用不含帳密與查詢參數的 HTTPS 課程連結或留空")
     path = Path(ppt).expanduser()
     fmt = path.suffix.lower()

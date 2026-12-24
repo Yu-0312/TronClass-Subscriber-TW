@@ -390,6 +390,9 @@ def scan(page: Page, root: Path, cid: str, allow_visits=False) -> list[list[str]
     root, cid = Path(root), str(cid)
     if not re.fullmatch(r"[0-9]{1,12}", cid):
         raise ValueError("無效的課程編號。")
+    if campus.platform() != "tronclass":
+        from lms_sync import scan as school_scan
+        return school_scan(page, root, cid)
     cache = root / "cache"
     if cache.is_symlink():
         raise ValueError("快取目錄不允許符號連結。")

@@ -211,7 +211,7 @@ def _sources(root, allowed, names):
                     continue  # No listening notes, private corrections or hand-edited notes.
                 doc = _read(path)
                 link = _text(doc.get("url"))
-                if link and not re.fullmatch(re.escape(campus.origin())+r"/course/"+cid+r"/[^?]*",link):
+                if link and not campus.course_source(link,cid) and not (campus.platform()=="tronclass" and re.fullmatch(re.escape(campus.origin())+r"/course/"+cid+r"/[^?]*",link)):
                     continue
                 title = _text(doc.get("title"))[:200] or path.stem
                 if any(_pages(doc)):

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>課讀 v0.9.2 預覽版使用說明</title>
+<title>課讀 v1.0.0 跨校版使用說明</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:800px;padding:42px 6% 56px;font:17px/1.78 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#1c3931;background:#fafaf5;overflow-wrap:anywhere}
@@ -39,10 +39,10 @@ code{font-size:.92em}
 </style>
 </head>
 <body>
-<header><strong>課讀 · TronClass</strong><span>v0.9.2 預覽版</span></header>
+<header><strong>課讀</strong><span>v1.0.0 跨校版</span></header>
 <main>
 <h1>從登入到第一份複習筆記</h1>
-<p>準備好 Google Chrome、學校的 TronClass 網址和帳號就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
+<p>準備好 Google Chrome 和學校帳號，選好老師使用的教學平台就能開始。課讀會在這台電腦整理筆記，不用選模型、申請 API 金鑰或註冊 GitHub。</p>
 <nav aria-label="說明目錄"><a href="#start">第一次使用</a><a href="#update">舊版升級</a><a href="#sources">教材範圍</a><a href="#settings">進階設定</a></nav>
 <aside>
 <strong>下載與安裝</strong>
@@ -51,18 +51,23 @@ code{font-size:.92em}
 </aside>
 <h2 id="start">第一次使用</h2>
 <ol>
-<li><strong>填入學校的 TronClass 網址。</strong>從「我的課程」複製網址，按「登入 TronClass」，在專用 Chrome 視窗完成校方驗證。等課讀自動載入課程清單再關閉視窗。請先確認網址屬於學校，勿貼上單一登入或驗證連結。切換學校前先暫停排程，各校筆記與選課分開保存。</li>
-<li><strong>確認要整理的課程。</strong>新安裝會預先勾選這次清單中的所有課程。按「調整課程」，取消勾選不需要或無權處理的課程。想先試用，可以只留一門。</li>
+<li><strong>選擇「學校與教學平台」。</strong>台大選 NTU COOL（Canvas），陽明交大選 E3（Moodle），成大和政大選各校的 Moodle。清大有 eLearn（Moodle）和 eeclass 兩個選項，請依老師提供的課程網址選擇。輔大和中山可直接選 TronClass。</li>
+<li><strong>核對校方網址後按登入。</strong>在專用 Chrome 視窗完成校方驗證。等課讀載入課程清單再關閉視窗。其他使用 TronClass 的學校請選「其他學校 · TronClass」，貼上「我的課程」網址，請勿貼上單一登入或驗證連結。</li>
+<li><strong>在「訂閱課程」勾選想整理的課。</strong>建議先試一門。首次使用 Moodle、Canvas 或 eeclass 時需自行勾選。TronClass 首次會預選本次清單中的所有課程，可按「取消全選」再挑課。僅整理有權使用的教材。讀取課程與下載附件可能會留下平台存取紀錄。</li>
 <li><strong>設定同步時間。</strong>預設每天 20:00 同步。可以改時間，也可以選每週指定日，例如週一和週四。勾選的課程共用同一個排程。</li>
 <li><strong>按「同意並開始整理」。</strong>請先讀完教材處理範圍和約 2.53 GB 的下載說明。按一次就會儲存排程，立即開始第一輪同步並自動準備本機 AI。第一次下載、轉錄及整理需時較久，請保持程式開啟並連網。若準備失敗，課讀會先從原文摘錄重點。</li>
 <li><strong>整理完成後，在首頁按「複習筆記」。</strong>可查看課程提醒、重點、例子和自測題，展開來源核對逐字稿時間碼和講義頁碼。「教材與逐字稿」可查逐字稿與講義。「待核對」會列出還缺來源的項目。</li>
 </ol>
 <p>後續本機同步時，電腦需開機、已登入系統且連網。若校方驗證失效，請再次登入並按「立即同步」。新安裝預設不開啟隱藏活動、不寄信，也不需要啟用雲端。</p>
+<details><summary>找不到課程，或想切換學校和平台？</summary>
+<p>先確認校方網站已顯示自己的課程，再回到課讀按「更新清單」。各校版面和權限不同，部分課程或附件可能無法讀取。若清大老師的連結是 <code>elearn.nthu.edu.tw</code>，請選 eLearn。若是 <code>eeclass.nthu.edu.tw</code>，請選 eeclass。</p>
+<p>按「切換學校」，若已有排程，先按「停止原排程」。選好新平台後按「切換並登入」。每次只能使用一個平台的本機排程。各平台的選課與筆記會分開保存，切換前請先儲存變更。</p>
+</details>
 <h2 id="update">從舊版升級</h2>
 <p>原本的選課、同步時間、整理方式和本機筆記會保留。已啟用自動同步的人，請在首頁按<strong>「更新本機排程」</strong>。如果已更改課程或時間，請按「儲存設定」。原本手動同步的人仍可按「立即同步」。</p>
 <h2 id="sources">哪些教材能整理？</h2>
 <p>只有講義也能整理。課讀支援可下載的文字型 PDF、PPTX 和部分舊式 PPT。影片可使用授權字幕，或由本機 Whisper 轉錄可直接取得且有權保存的影音。僅供預覽、加密或只有同名候選的來源需另行核對。</p>
-<p>部分活動要點進去才看得到影片。「自動開啟隱藏連結」預設關閉，啟用後只嘗試新加入的授課活動，不會逐一開啟過去的活動。<strong>開啟活動可能留下瀏覽或完成紀錄。</strong></p>
+<p>部分 TronClass 活動要點進去才看得到影片。僅 TronClass 提供此選項。「自動開啟隱藏連結」預設關閉，啟用後只嘗試新加入的授課活動，不會逐一開啟過去的活動。<strong>開啟活動可能留下瀏覽或完成紀錄。</strong></p>
 <p>僅限有權處理的教材供個人學習。請遵守校規與教師授權，保護帳號與課程內容。AI、語音及文字辨識可能有誤，重要日期和考試範圍請回到正式公告確認。</p>
 <h2 id="settings">進階設定</h2>
 <p>想調整 AI、測試設定、寄送摘要或使用雲端時，按首頁「進階設定」。這裡保留了舊版「AI 筆記與推送」的選項。</p>
@@ -73,10 +78,10 @@ code{font-size:.92em}
 <details><summary>收到摘要或登入失效提醒</summary>
 <p>一般下載版請在「Email 推送」填入自己的寄件信箱、收件地址、SMTP 和應用程式密碼。請勿提供學校或 Google 的登入密碼。Google 直接授權限配置私人用戶端的測試環境，只能寄給本人。</p>
 <p>要收摘要，請啟用每次同步後整理及摘要推送。首次寄送可能包含已選課程的舊筆記，建議先按「建立預覽，不寄信」。確認授權後儲存進階設定。</p>
-<p>若只想收到登入提醒，可另勾選「TronClass 登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機執行同步並確認需要登入時才會寄出，重新登入後恢復偵測。課讀不會請你用 Email 回傳密碼或驗證碼。</p>
+<p>若只想收到登入提醒，可另勾選「教學平台登入失效時寄信提醒我」並儲存。可先按「預覽登入提醒」。本機執行同步並確認需要登入時才會寄出，重新登入後恢復偵測。課讀不會請你用 Email 回傳密碼或驗證碼。</p>
 </details>
 <details><summary>GitHub Actions 能在關機後處理什麼？</summary>
-<p>校方可能要求互動驗證。GitHub 不能沿用本機登入去找新活動。要處理單一章節，先在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端」填入課次，確認有權交給 GitHub 處理後送出。收到成功訊息後才可關機。</p>
+<p>校方可能要求互動驗證。GitHub 不能沿用本機登入去找新活動。單次章節任務僅支援 TronClass。先在已登入的電腦勾選一門課並儲存。到「進階設定 → GitHub 雲端」填入課次，確認有權交給 GitHub 處理後送出。收到成功訊息後才可關機。</p>
 <p>單次任務只處理可直接保存的公開影音與同章講義。每個校園倉庫綁定一門課，封包上限 24 MiB。任務使用 Whisper、講義文字辨識和原文摘錄，不寄信。開啟活動可能留下瀏覽或完成紀錄。完成後可移除校園倉庫設定密鑰。</p>
 <p>雲端定時同步只接受授權且不需登入的 HTTPS 教材直連或同來源 RSS、Atom、JSON 清單。於「GitHub 雲端」儲存來源，確認額度後可先以合成字幕試跑，再正式部署。雲端使用私有倉庫，依台灣時間獨立排程。Actions 可能計費，執行時可讀取所需資料和密鑰，請勿公開倉庫或加入不明協作者。</p>
 <p>若只要雲端失敗通知，按「設定 GitHub 失敗通知」。在 System → Actions 選 Email 和 Only notify for failed workflows，按 Save 並確認已關注該倉庫。這項帳戶偏好也會影響其他專案。GitHub 只通知工作狀態，沒有課程摘要和本機登入提醒。</p>
